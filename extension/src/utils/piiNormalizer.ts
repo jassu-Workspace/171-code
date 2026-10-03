@@ -13,6 +13,10 @@ export const PAN_REGEX = /\b[A-Z]{5}\d{4}[A-Z]\b/;
 export const PHONE_REGEX = /(?<!\d)(?:\+?\d{1,3}[-.\s]?)?(?:\(\d{3}\)\s*\d{3}[-.\s]?\d{4}|\b[6-9]\d{9}\b|\b[6-9]\d{4}[\s-]\d{5}\b)(?!\d)/;
 export const PASSPORT_REGEX = /\b[A-Z][1-9]\d{6}\b|\b[A-Z]\d{7}\b/;
 export const CARD_REGEX = /(?<!\d)(?:\d{4}[ -]?){3}\d{4}(?!\d)/;
+export const SSN_REGEX = /\b\d{3}[- ]\d{2}[- ]\d{4}\b/;
+export const UK_NHS_REGEX = /\b\d{3}[ -]\d{3}[ -]\d{4}\b/;
+export const IBAN_REGEX = /\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}([A-Z0-9]?){0,16}\b/;
+export const CANADIAN_SIN_REGEX = /\b\d{3}[ -]\d{3}[ -]\d{3}\b/;
 export const CLASSIFIED_MARKING_REGEX = /\b(CONFIDENTIAL|RESTRICTED SOVEREIGN|SECRET|TOP SECRET|ISRO INTERNAL|DEPARTMENT OF SPACE|URSC|VSSC|SHAR|SAC|NRSC)\b/i;
 export const GEOSPATIAL_COORD_REGEX = /\b(?:Lat|Long|Latitude|Longitude)[:\s]*\d{1,2}(?:\.\d+)?\s*(?:°|deg|\*)/i;
 
@@ -91,12 +95,16 @@ export function evaluateTextPII(rawText: string): { hasPII: boolean; detectedTyp
   }
 
   // 1. Direct regex check on raw text
+  if (CARD_REGEX.test(rawText)) return { hasPII: true, detectedType: 'PAYMENT_CARD' };
   if (AADHAAR_REGEX.test(rawText)) return { hasPII: true, detectedType: 'AADHAAR' };
   if (MASKED_AADHAAR_REGEX.test(rawText)) return { hasPII: true, detectedType: 'MASKED_AADHAAR' };
   if (PAN_REGEX.test(rawText)) return { hasPII: true, detectedType: 'PAN' };
   if (PHONE_REGEX.test(rawText)) return { hasPII: true, detectedType: 'PHONE' };
   if (PASSPORT_REGEX.test(rawText)) return { hasPII: true, detectedType: 'PASSPORT' };
-  if (CARD_REGEX.test(rawText)) return { hasPII: true, detectedType: 'PAYMENT_CARD' };
+  if (SSN_REGEX.test(rawText)) return { hasPII: true, detectedType: 'SSN' };
+  if (UK_NHS_REGEX.test(rawText)) return { hasPII: true, detectedType: 'UK_NHS' };
+  if (IBAN_REGEX.test(rawText)) return { hasPII: true, detectedType: 'IBAN' };
+  if (CANADIAN_SIN_REGEX.test(rawText)) return { hasPII: true, detectedType: 'CANADIAN_SIN' };
   if (CLASSIFIED_MARKING_REGEX.test(rawText)) return { hasPII: true, detectedType: 'SOVEREIGN_CLASSIFIED' };
   if (GEOSPATIAL_COORD_REGEX.test(rawText)) return { hasPII: true, detectedType: 'GEOSPATIAL_COORD' };
 

@@ -1,0 +1,38 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe priced at ₹2,050 with rating 4.6 (>4.2).",
+  "action": "done",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 in amazon",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma, Price <= 2500, Rating > 4.2",
+      "successLooksLike": "Product page / card with Puma shoe under 2500 and rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6,
+        "url": "https://www.amazon.in"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Puma Mens Galaxis Pro Running Shoe",
+        "price": 3289,
+        "rating": 4.1,
+        "reason": "Price > 2500, Rating <= 4.2"
+      }
+    ]
+  },
+  "unverified": true,
+  "summary": "Task concluded without observed completion evidence (no matched product with price/rating recorded in scratchpad (keep exploring organic results)).",
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

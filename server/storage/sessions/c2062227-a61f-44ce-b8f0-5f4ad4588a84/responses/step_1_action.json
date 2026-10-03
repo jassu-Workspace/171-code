@@ -1,0 +1,25 @@
+{
+  "thought": "Type JS loop to print squares 1 to 5 into code editor.",
+  "action": "type",
+  "id": "agent-37",
+  "value": "for (let i = 1; i <= 5; i++) { console.log(i + ' - ' + (i * i)); }",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer coding question, submit, click next",
+      "target": "Print Squares coding question",
+      "constraints": "Format '1 - 1' to '5 - 25' using multiplication",
+      "successLooksLike": "Next question loaded"
+    },
+    "formFillGoal": "Print Squares",
+    "formFill": {
+      "filledFields": [
+        "agent-37"
+      ],
+      "totalFields": 1,
+      "submitted": false
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

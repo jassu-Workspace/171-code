@@ -1,0 +1,25 @@
+{
+  "thought": "Submission queued; click Next button to proceed to next question.",
+  "action": "click",
+  "id": "agent-39",
+  "selector": "#submit-ide-v2 ~ button, agent-39",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer coding question, submit, click next",
+      "target": "JavaScript Skill test page",
+      "constraints": "print 108 using 9 and 12, submit then next",
+      "successLooksLike": "Question counter advances to 2 / 29"
+    },
+    "formFillGoal": "JavaScript Skill test question 1",
+    "formFill": {
+      "filledFields": [
+        "agent-37"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": true
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

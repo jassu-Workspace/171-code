@@ -1,0 +1,22 @@
+{
+  "thought": "Submit search query with newline.",
+  "action": "type",
+  "id": "agent-8",
+  "selector": "textarea[name='q']",
+  "value": "Puma shoes under 2500 rating 4\n",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find Puma shoes under 2500 with rating above 4.2",
+      "target": "https://www.google.com",
+      "constraints": "price <= 2500 | rating > 4.2",
+      "successLooksLike": "Visible product listing showing Puma shoe priced under 2500 with rating exceeding 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "rating": 4.2,
+      "brand": "Puma"
+    },
+    "candidates": [],
+    "rejectedCandidates": []
+  }
+}

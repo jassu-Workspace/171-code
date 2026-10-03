@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 // Resolve /storage relative to the server project root (the parent of /src).
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = join(__filename, '..', '..');
-const STORAGE_DIR_REL = join(__dirname, '..', 'storage');
+const STORAGE_DIR_REL = join(__dirname, 'storage');
 const LOG_FILE = join(STORAGE_DIR_REL, 'server_logs.jsonl');
 
 export interface ServerLogRecord {

@@ -8,6 +8,27 @@ import * as ort from 'onnxruntime-web';
 import { generateSessionId, SessionLogger, AgentSession } from '../../utils/sessionLogger';
 import { detectUIElements, getUIStatus, checkModelAvailability } from '../../utils/onnxEngine';
 import { getOcrStatus, checkOcrAvailability } from '../../utils/ocrEngine';
+import {
+  shouldBlockTypeAfterSubmission,
+  submittedFieldKeyFromHistory,
+  fingerprintDom,
+  retryDelayMs,
+  isSingleSubmitRequested,
+  detectLanguageConstraint,
+  shouldBlockSingleAction,
+  isSubmitButtonTarget,
+  hasExecutedSubmitAction,
+} from '../../utils/agentGuards';
+import {
+  dispatchCdpClick,
+  dispatchCdpType,
+  dispatchCdpCodeEditorSet,
+  dispatchCdpClearSelection,
+  isCdpSupported,
+  detachCdp,
+  waitForCdpNetworkIdle,
+} from '../../utils/cdpDispatcher';
+import { SessionTabRegistry, CompactTabPayload } from '../../utils/tabManager';
 
 // ONNX Runtime Web configuration: single-threaded WASM fallback,
 // safe for MV3 service workers where SharedArrayBuffer is unavailable.
@@ -16,9 +37,14 @@ ort.env.wasm.numThreads = 1;
 console.log('🛰 Background script initialized');
 
 const SERVER_URL = 'http://localhost:3000/api/step';
+const VERIFY_URL = 'http://localhost:3000/api/verify-task-completion';
 const SECRET_PASSWORD = '141207';
-const MAX_STEPS = 35;
-const STEP_DELAY_MS = 2500;
+const INITIAL_MAX_STEPS = 40;
+const MAX_CEILING_STEPS = 75;
+const EXTENSION_STEP_INCREMENT = 15;
+// Reduced from 2500ms: fixed inter-step idle was the single largest
+// contributor to complex-task wall time.
+const STEP_DELAY_MS = 1200;
 
 let stopRequested = false;
 
@@ -86,7 +112,7 @@ async function checkFaceModelAvailability(): Promise<boolean> {
     console.log('[background] Face model response status:', res.status);
     return res.ok || res.status === 206;
   } catch (error) {
-    console.error('[background] Face availability check failed:', error instanceof Error ? error.message : error);
+    console.warn('[background] Face availability check failed:', error instanceof Error ? error.message : error);
     return false;
   }
 }
@@ -125,7 +151,7 @@ async function runModelAvailabilityCheck(): Promise<void> {
     console.log('[background] Results - UI:', uiOk, 'Face:', faceOk, 'OCR:', ocrOk);
     console.log('[background] modelStatus after check:', JSON.stringify(modelStatus));
   } catch (error) {
-    console.error('[background] Availability check error:', error instanceof Error ? error.message : error);
+    console.warn('[background] Availability check error:', error instanceof Error ? error.message : error);
   }
 }
 
@@ -164,6 +190,43 @@ function safeSendMessage(message: unknown): void {
 }
 
 /**
+ * Structured task envelope: deterministic upscaling of the user's plain-English
+ * task (target site, entities, budgets, ratings, urls) built client-side at zero
+ * cost. The server turns this into a full Enhanced Brief (via one VLM call on
+ * step 1, cached per session) that all later steps reason from.
+ */
+export interface TaskEnvelope {
+  raw: string;
+  targetUrl: string | null;
+  mode: 'shopping' | 'workflow' | 'info' | 'coding' | 'formfill';
+  entities: string[];
+  budgets: string[];
+  ratings: string[];
+  urls: string[];
+}
+
+export function buildTaskEnvelope(task: string, targetUrl?: string | null): TaskEnvelope {
+  const raw = task || '';
+  const entities: string[] = [];
+  const quoted = raw.match(/"[^"]{2,80}"|'[^']{2,80}'/g) || [];
+  for (const q of quoted.slice(0, 6)) {
+    entities.push(q.replace(/^["']|["']$/g, '').trim());
+  }
+  const budgets = raw.match(/(?:under|below|within|budget|max(?:imum)?|up to|less than)\s*[₹$]?\s?[\d,]+(?:\.\d+)?/gi) || [];
+  const ratings = raw.match(/rating\s*[>≥]\s*[\d.]+|[\d.]+\s*stars?(?:\s*&\s*up)?/gi) || [];
+  const urls = raw.match(/https?:\/\/[^\s"']+|(?:www\.)[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s"']*)?/gi) || [];
+  return {
+    raw,
+    targetUrl: targetUrl || null,
+    mode: detectTaskMode(raw),
+    entities: entities.slice(0, 6),
+    budgets: budgets.slice(0, 4),
+    ratings: ratings.slice(0, 4),
+    urls: urls.slice(0, 4),
+  };
+}
+
+/**
  * Sends a POST request to the server with the task, masked DOM, and redacted screenshot
  */
 async function callServer(
@@ -176,61 +239,101 @@ async function callServer(
   step?: number,
   rawImage?: string,
   subTasks?: string[],
-  actionHistory?: Array<{ action: string; target?: string; value?: string }>,
-  vlmImage?: string
+  actionHistory?: Array<{ action: string; target?: string; value?: string; effect?: string }>,
+  vlmImage?: string,
+  taskEnvelope?: TaskEnvelope | null,
+  openTabs?: CompactTabPayload[]
 ) {
   console.log('🌐 Sending request to:', SERVER_URL);
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35_000);
+  // Retry policy: transient failures (network errors, timeouts, 429, 5xx)
+  // are retried with 1s/2s/4s backoff (max 3 attempts). Permanent failures
+  // (401 auth, 413 payload) throw immediately. A 400 PII-firewall rejection
+  // is NON-FATAL: the loop continues with a verification hold instead of
+  // aborting the whole run.
+  const MAX_ATTEMPTS = 3;
+  let attempt = 0;
+  for (;;) {
+    attempt++;
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 90_000);
 
-    const response = await fetch(SERVER_URL, {
-      method: 'POST',
-      mode: 'cors',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-secret-password': SECRET_PASSWORD,
-      },
-      body: JSON.stringify({
-        task,
-        maskedDom,
-        redactedImage,
-        redaction_legend,
-        scratchpad,
-        sessionId,
-        step,
-        rawImage,
-        vlmImage: vlmImage || redactedImage || rawImage,
-        subTasks,
-        actionHistory,
-      }),
-      signal: controller.signal,
-    });
+      const response = await fetch(SERVER_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-secret-password': SECRET_PASSWORD,
+        },
+        body: JSON.stringify({
+          task,
+          maskedDom,
+          redactedImage,
+          redaction_legend,
+          scratchpad,
+          sessionId,
+          step,
+          vlmImage: vlmImage || redactedImage,
+          subTasks,
+          actionHistory,
+          taskEnvelope,
+          openTabs,
+        }),
+        signal: controller.signal,
+      });
 
-    clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
 
-    if (!response.ok) {
-      let errorDetail = `Server responded with status ${response.status}`;
-      try {
-        const errorJson = await response.json();
-        if (errorJson && errorJson.error) {
-          errorDetail = `${errorDetail}: ${errorJson.error}`;
+      if (!response.ok) {
+        let errorDetail = `Server responded with status ${response.status}`;
+        try {
+          const errorJson = await response.json();
+          if (errorJson && errorJson.error) {
+            errorDetail = `${errorDetail}: ${errorJson.error}`;
+          }
+        } catch {
+          // ignore parse error on error response
         }
-      } catch {
-        // ignore parse error on error response
+        if (response.status === 400 && /UNSANITIZED_PAYLOAD_REJECTED/.test(errorDetail)) {
+          console.warn(`⚠ Server PII firewall rejected step payload — continuing with verification hold (${errorDetail})`);
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `⚠ Privacy firewall flagged this step's payload — holding and re-observing instead of aborting.`,
+          });
+          return {
+            action: 'wait',
+            thought: `Payload blocked by server PII firewall (${errorDetail}). Holding for re-observation.`,
+            summary: '',
+          };
+        }
+        const retryableStatus = response.status === 429 || response.status >= 500;
+        if (retryableStatus && attempt < MAX_ATTEMPTS) {
+          const delay = retryDelayMs(attempt);
+          console.warn(`⏳ Server status ${response.status} (attempt ${attempt}/${MAX_ATTEMPTS}) — retrying in ${delay}ms...`);
+          await sleep(delay);
+          continue;
+        }
+        throw new Error(errorDetail);
       }
-      throw new Error(errorDetail);
-    }
 
-    return response.json();
-  } catch (error) {
-    const errorName = error instanceof Error ? error.name : 'Unknown';
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    const httpStatus = error instanceof Error && error.message.match(/status (\d+)/)
-      ? RegExp.$1
-      : 'N/A';
-    console.error(`❌ SERVER ERROR — name: ${errorName}, message: ${errorMessage}, httpStatus: ${httpStatus}`);
-    throw error;
+      return response.json();
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : 'Unknown';
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const alreadyStatusError = /Server responded with status/.test(errorMessage);
+      const isNetworkError = !alreadyStatusError;
+      if (isNetworkError && attempt < MAX_ATTEMPTS) {
+        const delay = retryDelayMs(attempt);
+        console.warn(`⏳ Network error (${errorName}: ${errorMessage}) attempt ${attempt}/${MAX_ATTEMPTS} — retrying in ${delay}ms...`);
+        await sleep(delay);
+        continue;
+      }
+      const httpStatus = error instanceof Error && error.message.match(/status (\d+)/)
+        ? RegExp.$1
+        : 'N/A';
+      console.error(`❌ SERVER ERROR — name: ${errorName}, message: ${errorMessage}, httpStatus: ${httpStatus}`);
+      throw error;
+    }
   }
 }
 
@@ -276,7 +379,7 @@ export function isRestrictedUrl(url: string | undefined | null): boolean {
  * page loads — existing tabs need programmatic injection.
  * Returns true if the content script is ready, false otherwise.
  */
-async function ensureContentScriptInjected(tabId: number, maxRetries = 5): Promise<boolean> {
+async function ensureContentScriptInjected(tabId: number, maxRetries = 3): Promise<boolean> {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
       // Ping the content script — if it responds, it's already loaded.
@@ -298,7 +401,7 @@ async function ensureContentScriptInjected(tabId: number, maxRetries = 5): Promi
       // Tab may be busy or reloading
     }
 
-    await sleep(400);
+    await sleep(250);
   }
 
   try {
@@ -312,7 +415,7 @@ async function ensureContentScriptInjected(tabId: number, maxRetries = 5): Promi
 /**
  * Robustly waits for a tab to finish navigating and ensures its content script is ready.
  */
-async function waitForTabReady(tabId: number, timeoutMs = 8000): Promise<boolean> {
+async function waitForTabReady(tabId: number, timeoutMs = 4000): Promise<boolean> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -323,10 +426,10 @@ async function waitForTabReady(tabId: number, timeoutMs = 8000): Promise<boolean
     } catch {
       // tab might be transitioning
     }
-    await sleep(300);
+    await sleep(250);
   }
 
-  return await ensureContentScriptInjected(tabId, 4);
+  return await ensureContentScriptInjected(tabId, 2);
 }
 
 /**
@@ -377,8 +480,32 @@ function getHumanReadableTarget(
   return idOrSelector;
 }
 
-export function detectTaskMode(task: string): 'shopping' | 'workflow' | 'info' {
+export function detectTaskMode(task: string): 'shopping' | 'workflow' | 'info' | 'coding' | 'formfill' {
   const lower = task.toLowerCase();
+
+  // Coding assessments first — words like "submit" would otherwise route these
+  // into workflow mode, whose completion guards know nothing about code.
+  const codingKeywords = [
+    'leetcode', 'hackerrank', 'codechef', 'hackerearth', 'codeforces', 'geeksforgeeks',
+    'palindrome', 'two sum', 'test case', 'testcase', 'sample input', 'run code', 'run the code',
+    'submit solution', 'submit code', 'coding problem', 'coding test', 'mock test',
+    'solve in python', 'solve in java', 'constraints:', 'in python', 'only in python',
+    'answer in python', 'code on screen',
+  ];
+  if (codingKeywords.some((kw) => lower.includes(kw))) {
+    return 'coding';
+  }
+
+  // Exam / quiz / assignment form-fill — before shopping/workflow so
+  // multi-field answer tasks get per-field milestones, not single-post gates.
+  const examKeywords = [
+    'exam', 'quiz', 'question paper', 'test paper', 'assignment', 'answer sheet',
+    'write the answer', 'write your answer', 'write an answer', 'write answers',
+    'answer the question', 'answer all', 'answer each', 'response field', 'essay',
+  ];
+  if (examKeywords.some((kw) => lower.includes(kw))) {
+    return 'formfill';
+  }
 
   const shoppingDomains = ['amazon.', 'flipkart.', 'myntra.', 'walmart.', 'ebay.', 'bestbuy.', 'aliexpress.', 'target.', 'ajio.', 'meesho.'];
   const hasShoppingDomain = shoppingDomains.some((d) => lower.includes(d));
@@ -441,6 +568,8 @@ export function resolveTargetUrlFromTask(task: string, currentUrl?: string): str
     { triggers: ['mosdac.gov.in', 'mosdac'], url: 'https://www.mosdac.gov.in', hostMatch: 'mosdac' },
     { triggers: ['vedas.sac.gov.in', 'vedas'], url: 'https://vedas.sac.gov.in', hostMatch: 'vedas' },
     { triggers: ['isro.gov.in', 'isro portal', 'isro website'], url: 'https://www.isro.gov.in', hostMatch: 'isro.gov.in' },
+    { triggers: ['leetcode.com', 'leetcode'], url: 'https://leetcode.com', hostMatch: 'leetcode.com' },
+    { triggers: ['hackerrank.com', 'hackerrank'], url: 'https://www.hackerrank.com', hostMatch: 'hackerrank.com' },
     { triggers: ['youtube.com', 'youtube'], url: 'https://www.youtube.com', hostMatch: 'youtube.com' },
     { triggers: ['reddit.com', 'reddit'], url: 'https://www.reddit.com', hostMatch: 'reddit.com' },
   ];
@@ -493,7 +622,12 @@ export interface ScratchpadStats {
 /**
  * Extracts live candidate evaluation and workflow statistics from the working scratchpad
  */
+let scratchpadStatsCache: { ref: unknown; stats: ScratchpadStats } | null = null;
+
 export function extractScratchpadStats(scratchpad: Record<string, unknown> | null): ScratchpadStats {
+  if (scratchpadStatsCache && scratchpadStatsCache.ref === scratchpad) {
+    return scratchpadStatsCache.stats;
+  }
   let evaluatedCount = 0;
   let rejectedCount = 0;
   let matchedCount = 0;
@@ -536,7 +670,7 @@ export function extractScratchpadStats(scratchpad: Record<string, unknown> | nul
     }
   }
 
-  return {
+  const stats: ScratchpadStats = {
     evaluatedCount,
     rejectedCount,
     matchedCount,
@@ -546,12 +680,64 @@ export function extractScratchpadStats(scratchpad: Record<string, unknown> | nul
     totalMilestonesCount,
     isGoalVerified,
   };
+  scratchpadStatsCache = { ref: scratchpad, stats };
+  return stats;
+}
+
+export interface TaskCompletionVerification {
+  isCompleted: boolean;
+  completionPercentage: number;
+  confidence: number;
+  evidence: string;
+  missingRequirements: string;
+  canConclude: boolean;
+  needsContinuation: boolean;
+  suggestedNextAction?: string;
+}
+
+/**
+ * Invokes the dedicated VLM task completion verification gate on the server.
+ * Returns an evidence-backed completion report to decide whether the agent should terminate or continue.
+ */
+async function verifyTaskCompletionWithVlm(params: {
+  task: string;
+  taskMode: string;
+  actionHistory: Array<{ action: string; target?: string; value?: string; thought?: string }>;
+  maskedDom: string;
+  screenshot?: string;
+  scratchpad: Record<string, unknown> | null;
+  step: number;
+  maxSteps: number;
+}): Promise<TaskCompletionVerification | null> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const resp = await fetch(VERIFY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-secret-password': SECRET_PASSWORD,
+      },
+      body: JSON.stringify(params),
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!resp.ok) {
+      console.warn(`[Verification Gate] HTTP error ${resp.status}`);
+      return null;
+    }
+    const data = (await resp.json()) as { ok?: boolean; report?: TaskCompletionVerification };
+    return data.report || null;
+  } catch (err) {
+    console.warn('[Verification Gate] Task completion verification check failed:', err);
+    return null;
+  }
 }
 
 /**
  * The central multimodal agentic loop.
- * Runs up to MAX_STEPS, scanning the DOM and screen, querying the AI,
- * executing actions, and pausing between steps.
+ * Runs adaptively with dynamic VLM completion verification, scanning the DOM and screen,
+ * querying the AI, executing actions, and verifying goals before termination.
  */
 async function runAgentLoop(task: string, tabId: number): Promise<void> {
   console.log('🚀 runAgentLoop started');
@@ -605,8 +791,8 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         }
 
         collectedActions.push({ type: 'navigate', value: preResolvedDestinationUrl });
-        await waitForTabReady(tabId, 10000);
-        await sleep(1500);
+        await waitForTabReady(tabId, 6000);
+        await sleep(800);
       } else if (isRestricted) {
         // Only if starting on an unnavigable internal/new tab with NO explicit destination,
         // provide a standard search gateway.
@@ -624,7 +810,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           await browser.tabs.update(tabId, { url: 'https://www.google.com' });
         }
 
-        await waitForTabReady(tabId, 10000);
+        await waitForTabReady(tabId, 6000);
       }
     } catch (err) {
       console.warn('[background] Tab setup / destination check error:', err);
@@ -641,9 +827,35 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
   }
   safeSendMessage({ type: 'LOG_UPDATE', payload: 'Content script ready.' });
 
+  // Initialize SessionTabRegistry for multi-tab and popup coordination
+  const tabRegistry = new SessionTabRegistry();
+  try {
+    const currentTab = await browser.tabs.get(tabId);
+    tabRegistry.init(tabId, currentTab?.windowId || 0, currentTab?.url || '', currentTab?.title || '');
+  } catch {
+    tabRegistry.init(tabId);
+  }
+  tabRegistry.attachListeners(
+    browser,
+    async (childTabId) => {
+      await ensureContentScriptInjected(childTabId).catch(() => {});
+    },
+    async (closedTabId, fallbackTabId) => {
+      if (tabId === closedTabId && fallbackTabId > 0) {
+        console.log(`[SessionTabRegistry] Active tab ${closedTabId} closed. Reconciling to tab ${fallbackTabId}`);
+        tabId = fallbackTabId;
+        tabRegistry.setActiveTab(tabId);
+        await browser.tabs.update(tabId, { active: true }).catch(() => {});
+        await waitForTabReady(tabId).catch(() => {});
+        await ensureContentScriptInjected(tabId).catch(() => {});
+        await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: true } }).catch(() => {});
+      }
+    }
+  );
+
   // Track failed selectors with retry counts (resets on DOM change)
   const initialTaskMode = detectTaskMode(task);
-  let activeTaskMode: 'shopping' | 'workflow' | 'info' = initialTaskMode;
+  let activeTaskMode: 'shopping' | 'workflow' | 'info' | 'coding' | 'formfill' = initialTaskMode;
   const failedSelectorCounts = new Map<string, number>();
   let consecutiveFailures = 0;
   const MAX_CONSECUTIVE_FAILURES = 3;
@@ -655,8 +867,12 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
   let scrollCount = 0;
   let candidateInspectionCount = 0;
   let previousAction: { type: string; id?: string; selector?: string; value?: string } | null = null;
-  const actionHistory: Array<{ action: string; target?: string; value?: string }> = [];
+  // effect: did the page observably change after this action? ('changed' |
+  // 'unchanged' | undefined). Reported to the server so the VLM stops picking
+  // dead elements — the core of "verify the work was actually done".
+  const actionHistory: Array<{ action: string; target?: string; value?: string; effect?: string }> = [];
   let lastTypedText = '';
+  let lastTypedFieldKey: string | null = null;
   let lastSubmittedContent = '';
   let lastSubmittedStep = -1;
   const workflowState = {
@@ -665,11 +881,16 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
     submissionInitiated: false,
     submissionStep: -1,
     submissionButtonLabel: '',
+    submittedFieldKey: null as string | null,
   };
+  const singleSubmitRequested = isSingleSubmitRequested(task);
+  const languageConstraint = detectLanguageConstraint(task);
+  let totalSubmitClicks = 0;
   let lastThought = '';
   let completedSuccessfully = false;
   let isTaskFinished = false;
   let finalStep = 1;
+  let currentMaxSteps = INITIAL_MAX_STEPS;
   stopRequested = false;
 
   safeSendMessage({ type: 'AGENT_STATUS', payload: { isRunning: true } });
@@ -684,7 +905,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
       type: 'AGENT_ACTIVITY',
       payload: {
         step: 1,
-        maxSteps: MAX_STEPS,
+        maxSteps: currentMaxSteps,
         phase: 'Executing',
         thought: `Navigated directly to destination from task: ${preResolvedDestinationUrl}`,
         action: 'navigate',
@@ -699,23 +920,36 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
   }
 
   try {
-    for (let step = 1; step <= MAX_STEPS; step++) {
+    for (let step = 1; step <= currentMaxSteps; step++) {
       finalStep = step;
       if (stopRequested) {
         safeSendMessage({ type: 'LOG_UPDATE', payload: '🛑 Agent stopped by user.' });
         break;
       }
 
-      // Check if target tab is still open
+      // Check if target tab is still open; auto-reconcile to session fallback if child tab was closed
       try {
         const tabCheck = await browser.tabs.get(tabId);
         if (!tabCheck) {
-          safeSendMessage({ type: 'LOG_UPDATE', payload: 'Target tab was closed. Aborting agent loop.' });
-          break;
+          throw new Error('Tab not found');
         }
       } catch {
-        safeSendMessage({ type: 'LOG_UPDATE', payload: 'Target tab was closed. Aborting agent loop.' });
-        break;
+        const fallbackId = tabRegistry.unregisterTab(tabId);
+        if (fallbackId > 0 && fallbackId !== tabId) {
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `Tab ${tabId} was closed externally. Auto-reconciling to session tab ${fallbackId}...`,
+          });
+          tabId = fallbackId;
+          tabRegistry.setActiveTab(tabId);
+          await browser.tabs.update(tabId, { active: true }).catch(() => {});
+          await waitForTabReady(tabId).catch(() => {});
+          await ensureContentScriptInjected(tabId).catch(() => {});
+          await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: true } }).catch(() => {});
+        } else {
+          safeSendMessage({ type: 'LOG_UPDATE', payload: 'All session tabs were closed. Aborting agent loop.' });
+          break;
+        }
       }
 
       // Telemetry: mark loop as scanning at the top of every step.
@@ -725,10 +959,10 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         type: 'AGENT_ACTIVITY',
         payload: {
           step,
-          maxSteps: MAX_STEPS,
+          maxSteps: currentMaxSteps,
           phase: 'Scanning',
           thought: lastThought,
-          statusText: `Step ${step}/${MAX_STEPS}: Scanning DOM structure & visual frame...`,
+          statusText: `Step ${step}/${currentMaxSteps}: Scanning DOM structure & visual frame...`,
           taskMode: activeTaskMode,
           actionCount: collectedActions.length,
           ...stepStartStats,
@@ -765,8 +999,10 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         continue;
       }
 
-      // Simplified stuck detection: purely track DOM changes without injecting artificial unrequested scrolls
-      const currentDomHash = maskedText.length + '_' + (maskedText.match(/value="[^"]"/g) || []).length;
+      // Stuck detection via content fingerprint (FNV-1a over normalized DOM
+      // text — immune to agent-id churn and timestamp noise, unlike the old
+      // length+'_'+count hash which collided constantly).
+      const currentDomHash = fingerprintDom(maskedText);
       if (currentDomHash === previousDomHash && currentDomHash !== '0_0') {
         consecutiveFailures++;
         if (consecutiveFailures >= 12) {
@@ -836,7 +1072,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           type: 'AGENT_ACTIVITY',
           payload: {
             step,
-            maxSteps: MAX_STEPS,
+            maxSteps: currentMaxSteps,
             phase: 'Complete',
             thought: `Workflow submission verified on page (${actionLabel}). Concluding mission.`,
             action: 'done',
@@ -863,6 +1099,149 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         break;
       }
 
+      // -----------------------------------------------------------------------
+      // PRE-FLIGHT CODING COMPLETION TERMINATOR
+      // If the agent clicked Submit on a coding platform in a previous step and
+      // the page now shows an acceptance verdict, conclude WITHOUT another VLM call.
+      // -----------------------------------------------------------------------
+      if (activeTaskMode === 'coding' || singleSubmitRequested) {
+        const hasAcceptVerdict = [
+          'accepted',
+          'all test cases passed',
+          'solution accepted',
+          'submission accepted',
+        ].some((term) => maskedTextLower.includes(term));
+        const didSubmitCode =
+          totalSubmitClicks >= 1 ||
+          actionHistory.some((a) => {
+            const act = String(a.action || '').toLowerCase();
+            const tgt = String(a.target || '').toLowerCase();
+            const val = String(a.value || '').toLowerCase();
+            return act === 'click' && isSubmitButtonTarget(`${tgt} ${val}`);
+          });
+        if (didSubmitCode && hasAcceptVerdict) {
+          console.log('✅ [Coding Pre-Flight Terminator] Submission accepted on page. Concluding mission.');
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: '✅ Coding Complete: solution submitted and accepted on page. Mission accomplished!',
+          });
+          safeSendMessage({
+            type: 'AGENT_ACTIVITY',
+            payload: {
+              step,
+              maxSteps: currentMaxSteps,
+              phase: 'Complete',
+              thought: 'Submission accepted on page. Concluding mission.',
+              action: 'done',
+              targetLabel: 'Solution Accepted',
+              statusText: 'Coding task completed successfully!',
+              summary: 'Solution submitted and accepted — all test cases passed.',
+              taskMode: activeTaskMode,
+              actionCount: collectedActions.length,
+              ...extractScratchpadStats(currentScratchpad),
+            },
+          });
+          completedSuccessfully = true;
+          isTaskFinished = true;
+          collectedActions.push({ type: 'done' });
+          await finalizeSession(lastMaskedText, lastRedactedImage);
+          setLoopStatus('Idle');
+          safeSendMessage({ type: 'AGENT_STATUS', payload: { isRunning: false } });
+          try {
+            await browser.tabs.update(tabId, { active: true });
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: false } });
+          } catch {
+            // ignore
+          }
+          break;
+        }
+
+        const hasFailVerdict = [
+          'wrong answer',
+          'runtime error',
+          'compilation error',
+          'time limit exceeded',
+          'memory limit exceeded',
+          'failed',
+        ].some((term) => maskedTextLower.includes(term));
+
+        if (didSubmitCode && hasFailVerdict) {
+          console.warn('⚠ [Coding Pre-Flight Guard] Submission produced failing verdict or errors. Concluding with manual handoff.');
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: '⚠ Action Notice: Submission was executed once, but the platform reported errors or test failures. Please inspect and complete manually.',
+          });
+          safeSendMessage({
+            type: 'AGENT_ACTIVITY',
+            payload: {
+              step,
+              maxSteps: currentMaxSteps,
+              phase: 'Complete',
+              thought: 'Submission executed once. Platform reported test errors. Escalating to manual completion.',
+              action: 'done',
+              targetLabel: 'Manual Action Required',
+              statusText: 'Manual Action Required: Test errors detected.',
+              summary: 'Manual Action Required: Submission was performed once as instructed. Test failures or errors were detected on page. Please inspect and finish manually.',
+              taskMode: activeTaskMode,
+              actionCount: collectedActions.length,
+              ...extractScratchpadStats(currentScratchpad),
+            },
+          });
+          completedSuccessfully = true;
+          isTaskFinished = true;
+          collectedActions.push({ type: 'done' });
+          await finalizeSession(lastMaskedText, lastRedactedImage);
+          setLoopStatus('Idle');
+          safeSendMessage({ type: 'AGENT_STATUS', payload: { isRunning: false } });
+          try {
+            await browser.tabs.update(tabId, { active: true });
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: false } });
+          } catch {
+            // ignore
+          }
+          break;
+        }
+
+        const lastSubmitActionIndex = actionHistory.map((a) => a.action).lastIndexOf('click');
+        const stepsSinceSubmit = actionHistory.length - 1 - lastSubmitActionIndex;
+        if (didSubmitCode && stepsSinceSubmit >= 1 && !hasAcceptVerdict) {
+          console.warn('⚠ [Coding Pre-Flight Guard] Submission executed once but acceptance not confirmed. Concluding with manual handoff.');
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: '⚠ Action Notice: Submission was executed once as instructed. Automatic verification is unconfirmed. Please verify and complete manually.',
+          });
+          safeSendMessage({
+            type: 'AGENT_ACTIVITY',
+            payload: {
+              step,
+              maxSteps: currentMaxSteps,
+              phase: 'Complete',
+              thought: 'Submission was executed once. Status is unverified on page. Handing off to user.',
+              action: 'done',
+              targetLabel: 'Manual Action Required',
+              statusText: 'Manual Action Required: Page state unverified.',
+              summary: 'Manual Action Required: Submission was triggered once as instructed. Page state is unconfirmed. Please check the page and finish manually.',
+              taskMode: activeTaskMode,
+              actionCount: collectedActions.length,
+              ...extractScratchpadStats(currentScratchpad),
+            },
+          });
+          completedSuccessfully = true;
+          isTaskFinished = true;
+          collectedActions.push({ type: 'done' });
+          await finalizeSession(lastMaskedText, lastRedactedImage);
+          setLoopStatus('Idle');
+          safeSendMessage({ type: 'AGENT_STATUS', payload: { isRunning: false } });
+          try {
+            await browser.tabs.update(tabId, { active: true });
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: false } });
+          } catch {
+            // ignore
+          }
+          break;
+        }
+      }
+
       // Step C: GET_SCREENSHOT — capture + locally redact (await { image, rawImage, legend })
       // Telemetry: redaction happens locally via Canvas + MediaPipe + Tesseract.
       setLoopStatus('Redacting');
@@ -870,10 +1249,10 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         type: 'AGENT_ACTIVITY',
         payload: {
           step,
-          maxSteps: MAX_STEPS,
+          maxSteps: currentMaxSteps,
           phase: 'Redacting',
           thought: lastThought,
-          statusText: `Step ${step}/${MAX_STEPS}: Shielding sensitive data locally in enclave...`,
+          statusText: `Step ${step}/${currentMaxSteps}: Shielding sensitive data locally in enclave...`,
           ...extractScratchpadStats(currentScratchpad),
         },
       });
@@ -886,7 +1265,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           browser.tabs.sendMessage(tabId, {
             type: 'GET_SCREENSHOT',
           }),
-          new Promise<null>((res) => setTimeout(() => res(null), 12000)),
+          new Promise<null>((res) => setTimeout(() => res(null), 8000)),
         ]);
 
         if (screenshotResponse && screenshotResponse.success && screenshotResponse.image) {
@@ -901,7 +1280,14 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           lastRedactedImage = redactedImage;
         }
       } catch (error) {
-        console.warn('Content script GET_SCREENSHOT error:', error);
+        const reason = error instanceof Error ? error.message : String(error);
+        console.warn('Content script GET_SCREENSHOT error:', reason);
+        // Surface fail-closed aborts in the HUD instead of silently going
+        // DOM-only — the operator must know the VLM is flying blind.
+        safeSendMessage({
+          type: 'LOG_UPDATE',
+          payload: `⚠ Visual frame unavailable (${reason.slice(0, 120)}). Proceeding with DOM-first perception.`,
+        });
       }
 
       // FAIL-SAFE BULLETPROOF RAW CAPTURE:
@@ -936,18 +1322,6 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
       // VLM Visual Frame: The exact image payload transmitted to the VLM (local or hosted)
       const vlmImage = redactedImage || '';
 
-      // Step D: Local UI Vision via ONNX — runLocalUIVision(image)
-      let uiElements: Array<{ type: string; bbox: number[] }> = [];
-      try {
-        const uiStart = Date.now();
-        uiElements = await runLocalUIVision(redactedImage);
-        lastInferenceMs = Date.now() - uiStart;
-        if (uiElements.length > 0) {
-          safeSendMessage({ type: 'LOG_UPDATE', payload: `Local CV processed. Detected ${uiElements.length} UI element(s).` });
-        }
-      } catch (error) {
-        // UI vision skipped if model not initialized
-      }
 
       // Step E: Log VLM query intent
       // Telemetry: cloud-reasoning phase.
@@ -956,16 +1330,19 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         type: 'AGENT_ACTIVITY',
         payload: {
           step,
-          maxSteps: MAX_STEPS,
+          maxSteps: currentMaxSteps,
           phase: 'Thinking',
           thought: lastThought,
-          statusText: `Step ${step}/${MAX_STEPS}: Zero-trust reasoning & decision in progress...`,
+          statusText: `Step ${step}/${currentMaxSteps}: Zero-trust reasoning & decision in progress...`,
           ...extractScratchpadStats(currentScratchpad),
         },
       });
       safeSendMessage({ type: 'LOG_UPDATE', payload: `Step ${step}: PII redacted locally. Querying hybrid VLM...` });
 
-      // Step F: Fetch the AI decision from the server (task, maskedDom, redactedImage, redaction_legend, scratchpad, sessionId, step, rawImage, subTasks, actionHistory, vlmImage)
+      // Step F: Fetch the AI decision from the server (task, maskedDom, redactedImage, redaction_legend, scratchpad, sessionId, step, rawImage, subTasks, actionHistory, vlmImage, taskEnvelope)
+      // The envelope upscales the plain-English task once per run; the server
+      // expands it into a cached Enhanced Brief on step 1.
+      const taskEnvelope = buildTaskEnvelope(task, preResolvedDestinationUrl);
       let aiDecision;
       try {
         const roundTripStart = Date.now();
@@ -980,12 +1357,15 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           rawImage,
           subTasks,
           actionHistory.slice(-8),
-          vlmImage
+          vlmImage,
+          taskEnvelope,
+          tabRegistry.getOpenTabsPayload()
         );
         // Telemetry: record latency, request count, and outbound payload size.
         telemetryData.lastLatency = Date.now() - roundTripStart;
         telemetryData.apiCalls += 1;
         trackPayloadSent(maskedText, redactedImage);
+
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : 'Unknown error';
         safeSendMessage({ type: 'LOG_UPDATE', payload: `Step ${step}: Server connection failed (${errMsg}). Aborting loop.` });
@@ -1040,7 +1420,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           lastThought = aiDecision.thought;
         }
         if (aiDecision.taskMode && typeof aiDecision.taskMode === 'string') {
-          activeTaskMode = aiDecision.taskMode as 'shopping' | 'workflow' | 'info';
+          activeTaskMode = aiDecision.taskMode as 'shopping' | 'workflow' | 'info' | 'coding' | 'formfill';
         }
         if (aiDecision.updatedScratchpad) {
           currentScratchpad = aiDecision.updatedScratchpad;
@@ -1051,57 +1431,39 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
       const updatedStats = extractScratchpadStats(currentScratchpad);
 
       // -----------------------------------------------------------------------
-      // UNIVERSAL WORKFLOW POST-SUBMISSION & COMPLETION GUARD
+      // UNIVERSAL WORKFLOW POST-SUBMISSION & COMPLETION GUARD (per-field)
       // If the agent previously submitted content (via clicking Post/Send/Submit or Enter),
-      // and now the model attempts to re-open the composer (e.g. clicking "Start a post"),
-      // re-type content, repeatedly click submit, or take further redundant actions:
-      // Conclude the mission with action: 'done'!
+      // block re-opening the composer, duplicate submits, and re-typing into the
+      // SAME field — but ALLOW typing into a DIFFERENT field (multi-field exam /
+      // form-fill flows) and any action covered by a pending milestone.
       // -----------------------------------------------------------------------
       if (activeTaskMode === 'workflow' && (workflowState.submissionInitiated || (lastSubmittedContent && lastSubmittedStep > 0))) {
         const subStep = workflowState.submissionStep > 0 ? workflowState.submissionStep : lastSubmittedStep;
         const resolvedTargetText = getHumanReadableTarget(aiDecision.id || aiDecision.selector, maskedText, aiDecision.action, aiDecision.value);
         const targetDesc = `${aiDecision.selector || ''} ${aiDecision.id || ''} ${resolvedTargetText} ${aiDecision.thought || ''} ${typeof aiDecision.value === 'string' ? aiDecision.value : ''}`.toLowerCase();
 
-        // 1. Detect attempts to re-open the composer / post creator on feed / homepage
-        const isReOpenComposeClick = [
-          'start a post',
-          'create a post',
-          'write a post',
-          'compose',
-          'new post',
-          'new tweet',
-          'new message',
-          'start writing',
-          'share-box',
-          'feed-shared-creator',
-          'share-box-feed-entry',
-        ].some((term) => targetDesc.includes(term));
+        const verdict = shouldBlockTypeAfterSubmission({
+          mode: activeTaskMode,
+          submittedFieldKey:
+            workflowState.submittedFieldKey ?? submittedFieldKeyFromHistory(actionHistory),
+          decision: {
+            action: aiDecision.action,
+            target: aiDecision.id || aiDecision.selector || '',
+            value: typeof aiDecision.value === 'string' ? aiDecision.value : '',
+          },
+          step,
+          subStep,
+          stats: {
+            totalMilestonesCount: updatedStats.totalMilestonesCount,
+            completedMilestonesCount: updatedStats.completedMilestonesCount,
+            activeMilestone: updatedStats.activeMilestone,
+          },
+          targetDesc,
+        });
 
-        // 2. Detect attempts to re-type content or form fields
-        const isReTypeAttempt = aiDecision.action === 'type';
-
-        // 3. Detect repeated duplicate submit button clicks
-        const isDuplicateSubmitClick =
-          aiDecision.action === 'click' &&
-          ['post', 'send', 'submit', 'publish', 'tweet', 'share-actions'].some((term) => targetDesc.includes(term));
-
-        // Check if there is an explicit subsequent multi-task milestone pending (e.g. "now open sheet...")
-        const hasUncompletedSubsequentMilestone =
-          updatedStats.totalMilestonesCount > 1 &&
-          updatedStats.completedMilestonesCount < updatedStats.totalMilestonesCount &&
-          updatedStats.activeMilestone &&
-          !updatedStats.activeMilestone.toLowerCase().includes('post') &&
-          !updatedStats.activeMilestone.toLowerCase().includes('send') &&
-          !updatedStats.activeMilestone.toLowerCase().includes('submit') &&
-          !updatedStats.activeMilestone.toLowerCase().includes('compose') &&
-          !updatedStats.activeMilestone.toLowerCase().includes('verify');
-
-        if (
-          !hasUncompletedSubsequentMilestone &&
-          (isReOpenComposeClick || isReTypeAttempt || isDuplicateSubmitClick || step > subStep)
-        ) {
+        if (verdict.block) {
           const actionLabel = workflowState.submissionButtonLabel || 'Post';
-          console.log(`✅ [Universal Workflow Guard] Workflow submission verified (${actionLabel}). Overriding to action: "done".`);
+          console.log(`✅ [Universal Workflow Guard] (${verdict.reason}) Workflow submission verified (${actionLabel}). Overriding to action: "done".`);
           safeSendMessage({
             type: 'LOG_UPDATE',
             payload: `✅ Workflow Complete: ${actionLabel} submitted and verified successfully. Concluding mission.`,
@@ -1111,6 +1473,73 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           delete aiDecision.id;
           delete aiDecision.selector;
           delete aiDecision.value;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // STRICT SINGLE-ACTION / SUBMIT-ONLY-ONCE & RUN-ERROR GUARD (CROSS-MODE)
+      // If user instructed "submit only once" OR if submit was already clicked,
+      // never allow another submit click under ANY circumstances.
+      // Also block submit if Run execution failed with errors.
+      // -----------------------------------------------------------------------
+      const candidateTarget = getHumanReadableTarget(aiDecision.id || aiDecision.selector, maskedText, aiDecision.action, aiDecision.value);
+      const candidateDesc = `${aiDecision.selector || ''} ${aiDecision.id || ''} ${candidateTarget} ${aiDecision.thought || ''}`.toLowerCase();
+      const isCandidateSubmit = aiDecision.action === 'click' && isSubmitButtonTarget(candidateDesc);
+
+      if (isCandidateSubmit) {
+        // Guard A: Never submit failing code or if test cases haven't passed
+        const hasRunErrors = ['wrong answer', 'runtime error', 'compilation error', 'time limit exceeded', 'failed'].some(
+          (term) => maskedTextLower.includes(term)
+        );
+        if (hasRunErrors && activeTaskMode === 'coding') {
+          console.warn(`🛑 [Submit Guard] Blocked submit on failing code/errors: ${candidateDesc}`);
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: '⚠ Action Notice: Test run reported failures or errors. Halting without submitting. Please review and submit manually.',
+          });
+          aiDecision.action = 'done';
+          aiDecision.summary = 'Manual Action Required: Test cases encountered errors or failures during run. Aborting automatic submission; please complete and submit manually.';
+          delete aiDecision.id;
+          delete aiDecision.selector;
+          delete aiDecision.value;
+        } else {
+          // Guard B: Single submit enforcement
+          const singleVerdict = shouldBlockSingleAction({
+            action: aiDecision.action,
+            targetDesc: candidateDesc,
+            submitCount: totalSubmitClicks,
+            forceSingleSubmit: singleSubmitRequested && totalSubmitClicks >= 1,
+          });
+
+          if (singleVerdict.block) {
+            console.warn(`🛑 [Single-Action Guard] Blocked duplicate submit click: ${candidateDesc}`);
+            const hasAcceptVerdict = [
+              'accepted',
+              'all test cases passed',
+              'solution accepted',
+              'submission accepted',
+              'form submitted successfully',
+            ].some((term) => maskedTextLower.includes(term));
+
+            if (hasAcceptVerdict) {
+              safeSendMessage({
+                type: 'LOG_UPDATE',
+                payload: '✅ Mission Complete: Submission already performed and confirmed on page.',
+              });
+              aiDecision.action = 'done';
+              aiDecision.summary = 'Task completed: Solution submitted once and confirmed accepted.';
+            } else {
+              safeSendMessage({
+                type: 'LOG_UPDATE',
+                payload: '⚠ Notice: Submit action was already executed once as instructed. Halting to avoid duplicate submissions. Please verify or finish manually.',
+              });
+              aiDecision.action = 'done';
+              aiDecision.summary = 'Manual Action Required: Submit was clicked exactly once. Remaining checks or actions must be completed manually.';
+            }
+            delete aiDecision.id;
+            delete aiDecision.selector;
+            delete aiDecision.value;
+          }
         }
       }
 
@@ -1212,11 +1641,9 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           last2.value === currentActionSig.value;
 
         if (isStutter) {
-          safeSendMessage({
-            type: 'LOG_UPDATE',
-            payload: `⚠ Anti-Loop Guard: Stutter detected on ${currentActionSig.action} (${currentActionSig.target || currentActionSig.value}). Breaking repetition...`,
-          });
-          if (activeTaskMode === 'workflow') {
+          // Post-submit repetition in a single-shot workflow still means the
+          // job is done — conclude instead of looping on the composer.
+          if (activeTaskMode === 'workflow' && workflowState.submissionInitiated) {
             safeSendMessage({
               type: 'LOG_UPDATE',
               payload: `✅ Workflow Stutter Breaker: Concluding repeated action on "${currentActionSig.action}". Mission complete.`,
@@ -1226,35 +1653,26 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
             delete aiDecision.id;
             delete aiDecision.selector;
             delete aiDecision.value;
-          } else if (aiDecision.action === 'type') {
-            try {
-              const progResp = await browser.tabs.sendMessage(tabId, { type: 'GET_PROGRESSION_BUTTON' });
-              if (progResp && progResp.success && progResp.found && (progResp.id || progResp.selector)) {
-                safeSendMessage({
-                  type: 'LOG_UPDATE',
-                  payload: `🎯 Progression Breaker: Found action button "${progResp.label || 'Submit'}". Progressing forward...`,
-                });
-                aiDecision.action = 'click';
-                if (progResp.id) aiDecision.id = progResp.id;
-                if (progResp.selector) aiDecision.selector = progResp.selector;
-                delete aiDecision.value;
-              } else {
-                aiDecision.action = 'scroll';
-                aiDecision.value = 'down';
-                delete aiDecision.id;
-                delete aiDecision.selector;
-              }
-            } catch {
-              aiDecision.action = 'scroll';
-              aiDecision.value = 'down';
-              delete aiDecision.id;
-              delete aiDecision.selector;
-            }
-          } else if (aiDecision.action === 'click') {
+          } else if (aiDecision.action === 'click' && activeTaskMode !== 'coding' && activeTaskMode !== 'formfill') {
             aiDecision.action = 'scroll';
             aiDecision.value = 'down';
             delete aiDecision.id;
             delete aiDecision.selector;
+          } else {
+            // Never paper over repetition with a blind scroll or an
+            // auto-clicked Submit (that is how half-written exams got
+            // submitted). Surface it as a replan signal so the VLM picks a
+            // DIFFERENT element or strategy next step.
+            const replanNote =
+              `Stutter: "${currentActionSig.action}" on "${currentActionSig.target || currentActionSig.value || 'page'}" ` +
+              'repeated 3x. Choose a different element, scroll the right panel into view first, or read the verdict panel before acting again.';
+            if (currentScratchpad && typeof currentScratchpad === 'object') {
+              (currentScratchpad as Record<string, unknown>).replanDirective = replanNote;
+            } else {
+              currentScratchpad = { replanDirective: replanNote } as Record<string, unknown>;
+            }
+            safeSendMessage({ type: 'LOG_UPDATE', payload: `🔁 Replan signal recorded — skipping repeated action.` });
+            continue;
           }
         }
       }
@@ -1319,8 +1737,33 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           '\n\nRecommendation: Evaluated top alternatives within budget.';
       }
 
-      // Step G: If action === 'done', complete the task
+      // Step G: If action === 'done', verify completion before terminating
       if (aiDecision.action === 'done') {
+        // Query extra VLM task completion verification gate
+        const vlmCheck = await verifyTaskCompletionWithVlm({
+          task,
+          taskMode: activeTaskMode,
+          actionHistory: collectedActions,
+          maskedDom: lastMaskedText,
+          screenshot: lastRedactedImage,
+          scratchpad: currentScratchpad,
+          step,
+          maxSteps: currentMaxSteps,
+        });
+
+        // If VLM judge indicates the task is NOT completed and needs continuation, reject premature done
+        if (vlmCheck && !vlmCheck.isCompleted && vlmCheck.needsContinuation && step < currentMaxSteps) {
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `⚠ VLM Completion Gate: Action 'done' rejected (${vlmCheck.completionPercentage}% complete). Missing: ${vlmCheck.missingRequirements}. Continuing execution...`,
+          });
+          if (currentScratchpad && typeof currentScratchpad === 'object') {
+            (currentScratchpad as any).verificationDirective = `Previous 'done' rejected: ${vlmCheck.missingRequirements}. Suggested next step: ${vlmCheck.suggestedNextAction || 'Execute required completion steps.'}`;
+          }
+          await sleep(STEP_DELAY_MS);
+          continue;
+        }
+
         completedSuccessfully = true;
         finalStep = step;
         let matchDetails = '';
@@ -1352,6 +1795,12 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         } else if (activeTaskMode === 'workflow') {
           const sp = currentScratchpad as Record<string, any> | null;
           hasRealMatch = Boolean(sp?.workflowGate?.actionConfirmed || updatedStats.isGoalVerified);
+        } else if (activeTaskMode === 'coding') {
+          const sp = currentScratchpad as Record<string, any> | null;
+          hasRealMatch = Boolean(sp?.submitted === true);
+          if (!matchDetails && typeof sp?.lastVerdict === 'string' && sp.lastVerdict) {
+            matchDetails = ` Verdict: ${String(sp.lastVerdict).slice(0, 120)}`;
+          }
         } else {
           // info
           const sp = currentScratchpad as Record<string, any> | null;
@@ -1367,6 +1816,8 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
 
         if (activeTaskMode === 'workflow') {
           safeSendMessage({ type: 'LOG_UPDATE', payload: `✅ Workflow Complete! ${summaryText.slice(0, 140)}` });
+        } else if (activeTaskMode === 'coding') {
+          safeSendMessage({ type: 'LOG_UPDATE', payload: `💻 Coding Complete! ${summaryText.slice(0, 140)}` });
         } else if (activeTaskMode === 'info') {
           safeSendMessage({ type: 'LOG_UPDATE', payload: `📊 Research Complete! ${summaryText.slice(0, 140)}` });
         } else {
@@ -1382,6 +1833,8 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         const targetLabel =
           activeTaskMode === 'workflow'
             ? 'Workflow Executed & Verified'
+            : activeTaskMode === 'coding'
+            ? 'Solution Submitted & Verified'
             : activeTaskMode === 'info'
             ? 'Information Synthesized'
             : hasRealMatch
@@ -1391,6 +1844,8 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         const statusText =
           activeTaskMode === 'workflow'
             ? 'Workflow action executed successfully!'
+            : activeTaskMode === 'coding'
+            ? 'Coding task completed and verified!'
             : activeTaskMode === 'info'
             ? 'Research and extraction completed.'
             : hasRealMatch
@@ -1401,7 +1856,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           type: 'AGENT_ACTIVITY',
           payload: {
             step,
-            maxSteps: MAX_STEPS,
+            maxSteps: currentMaxSteps,
             phase: 'Complete',
             thought: aiDecision.thought || lastThought,
             action: 'done',
@@ -1461,7 +1916,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
             type: 'AGENT_ACTIVITY',
             payload: {
               step,
-              maxSteps: MAX_STEPS,
+              maxSteps: currentMaxSteps,
               phase: 'Executing',
               thought: aiDecision.thought || `Navigating to ${targetUrl}`,
               action: 'navigate',
@@ -1478,7 +1933,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           try {
             await browser.tabs.update(tabId, { url: targetUrl });
             await waitForTabReady(tabId);
-            await sleep(2000);
+            await sleep(1000);
             await ensureContentScriptInjected(tabId);
           } catch (navErr) {
             console.warn('[background] Direct navigation error:', navErr);
@@ -1487,8 +1942,131 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         }
       }
 
-      // Step H: If action is 'click', 'select', 'zoom', 'type', 'navigate', 'scroll', or 'back', send EXECUTE_ACTION to the content script
-      if (
+      // Multi-Tab & Popup Coordination Handlers
+      if (aiDecision.action === 'switch_tab') {
+        const query = aiDecision.value || aiDecision.id || aiDecision.selector || '';
+        const targetTabId = tabRegistry.resolveTab(query);
+        if (targetTabId && targetTabId !== tabId) {
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `Step ${step}: Switching active tab to ${targetTabId} ("${query}")...`,
+          });
+          safeSendMessage({
+            type: 'AGENT_ACTIVITY',
+            payload: {
+              step,
+              maxSteps: currentMaxSteps,
+              phase: 'Executing',
+              thought: aiDecision.thought || `Switching to tab ${targetTabId}`,
+              action: 'switch_tab',
+              targetLabel: `Tab ${targetTabId}`,
+              value: String(query),
+              statusText: `Step ${step}: Switching tab to ${targetTabId}...`,
+              taskMode: activeTaskMode,
+              actionCount: collectedActions.length + 1,
+              ...updatedStats,
+            },
+          });
+
+          try {
+            await detachCdp(tabId);
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: false } }).catch(() => {});
+          } catch {
+            // ignore
+          }
+
+          try {
+            await browser.tabs.update(targetTabId, { active: true });
+            const targetTab = await browser.tabs.get(targetTabId);
+            if (targetTab?.windowId) {
+              await browser.windows?.update?.(targetTab.windowId, { focused: true }).catch(() => {});
+            }
+            tabId = targetTabId;
+            tabRegistry.setActiveTab(tabId);
+            await waitForTabReady(tabId);
+            await ensureContentScriptInjected(tabId);
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: true } }).catch(() => {});
+          } catch (switchErr) {
+            console.warn('[background] switch_tab error:', switchErr);
+          }
+          collectedActions.push({ type: 'switch_tab', value: String(query) });
+          actionHistory.push({ action: 'switch_tab', target: String(targetTabId), value: String(query) });
+          continue;
+        } else {
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `Step ${step}: switch_tab target "${query}" not found or already active. Continuing.`,
+          });
+        }
+      }
+
+      if (aiDecision.action === 'new_tab') {
+        let targetUrl = (typeof aiDecision.value === 'string' ? aiDecision.value.trim() : '') || 'about:blank';
+        if (targetUrl && !targetUrl.startsWith('http://') && !targetUrl.startsWith('https://') && targetUrl !== 'about:blank') {
+          targetUrl = 'https://' + targetUrl;
+        }
+        safeSendMessage({
+          type: 'LOG_UPDATE',
+          payload: `Step ${step}: Opening auxiliary tab for ${targetUrl}...`,
+        });
+        try {
+          await detachCdp(tabId);
+          await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: false } }).catch(() => {});
+          const newTab = await browser.tabs.create({ url: targetUrl, active: true });
+          if (newTab?.id) {
+            tabRegistry.registerTab(newTab.id, newTab.windowId || 0, targetUrl, '', tabId);
+            tabId = newTab.id;
+            tabRegistry.setActiveTab(tabId);
+            await waitForTabReady(tabId);
+            await ensureContentScriptInjected(tabId);
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: true } }).catch(() => {});
+          }
+        } catch (newTabErr) {
+          console.warn('[background] new_tab error:', newTabErr);
+        }
+        collectedActions.push({ type: 'new_tab', value: targetUrl });
+        actionHistory.push({ action: 'new_tab', target: '', value: targetUrl });
+        continue;
+      }
+
+      if (aiDecision.action === 'close_tab') {
+        const query = aiDecision.value || '';
+        const targetToClose = query ? (tabRegistry.resolveTab(query) || tabId) : tabId;
+        safeSendMessage({
+          type: 'LOG_UPDATE',
+          payload: `Step ${step}: Closing tab ${targetToClose}...`,
+        });
+        try {
+          await detachCdp(targetToClose);
+          await browser.tabs.remove(targetToClose).catch(() => {});
+          const fallbackTabId = tabRegistry.unregisterTab(targetToClose);
+          if (fallbackTabId && fallbackTabId > 0) {
+            tabId = fallbackTabId;
+            await browser.tabs.update(tabId, { active: true });
+            await waitForTabReady(tabId);
+            await ensureContentScriptInjected(tabId);
+            await browser.tabs.sendMessage(tabId, { type: 'SHOW_SHIELD', payload: { active: true } }).catch(() => {});
+          }
+        } catch (closeErr) {
+          console.warn('[background] close_tab error:', closeErr);
+        }
+        collectedActions.push({ type: 'close_tab', value: String(targetToClose) });
+        actionHistory.push({ action: 'close_tab', target: String(targetToClose), value: '' });
+        continue;
+      }
+
+      // Step G.1: Explicit 'wait' (verification hold emitted by the server
+      // evidence gate). Re-observe the page instead of idling blindly: record
+      // the hold in history and fall through to the settle delay + sleep
+      // below. No EXECUTE_ACTION is dispatched for a hold.
+      if (aiDecision.action === 'wait') {
+        safeSendMessage({
+          type: 'LOG_UPDATE',
+          payload: `Step ${step}: Verification hold — re-observing page before next decision...`,
+        });
+        actionHistory.push({ action: 'wait', target: '', value: '' });
+        if (actionHistory.length > 20) actionHistory.shift();
+      } else if (
         aiDecision.action === 'click' ||
         aiDecision.action === 'select' ||
         aiDecision.action === 'zoom' ||
@@ -1512,7 +2090,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           type: 'AGENT_ACTIVITY',
           payload: {
             step,
-            maxSteps: MAX_STEPS,
+            maxSteps: currentMaxSteps,
             phase: isBack ? 'Backtracking' : 'Executing',
             thought: aiDecision.thought || lastThought,
             action: aiDecision.action,
@@ -1543,6 +2121,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         // Universal Submission Tracking: record typed content and submission events
         if (aiDecision.action === 'type' && typeof aiDecision.value === 'string') {
           lastTypedText = aiDecision.value.trim().replace(/[\r\n]+$/, '');
+          lastTypedFieldKey = aiDecision.id || aiDecision.selector || null;
           if (lastTypedText.length > 15) {
             workflowState.contentTyped = true;
             workflowState.typedContentSnippet = lastTypedText.slice(0, 50);
@@ -1557,6 +2136,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
             workflowState.submissionInitiated = true;
             workflowState.submissionStep = step;
             workflowState.submissionButtonLabel = 'Enter';
+            workflowState.submittedFieldKey = lastTypedFieldKey;
           }
         } else if (aiDecision.action === 'click') {
           const clickTargetText = `${aiDecision.selector || ''} ${aiDecision.id || ''} ${aiDecision.thought || ''} ${humanTarget}`.toLowerCase();
@@ -1572,11 +2152,11 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
             'start a discussion',
           ].some((phrase) => clickTargetText.includes(phrase));
 
-          const isSubmitClick =
-            !isOpenerClick &&
-            ['send', 'post', 'submit', 'publish', 'reply', 'tweet', 'wds-ic-send', 'share-actions', 'send-filled'].some((term) =>
-              clickTargetText.includes(term)
-            );
+          const isSubmitClick = !isOpenerClick && isSubmitButtonTarget(clickTargetText);
+          if (isSubmitClick) {
+            totalSubmitClicks++;
+            console.log(`📌 [Submit Guard] Submit click registered (${totalSubmitClicks} total).`);
+          }
           const hasTypedSubstantialContent = workflowState.contentTyped || lastTypedText.length > 15;
           if (isSubmitClick && hasTypedSubstantialContent) {
             lastSubmittedContent = lastTypedText || workflowState.typedContentSnippet;
@@ -1584,6 +2164,7 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
             workflowState.submissionInitiated = true;
             workflowState.submissionStep = step;
             workflowState.submissionButtonLabel = humanTarget || 'Post';
+            workflowState.submittedFieldKey = lastTypedFieldKey;
           }
         }
 
@@ -1601,16 +2182,89 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
           }
         }
         try {
-          const actionResult = await browser.tabs.sendMessage(tabId, {
+          let actionResult: any = await browser.tabs.sendMessage(tabId, {
             type: 'EXECUTE_ACTION',
             payload: aiDecision,
           });
+
+          // Enterprise CDP Hardware Click Layer: Dispatches OS-level click with isTrusted: true
+          if (
+            isCdpSupported() &&
+            aiDecision.action === 'click' &&
+            actionResult &&
+            typeof (actionResult as any).clientX === 'number' &&
+            typeof (actionResult as any).clientY === 'number' &&
+            (actionResult as any).clientX > 0 &&
+            (actionResult as any).clientY > 0
+          ) {
+            void dispatchCdpClick(tabId, (actionResult as any).clientX, (actionResult as any).clientY).catch((e) => {
+              console.warn('[CDP] Hardware click notice:', e);
+            });
+          }
+
+          // Enterprise CDP Hardware Typing Layer: Fallback for Monaco/CodeMirror or protected inputs
+          if (
+            isCdpSupported() &&
+            aiDecision.action === 'type' &&
+            typeof aiDecision.value === 'string' &&
+            aiDecision.value.length > 0 &&
+            (actionResult?.success === false || (actionResult as any)?.requiresCdpType)
+          ) {
+            console.log(`[CDP] Executing native hardware typing fallback on tab ${tabId}...`);
+            const isCodeTarget =
+              Boolean((actionResult as any)?.requiresCdpType) ||
+              Boolean(aiDecision.selector?.includes('editor')) ||
+              Boolean(aiDecision.selector?.includes('code')) ||
+              Boolean(aiDecision.thought?.toLowerCase().includes('editor')) ||
+              Boolean(aiDecision.thought?.toLowerCase().includes('solution'));
+
+            let cdpTypeSuccess = false;
+            // 1. Try atomic direct Code Editor injection first (bypasses CSP on Gradstreet/LeetCode/HackerRank)
+            if (isCodeTarget) {
+              cdpTypeSuccess = await dispatchCdpCodeEditorSet(tabId, aiDecision.value).catch((e) => {
+                console.warn('[CDP] Editor direct set notice:', e);
+                return false;
+              });
+              if (cdpTypeSuccess) {
+                safeSendMessage({ type: 'LOG_UPDATE', payload: '⌨ Code injected into editor cleanly via CDP.' });
+              }
+            }
+
+            // 2. Hardware fallback: select-all + backspace + type to wipe old comments (# Write your code here)
+            if (!cdpTypeSuccess) {
+              cdpTypeSuccess = await dispatchCdpType(tabId, aiDecision.value, { replace: isCodeTarget }).catch((e) => {
+                console.warn('[CDP] Hardware type notice:', e);
+                return false;
+              });
+              if (cdpTypeSuccess) {
+                safeSendMessage({ type: 'LOG_UPDATE', payload: '⌨ Native hardware keystrokes injected via CDP.' });
+              }
+            }
+
+            // 3. Clear any lingering selection on page
+            void dispatchCdpClearSelection(tabId);
+
+            if (cdpTypeSuccess) {
+              if (!actionResult) {
+                actionResult = { success: true };
+              } else {
+                actionResult.success = true;
+                delete (actionResult as any).error;
+              }
+            }
+          }
           // Capture content-script confirmed submission telemetry (strictly requires substantial typed content)
           const hasTypedSubstantialContent = workflowState.contentTyped || lastTypedText.length > 15;
-          if (actionResult && (actionResult as any).isSubmitAction && hasTypedSubstantialContent) {
-            workflowState.submissionInitiated = true;
-            workflowState.submissionStep = step;
-            workflowState.submissionButtonLabel = (actionResult as any).buttonLabel || workflowState.submissionButtonLabel || 'Post';
+          if (actionResult && (actionResult as any).isSubmitAction) {
+            totalSubmitClicks = Math.max(totalSubmitClicks, 1);
+            if (hasTypedSubstantialContent) {
+              workflowState.submissionInitiated = true;
+              workflowState.submissionStep = step;
+              workflowState.submissionButtonLabel = (actionResult as any).buttonLabel || workflowState.submissionButtonLabel || 'Post';
+              if (!workflowState.submittedFieldKey) {
+                workflowState.submittedFieldKey = lastTypedFieldKey;
+              }
+            }
           }
           // Check if action actually succeeded
           if (actionResult && actionResult.success === false) {
@@ -1637,53 +2291,183 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
       const actionSettlingDelay =
         aiDecision.action === 'select' ||
         (typeof aiDecision.selector === 'string' && (aiDecision.selector.includes('select') || aiDecision.selector.includes('theme') || aiDecision.selector.includes('state')))
-          ? 600
-          : 350;
+          ? 400
+          : 250;
       await sleep(actionSettlingDelay);
 
-      // Step I: Send WAIT_FOR_STABLE or wait for page navigation to complete
-      try {
-        await Promise.race([
-          browser.tabs.sendMessage(tabId, { type: 'WAIT_FOR_STABLE' }),
-          new Promise<null>((res) => setTimeout(() => res(null), 3500)),
-        ]);
-      } catch {
-        // Expected if page navigated and old script unloaded
+      // Step I: Send WAIT_FOR_STABLE or wait for page navigation to complete.
+      // Only full-wait after actions that can trigger navigation/loads; scroll
+      // and type settle via the short delay above.
+      const mayNavigate =
+        aiDecision.action === 'navigate' ||
+        aiDecision.action === 'click' ||
+        aiDecision.action === 'select' ||
+        aiDecision.action === 'back';
+      if (mayNavigate) {
+        try {
+          await Promise.race([
+            Promise.all([
+              browser.tabs.sendMessage(tabId, { type: 'WAIT_FOR_STABLE' }).catch(() => null),
+              waitForCdpNetworkIdle(tabId, 200, 1500),
+            ]),
+            new Promise<null>((res) => setTimeout(() => res(null), 1800)),
+          ]);
+        } catch {
+          // Expected if page navigated and old script unloaded
+        }
       }
 
-      // If an action opened a child tab, track the new active tab ONLY if spawned by this tab
+      // If an action opened a child tab, track and register the new active tab
       try {
         const activeTabs = await browser.tabs.query({ active: true, currentWindow: true });
         if (
           activeTabs &&
           activeTabs[0]?.id &&
           activeTabs[0].id !== tabId &&
-          (activeTabs[0] as any).openerTabId === tabId &&
           !isRestrictedUrl(activeTabs[0].url)
         ) {
-          tabId = activeTabs[0].id;
-          safeSendMessage({ type: 'LOG_UPDATE', payload: `Following child tab navigation (${tabId}).` });
+          const newTabId = activeTabs[0].id;
+          const opener = (activeTabs[0] as any).openerTabId;
+          if (opener === tabId || tabRegistry.hasTab(opener) || tabRegistry.hasTab(newTabId)) {
+            tabRegistry.registerTab(
+              newTabId,
+              activeTabs[0].windowId || 0,
+              activeTabs[0].url || '',
+              activeTabs[0].title || '',
+              opener || tabId
+            );
+            tabRegistry.setActiveTab(newTabId);
+            tabId = newTabId;
+            safeSendMessage({ type: 'LOG_UPDATE', payload: `Following child tab navigation (${tabId}).` });
+            await ensureContentScriptInjected(tabId);
+          }
         }
       } catch {
         // ignore
       }
 
-      // If page navigated, wait for tab status 'complete' and ensure content script is re-injected
-      await waitForTabReady(tabId);
+      // Only hard-wait for tab readiness after navigation-like actions.
+      // Scroll/type/select-in-place do not unload the content script, so the
+      // previous unconditional 4s poll + 2.5s sleep was pure idle per step.
+      if (mayNavigate) {
+        await waitForTabReady(tabId);
+      }
+
+      // WORK VERIFICATION: did the action observably change the page? Re-hash
+      // the DOM after navigation-like actions AND after typing (a silent
+      // failed type is the most common invisible failure in writing tasks)
+      // and mark the history entry, so the server/VLM sees "[NO PAGE CHANGE]"
+      // instead of blindly retrying. (currentDomHash holds this step's
+      // pre-action fingerprint.)
+      const needsVerify =
+        mayNavigate || aiDecision.action === 'type' || aiDecision.action === 'select';
+      if (needsVerify && actionHistory.length > 0) {
+        try {
+          const verifyResp = await Promise.race([
+            browser.tabs.sendMessage(tabId, { type: 'GET_DOM' }),
+            new Promise<null>((res) => setTimeout(() => res(null), 3000)),
+          ]);
+          if (verifyResp && (verifyResp as any).success && (verifyResp as any).data) {
+            const vDom = JSON.parse((verifyResp as any).data);
+            const vText: string = vDom.maskedText || '';
+            const vHash = fingerprintDom(vText);
+            const last = actionHistory[actionHistory.length - 1];
+            if (last) {
+              last.effect = vHash === currentDomHash ? 'unchanged' : 'changed';
+              if (last.effect === 'unchanged') {
+                safeSendMessage({
+                  type: 'LOG_UPDATE',
+                  payload: `⚠ Verification: last ${last.action} produced no page change — will replan.`,
+                });
+              }
+            }
+          }
+        } catch {
+          // Verification is best-effort; an unreadable page simply stays 'unknown'.
+        }
+      }
       await sleep(STEP_DELAY_MS);
+
+      // Dynamic Step Horizon Gate: If reaching currentMaxSteps without explicit done, evaluate completion
+      if (step === currentMaxSteps && !isTaskFinished && !stopRequested) {
+        safeSendMessage({
+          type: 'LOG_UPDATE',
+          payload: `🔍 Step Horizon Gate (${step}/${currentMaxSteps}): Triggering VLM task completion evaluation...`,
+        });
+
+        const horizonCheck = await verifyTaskCompletionWithVlm({
+          task,
+          taskMode: activeTaskMode,
+          actionHistory: collectedActions,
+          maskedDom: lastMaskedText,
+          screenshot: lastRedactedImage,
+          scratchpad: currentScratchpad,
+          step,
+          maxSteps: currentMaxSteps,
+        });
+
+        if (horizonCheck?.isCompleted) {
+          completedSuccessfully = true;
+          isTaskFinished = true;
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `✅ VLM Horizon Gate: Task is verified 100% complete! Evidence: ${horizonCheck.evidence}`,
+          });
+          safeSendMessage({
+            type: 'AGENT_ACTIVITY',
+            payload: {
+              step,
+              maxSteps: currentMaxSteps,
+              phase: 'Complete',
+              thought: lastThought,
+              action: 'done',
+              targetLabel: 'Task Verified Complete',
+              statusText: 'Task completed and verified by VLM completion gate.',
+              summary: horizonCheck.evidence,
+              taskMode: activeTaskMode,
+              actionCount: collectedActions.length,
+              ...extractScratchpadStats(currentScratchpad),
+            },
+          });
+          break;
+        } else if (
+          horizonCheck &&
+          horizonCheck.needsContinuation &&
+          currentMaxSteps + EXTENSION_STEP_INCREMENT <= MAX_CEILING_STEPS
+        ) {
+          const prevLimit = currentMaxSteps;
+          currentMaxSteps = Math.min(currentMaxSteps + EXTENSION_STEP_INCREMENT, MAX_CEILING_STEPS);
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `⚡ Dynamic Budget Extension: Task is ${horizonCheck.completionPercentage}% complete (${horizonCheck.missingRequirements}). Extended step budget from ${prevLimit} to ${currentMaxSteps}!`,
+          });
+          if (currentScratchpad && typeof currentScratchpad === 'object') {
+            (currentScratchpad as any).verificationDirective = `Task incomplete (${horizonCheck.completionPercentage}%): ${horizonCheck.missingRequirements}. Suggestion: ${horizonCheck.suggestedNextAction || 'Execute next step.'}`;
+          }
+        } else {
+          safeSendMessage({
+            type: 'LOG_UPDATE',
+            payload: `🛑 Step Limit Reached (${currentMaxSteps} steps): Task not fully completed (${horizonCheck?.missingRequirements || 'limit reached'}). Concluding session.`,
+          });
+        }
+      }
     }
-    // Natural loop completion (exhausted MAX_STEPS) — log the session.
+    // Natural loop completion — log the session.
     await finalizeSession(lastMaskedText, lastRedactedImage);
     // Telemetry: loop is idle again.
     setLoopStatus('Idle');
     safeSendMessage({
       type: 'AGENT_ACTIVITY',
       payload: {
-        step: MAX_STEPS,
-        maxSteps: MAX_STEPS,
-        phase: 'Complete',
+        step: finalStep,
+        maxSteps: currentMaxSteps,
+        phase: completedSuccessfully ? 'Complete' : (stopRequested ? 'Aborted' : 'Incomplete'),
         thought: lastThought,
-        statusText: 'Agent execution finished.',
+        statusText: completedSuccessfully
+          ? 'Task completed successfully!'
+          : stopRequested
+          ? 'Agent stopped by user.'
+          : 'Agent stopped: Task incomplete within step budget.',
         ...extractScratchpadStats(currentScratchpad),
       },
     });
@@ -1699,10 +2483,10 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
         type: 'AGENT_ACTIVITY',
         payload: {
           step: finalStep,
-          maxSteps: MAX_STEPS,
-          phase: stopRequested ? 'Aborted' : 'Idle',
+          maxSteps: currentMaxSteps,
+          phase: stopRequested ? 'Aborted' : 'Incomplete',
           thought: lastThought,
-          statusText: stopRequested ? 'Agent stopped by user.' : 'Agent idle.',
+          statusText: stopRequested ? 'Agent stopped by user.' : 'Agent stopped: Task incomplete.',
           ...extractScratchpadStats(currentScratchpad),
         },
       });
@@ -1713,6 +2497,8 @@ async function runAgentLoop(task: string, tabId: number): Promise<void> {
     } catch {
       // ignore
     }
+    void detachCdp(tabId).catch(() => {});
+    tabRegistry.detachListeners(browser);
   }
 }
 export default defineBackground(() => {
@@ -1730,6 +2516,19 @@ export default defineBackground(() => {
     console.warn('[background] sidePanel not available:', e);
   }
 
+  // Enterprise Multi-Tab & Popup Navigation Router
+  try {
+    if (typeof chrome !== 'undefined' && chrome.webNavigation?.onCreatedNavigationTarget) {
+      chrome.webNavigation.onCreatedNavigationTarget.addListener((details: any) => {
+        if (details && details.tabId) {
+          console.log(`[TabRouter] Detected popup or child navigation target: tab ${details.tabId} (parent ${details.sourceTabId})`);
+        }
+      });
+    }
+  } catch {
+    // ignore
+  }
+
   let lastTabCaptureTimestamp = 0;
 
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -1737,8 +2536,7 @@ export default defineBackground(() => {
     // PHASE 1 — Dashboard telemetry poll. Must stay synchronous (no async work)
     // so the dashboard's 1s setInterval never hangs.
     if (message?.type === 'GET_TELEMETRY') {
-      // Non-blocking: ensure model availability is checked so status is accurate.
-      runModelAvailabilityCheck();
+      if (!modelAvailabilityChecked) runModelAvailabilityCheck();
       sendResponse(telemetryData);
       return false;
     }
@@ -1748,7 +2546,7 @@ export default defineBackground(() => {
     // sees the correct 'live' status on first load.
     if (message?.type === 'GET_MODEL_STATUS') {
       void (async () => {
-        await runModelAvailabilityCheck();
+        if (!modelAvailabilityChecked) await runModelAvailabilityCheck();
         sendResponse(refreshModelStatus());
       })();
       return true; // async response

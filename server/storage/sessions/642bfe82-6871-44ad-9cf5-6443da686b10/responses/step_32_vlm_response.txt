@@ -1,0 +1,20 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe at ₹2,050 with rating 4.6 out of 5 stars.",
+  "action": "done",
+  "scratchpad": {
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6
+      }
+    ],
+    "rejectedCandidates": []
+  }
+}

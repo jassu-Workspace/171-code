@@ -1,0 +1,1036 @@
+Task: Find best Puma shoes under 2.5k with rating > 4.2
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: Find Puma shoes under 2500 with rating above 4.2.
+Target: https://www.google.com
+Entities: Puma shoes
+Constraints: price <= 2500 | rating > 4.2
+Success criteria: Product listing displays Puma brand name | Price tag <= 2500 visible | Rating badge > 4.2 visible
+Plan:
+1. Click agent-8 textarea
+2. Type 'Puma shoes under 2500 rating 4' and submit query
+3. Navigate to Shopping tab or merchant link
+4. Set price filter maximum to 2500
+5. Sort or filter by customer rating 4 stars and above
+6. Select highest rated matching item
+Done evidence: Visible product listing showing Puma shoe priced under 2500 with rating exceeding 4.2.
+
+VERIFICATION DIRECTIVE (your previous "done" was REJECTED — no completion evidence was observed):
+Missing evidence: no matched product with price/rating recorded in scratchpad (keep exploring organic results) (attempt 3/5).
+Do NOT claim done again until the required evidence is visible on the page.
+
+Recent Actions Executed in this Session:
+- Step 1: click target: agent-13 value: ""
+- Step 2: click target: agent-102 value: ""
+- Step 3: wait  value: ""
+- Step 4: wait  value: ""
+- Step 5: click target: agent-13 value: ""
+- Step 6: click target: agent-170 value: ""
+- Step 7: wait  value: ""
+- Step 8: wait  value: ""
+
+Working Memory Scratchpad:
+{
+  "replanDirective": "Stutter: \"wait\" on \"page\" repeated 3x. Choose a different element, scroll the right panel into view first, or read the verdict panel before acting again.",
+  "explorationDirective": "CONTINUE EXPLORING: The top items on screen are sponsored ads or out of budget. Do NOT stop or declare saturation. Scroll down to inspect organic results or click sidebar filters (Price / Rating) to locate qualifying items.",
+  "verificationDirective": "Previous 'done' rejected: Execute search, apply price (< 2500) and rating (> 4.2) filters, identify matching product. Suggested next step: Submit search with #nav-search-submit-button"
+}
+
+Masked DOM:
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a id="nav-top"> (empty input)
+[agent-2] <a label="main content" id="nav-assist-skip-to-main-content"> Main content
+[agent-3] <a label="About this item" id="nav-assist-skip-to-about-this-item-facts-expander"> About this item
+[agent-4] <a label="Skip to buying options" id="nav-assist-skip-to-buying-options"> Buying options
+[agent-5] <a label="Reviews" id="nav-assist-skip-to-reviews"> Reviews
+[agent-6] <a label="Search, alt, forward slash" id="nav-assist-search" role="link"> Search alt + /
+[agent-7] <a label="Cart, shift, alt, c" id="nav-assist-cart" role="link"> Cart shift + alt + C
+[agent-8] <a label="Home, shift, alt, h" id="nav-assist-home" role="link"> Home shift + alt + H
+[agent-9] <a label="Your orders, shift, alt, o" id="nav-assist-your-orders" role="link"> Orders shift + alt + O
+[agent-10] <button label="Add to cart, shift, alt, K" id="nav-assist-add-to-cart" role="button"> Add to cart shift + alt + K
+[agent-11] <button label="Product summary, shift, alt, d" id="nav-assist-product-summary" role="button"> Product summary shift + alt + D
+[agent-12] <button label="Show/hide shortcuts, shift, alt, z" id="nav-assist-show-shortcuts" role="button"> Show/Hide shortcuts shift + alt + Z
+[agent-13] <a label="Amazon.in" id="nav-logo-sprites"> .in
+[agent-14] <a id="nav-global-location-popover-link" role="button"> Deliver to D.V.V.R... Visakhapa... 530047‌
+[agent-15] <select type="select" id="searchDropdownBox" name="url" selected="All Categories"> [Select Dropdown - Current: "All Categories"] Available Options: [opt-1: "All Categories" (val: "search-alias=aps")], [opt-2: "Alexa Skills"
+[agent-16] <input type="text" id="twotabsearchtextbox" name="field-keywords" placeholder="Search Amazon.in"> value="Puma shoes"
+[agent-17] <input type="submit" id="nav-search-submit-button"> value="Go"
+[agent-18] <a label="Choose a language for shopping in Amazon India. Th"> Choose a language for shopping in Amazon India. The current selection is English (EN).
+[agent-19] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-20] <a> Hello, D.V.V.RAMANA Account & Lists
+[agent-21] <button label="Expand Account and Lists"> Expand Account and Lists
+[agent-22] <a id="nav-orders"> Returns & Orders
+[agent-23] <a label="1 item in cart" id="nav-cart"> 1 Cart
+[agent-24] <a label="Open All Categories Menu" id="nav-hamburger-menu" role="button" aria-expanded="false"> Open All Categories Menu
+[agent-25] <button label="Open Rufus panel" id="nav-rufus-disco" role="button"> Open Rufus panel
+[agent-26] <a> Fresh
+[agent-27] <a> Today's Deals
+[agent-28] <a> Coupons
+[agent-29] <a> Grocery & Gourmet Foods
+[agent-30] <a> Mobiles
+[agent-31] <a> Gift Cards
+[agent-32] <a> Prime
+[agent-33] <button label="Prime Details" aria-expanded="false"> Prime Details
+[agent-34] <a> Gift Ideas
+[agent-35] <a> Sell
+[agent-36] <a> Buy Again
+[agent-37] <a> Electronics
+[agent-38] <a> Browsing History
+[agent-39] <button label="Browsing History Details" aria-expanded="false"> Browsing History Details
+[agent-40] <a> Amazon Pay
+[agent-41] <a> Keep Shopping for
+[agent-42] <a> Health, Household & Personal Care
+[agent-43] <a> Customer Service
+[agent-44] <a> AmazonBasics
+[agent-45] <a> Flights
+[agent-46] <a> Bestsellers
+[agent-47] <a> New Releases
+[agent-48] <a> Home Improvement
+[agent-49] <a> Home & Kitchen
+[agent-50] <a> Video Games
+[agent-51] <a> Subscribe & Save
+[agent-52] <a> Computers
+[agent-53] <a> Books
+[agent-54] <a> Kindle eBooks
+[agent-55] <a> Fashion
+[agent-56] <a> Car & Motorbike
+[agent-57] <a> Baby
+[agent-58] <a label="Jan26_Event"> Jan26_Event
+[agent-60] <a> Women
+[agent-61] <button label="Women, You are currently on a drop-down. To open t" aria-haspopup="true" aria-expanded="false"> Women, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-62] <a> Men
+[agent-63] <button label="Men, You are currently on a drop-down. To open thi" aria-haspopup="true" aria-expanded="false"> Men, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-64] <a> Kids
+[agent-65] <button label="Kids, You are currently on a drop-down. To open th" aria-haspopup="true" aria-expanded="false"> Kids, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-66] <a> Bags & Luggage
+[agent-67] <button label="Bags & Luggage, You are currently on a drop-down. " aria-haspopup="true" aria-expanded="false"> Bags & Luggage, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-68] <a> Sportswear
+[agent-69] <button label="Sportswear, You are currently on a drop-down. To o" aria-haspopup="true" aria-expanded="false"> Sportswear, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-70] <a> Sales & Deals
+[agent-71] <button label="Sales & Deals, You are currently on a drop-down. T" aria-haspopup="true" aria-expanded="false"> Sales & Deals, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-72] <a> Go to Cart
+[agent-73] <a group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> (empty input)
+[agent-74] <button label="Delete Nt-Star Ikea Elegant/Extra Look And Safe Fo" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Delete Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And Back: Polypropylene Plastic.)
+[agent-75] <button label="Increase quantity by one, Quantity is 1, Nt-Star I" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Increase quantity by one, Quantity is 1, Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And B
+[agent-76] <a id="pqv-trigger" role="button"> Product summary presents key product information
+[agent-77] <a> Shoes & Handbags
+[agent-78] <a> Shoes
+[agent-79] <a> Men's Shoes
+[agent-80] <a> Sports & Outdoor Shoes
+[agent-81] <a> Running Shoes
+[agent-82] <div role="button"> (empty input)
+[agent-83] <a label="Share" role="button" aria-haspopup="true"> Share
+[agent-84] <div role="button"> (empty input)
+[agent-85] <button id="a-autoid-2-announce" role="radio"> (empty input)
+[agent-86] <button id="a-autoid-3-announce" role="radio"> (empty input)
+[agent-87] <button id="a-autoid-4-announce" role="radio"> (empty input)
+[agent-88] <button id="a-autoid-5-announce" role="radio"> (empty input)
+[agent-89] <button id="a-autoid-6-announce" role="radio"> (empty input)
+[agent-90] <button id="a-autoid-7-announce" role="radio"> (empty input)
+[agent-91] <button id="a-autoid-8-announce" role="radio"> (empty input)
+[agent-92] <div id="imgTagWrapperId" role="button"> (empty input)
+[agent-93] <button> Is it lightweight?
+[agent-94] <button> Can it be worn casually?
+[agent-95] <button> Does it have good traction?
+[agent-96] <button> Ask something else
+[agent-97] <a id="bylineInfo"> Visit the PUMA Store
+[agent-98] <a role="button"> 4.6 4.6 out of 5 stars
+[agent-99] <a id="acrCustomerReviewLink"> (6)
+[agent-100] <a id="askATFLink"> Search this page
+[agent-101] <input type="submit"> (empty input)
+[agent-102] <a id="trigger_emioptions" role="button"> EMI options
+[agent-103] <a> Save up to 7% with business pricing and GST input tax credit. Sign up for a free Amazon Business account
+[agent-104] <div label="<span class="smx-save-extra">Buy for </span><span " role="button"> Buy for ₹2,050 + cashback Buy for ₹2,050 + cashback <img alt="" src="https://m.media-amazon.com/imag
+[agent-105] <div label="<span class="smx-save-extra">Buy for </span><span " role="button"> Buy for ₹2,000 Buy for ₹2,000 <img alt="" src="https://m.media-amazon.com/images/G/31/a2i-convert/sm
+[agent-106] <a id="a-autoid-11" role="button"> Next page
+[agent-107] <div label="<b> See all offers & discounts</b>" role="button"> <img alt="" src="https://m.media-amazon.com/images/G/31/a2i-convert/smx/icons/lowRes/2x/Extra_Savings.png" height="25px" width="25px"/> 
+[agent-108] <a role="button"> 10 days Return & Exchange
+[agent-109] <a role="button"> Pay on Delivery
+[agent-110] <a role="button"> Free Delivery
+[agent-111] <a id="a-autoid-13" role="button"> Next page
+[agent-112] <input type="submit" name="2"> name="2"
+[agent-113] <input type="submit" name="0"> name="0"
+[agent-114] <input type="submit" name="1"> name="1"
+[agent-115] <input type="submit" name="2"> name="2"
+[agent-116] <input type="submit" name="3"> name="3"
+[agent-117] <input type="submit" name="4"> name="4"
+[agent-118] <input type="submit" name="5"> name="5"
+[agent-119] <input type="submit" name="6"> name="6"
+[agent-120] <input type="submit" name="7"> name="7"
+[agent-121] <input type="submit" name="8"> name="8"
+[agent-122] <input type="submit" name="9"> name="9"
+[agent-123] <a role="button"> Size Chart
+[agent-124] <a role="button" aria-expanded="true"> Top highlights
+[agent-125] <a role="button" aria-expanded="false"> Style
+[agent-126] <a role="button" aria-expanded="false"> Features & Specs
+[agent-127] <a id="a-autoid-14-announce"> See all product specifications
+[agent-128] <a> Report an issue with this product
+[agent-129] <a> Sign in/Create a free business account
+[agent-130] <input type="submit"> (empty input)
+[agent-131] <a label="Details about delivery costs and shipping methods"> Details about delivery costs and shipping methods
+[agent-132] <a label="Deliver to D.V.V.R... - Visakha... 530047‌" id="contextualIngressPtLink" role="button"> Deliver to D.V.V.R... - Visakha... 530047‌
+[agent-133] <select type="select" id="quantity" name="quantity" selected="1"> [Select Dropdown - Current: "1"] Available Options: [opt-1: "1" (val: "1")], [opt-2: "2" (val: "2")], [opt-3: "3" (val: "3")], [opt-4: "4" (
+[agent-134] <input type="submit" id="add-to-cart-button" name="submit.add-to-cart"> value="Add to cart"
+[agent-135] <input type="submit" id="buy-now-button" name="submit.buy-now"> name="submit.buy-now"
+[agent-136] <a role="button"> Cocoblu Retail
+[agent-137] <a role="button"> Available at checkout Available at checkout This item is a gift. Change
+[agent-138] <a role="button"> Secure transaction
+[agent-139] <a id="aod-ingress-link" role="button" aria-expanded="false"> New (2) from ₹2,050.00₹2,050.00 Fulfilled FREE Delivery.
+[agent-140] <a id="a-autoid-17-announce"> Create a free account
+[agent-141] <a label="Best Sellers Rank:"> See Top 100 in Shoes & Handbags
+[agent-142] <a> Men's Running Shoes
+[agent-143] <a role="button"> 4.6 4.6 out of 5 stars
+[agent-144] <a id="acrCustomerReviewLink"> (6)
+[agent-145] <a label="Back to top jump link" role="navigation"> Top
+[agent-146] <a label="From the brand widget jump link" role="navigation"> From the Brand
+[agent-147] <a label="Questions widget jump link" role="navigation"> Questions
+[agent-148] <a label="Customer reviews widget jump link" role="navigation"> Reviews
+[agent-149] <a label="Similar widget jump link" role="navigation"> Similar
+[agent-150] <a label="Back to top Image jump link" role="navigation"> Back to top Image jump link
+[agent-151] <a label="Back to top title jump link" role="navigation"> Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe
+[agent-152] <button group="Media Player"> Play
+[agent-153] <button group="Media Player"> Mute
+[agent-154] <svg label="Play" group="Media Player" role="button"> Play
+[agent-155] <input type="text" id="dpx-rex-nile-search-text-input" name="dpx-rex-nile-search-text-input" placeholder="Ask Rufus or search reviews and Q&A"> (empty input, placeholder: "Ask Rufus or search reviews and Q&A")
+[agent-156] <button id="dpx-rex-nile-submit-button-announce"> (empty input)
+[agent-157] <input type="submit"> value="Is it lightweight?"
+[agent-158] <input type="submit"> value="Can it be worn casually?"
+[agent-159] <input type="submit"> value="Does it have good traction?"
+[agent-160] <input type="submit"> value="Is this shoe waterproof?"
+[agent-161] <a id="sp_detail_thematic-prime_theme_for_non_prime_members_feedbackMessage"> Sponsored
+[agent-162] <span> Sponsored
+[agent-163] <svg role="img"> (empty input)
+[agent-164] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0FR9642F1_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-165] <a label="3.7 out of 5 stars 307 ratings" group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> 307
+[agent-166] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> Limited time deal
+[agent-167] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-56%₹2,199.00₹2,199.00M.R.P: ₹4,9
+[agent-168] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> FREE delivery Sun, 4 Oct
+[agent-169] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0DW96GPYZ_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-170] <a label="4.1 out of 5 stars 968 ratings" group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> 968
+[agent-171] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> Limited time deal
+[agent-172] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-53%₹3,289.00₹3,289.00M.R.P: ₹6,9
+[agent-173] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> FREE delivery Tue, 6 Oct
+[agent-174] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0GPVBCSS5_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-175] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00"> ₹7,999.00₹7,999.00
+[agent-176] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00"> FREE delivery Tue, 6 Oct
+[agent-177] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0FWKJNFX1_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-178] <a label="4.4 out of 5 stars 44 ratings" group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> 44
+[agent-179] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-67%₹1,980.00₹1,980.00M.R.P: ₹5,9
+[agent-180] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> FREE delivery Tue, 6 Oct
+[agent-181] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> You pay ₹1,920.60 with coupon (limited sizes/colours)
+[agent-182] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0GF1V7T5P_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-183] <a label="4.2 out of 5 stars 27 ratings" group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> 27
+[agent-184] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-67%₹1,980.00₹1,980.00M.R.P: ₹5,9
+[agent-185] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> FREE delivery Tue, 6 Oct
+[agent-186] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> You pay ₹1,920.60 with coupon (limited sizes/colours)
+[agent-187] <a group="Reebok Mens FLYLITE LSS Voyager M Grey Running Shoe - 8 UK (9 US) (RMSORA2519) — .apex-savings-percent {font-we — 4.0 out of 5 stars 85 ratings — (-44%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0D6N6166W_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-188] <a label="4.0 out of 5 stars 85 ratings" group="Reebok Mens FLYLITE LSS Voyager M Grey Running Shoe - 8 UK (9 US) (RMSORA2519) — .apex-savings-percent {font-we — 4.0 out of 5 stars 85 ratings — (-44%)"> 85
+[agent-189] <a group="Reebok Mens FLYLITE LSS Voyager M Grey Running Shoe - 8 UK (9 US) (RMSORA2519) — .apex-savings-percent {font-we — 4.0 out of 5 stars 85 ratings — (-44%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-44%₹1,449.00₹1,449.00M.R.P: ₹2,5
+[agent-190] <a group="Reebok Mens FLYLITE LSS Voyager M Grey Running Shoe - 8 UK (9 US) (RMSORA2519) — .apex-savings-percent {font-we — 4.0 out of 5 stars 85 ratings — (-44%)"> FREE delivery Tue, 6 Oct
+[agent-191] <a group="Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Super — .apex-savings-percent {font-we — 4.0 out of 5 stars 771 ratings — (-42%)" id="sp_detail_thematic-prime_theme_for_non_prime_members_B0H3BRVP75_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-192] <a label="4.0 out of 5 stars 771 ratings" group="Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Super — .apex-savings-percent {font-we — 4.0 out of 5 stars 771 ratings — (-42%)"> 771
+[agent-193] <a group="Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Super — .apex-savings-percent {font-we — 4.0 out of 5 stars 771 ratings — (-42%)"> Amazon's Choice
+[agent-194] <a group="Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Super — .apex-savings-percent {font-we — 4.0 out of 5 stars 771 ratings — (-42%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-42%₹2,329.00₹2,329.00M.R.P: ₹3,9
+[agent-195] <a group="Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Super — .apex-savings-percent {font-we — 4.0 out of 5 stars 771 ratings — (-42%)"> FREE delivery Tue, 6 Oct
+[agent-196] <a id="sp_detail2-recent_history_feedbackMessage"> Sponsored
+[agent-197] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)" id="sp_detail2-recent_history_B0GF1V7T5P_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-198] <a label="4.2 out of 5 stars 27 ratings" group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> 27
+[agent-199] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> Amazon's Choice
+[agent-200] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-67%₹1,980.00₹1,980.00M.R.P: ₹5,9
+[agent-201] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> FREE delivery Tue, 6 Oct
+[agent-202] <a group="Lotto Women Pacerpro Running Shoes — .apex-savings-percent {font-we — 4.2 out of 5 stars 27 ratings — (-67%)"> You pay ₹1,920.60 with coupon (limited sizes/colours)
+[agent-203] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)" id="sp_detail2-recent_history_B0FWKT3C6J_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-204] <a label="4.4 out of 5 stars 44 ratings" group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> 44
+[agent-205] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-67%₹1,980.00₹1,980.00M.R.P: ₹5,9
+[agent-206] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> FREE delivery Tue, 6 Oct
+[agent-207] <a group="Lotto Women Energex Running Shoes — .apex-savings-percent {font-we — 4.4 out of 5 stars 44 ratings — (-67%)"> You pay ₹1,920.60 with coupon (limited sizes/colours)
+[agent-208] <a group="Lotto Women Mavin Court Sneakers — .apex-savings-percent {font-we — 4.2 out of 5 stars 94 ratings — (-70%)" id="sp_detail2-recent_history_B0FQQKPTH5_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-209] <a label="4.2 out of 5 stars 94 ratings" group="Lotto Women Mavin Court Sneakers — .apex-savings-percent {font-we — 4.2 out of 5 stars 94 ratings — (-70%)"> 94
+[agent-210] <a group="Lotto Women Mavin Court Sneakers — .apex-savings-percent {font-we — 4.2 out of 5 stars 94 ratings — (-70%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-70%₹1,500.00₹1,500.00M.R.P: ₹4,9
+[agent-211] <a group="Lotto Women Mavin Court Sneakers — .apex-savings-percent {font-we — 4.2 out of 5 stars 94 ratings — (-70%)"> FREE delivery Tue, 6 Oct
+[agent-212] <a group="Lotto Women Mavin Court Sneakers — .apex-savings-percent {font-we — 4.2 out of 5 stars 94 ratings — (-70%)"> You pay ₹1,455.00 with coupon (limited sizes/colours)
+[agent-213] <a group="JQR Men Rumba Sneakers — .apex-savings-percent {font-we — 3.8 out of 5 stars 45 ratings — (-41%)" id="sp_detail2-recent_history_B0CL9HHRNJ_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-214] <a label="3.8 out of 5 stars 45 ratings" group="JQR Men Rumba Sneakers — .apex-savings-percent {font-we — 3.8 out of 5 stars 45 ratings — (-41%)"> 45
+[agent-215] <a group="JQR Men Rumba Sneakers — .apex-savings-percent {font-we — 3.8 out of 5 stars 45 ratings — (-41%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-41%₹889.00₹889.00M.R.P: ₹1,499.0
+[agent-216] <a group="JQR Men Rumba Sneakers — .apex-savings-percent {font-we — 3.8 out of 5 stars 45 ratings — (-41%)"> FREE delivery Tue, 6 Oct
+[agent-217] <a group="JQR Men Rumba Sneakers — .apex-savings-percent {font-we — 3.8 out of 5 stars 45 ratings — (-41%)"> You pay ₹862.33 with coupon (limited sizes/colours)
+[agent-218] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)" id="sp_detail2-recent_history_B0DW96GPYZ_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-219] <a label="4.1 out of 5 stars 968 ratings" group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> 968
+[agent-220] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> Limited time deal
+[agent-221] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-53%₹3,289.00₹3,289.00M.R.P: ₹6,9
+[agent-222] <a group="Puma Mens Galaxis Pro Running Shoe — .apex-savings-percent {font-we — 4.1 out of 5 stars 968 ratings — (-53%)"> FREE delivery Tue, 6 Oct
+[agent-223] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)" id="sp_detail2-recent_history_B0FR9642F1_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-224] <a label="3.7 out of 5 stars 307 ratings" group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> 307
+[agent-225] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> Limited time deal
+[agent-226] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-56%₹2,199.00₹2,199.00M.R.P: ₹4,9
+[agent-227] <a group="Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole | Light — .apex-savings-percent {font-we — 3.7 out of 5 stars 307 ratings — (-56%)"> FREE delivery Sun, 4 Oct
+[agent-228] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)" id="sp_detail2-recent_history_B0GDFGH3NL_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-229] <a label="4.2 out of 5 stars 223 ratings" group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> 223
+[agent-230] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> Limited time deal
+[agent-231] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-57%₹1,499.00₹1,499.00M.R.P: ₹3,4
+[agent-232] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> FREE delivery Wed, 7 Oct
+[agent-233] <span label="Leave feedback on Sponsored ad" role="button"> Leave feedback on Sponsored ad
+[agent-234] <button id="a-autoid-37-announce"> (empty input)
+[agent-235] <a label="Sponsored ad from adidas. Shop adidas."> Sponsored ad from adidas. Shop adidas.
+[agent-239] <a label="Shop adidas"> Shop adidas
+[agent-240] <a label="Sponsored ad from ASIAN. Shop ASIAN."> Sponsored ad from ASIAN. Shop ASIAN.
+[agent-244] <a label="Shop ASIAN"> Shop ASIAN
+[agent-245] <a label="Sponsored ad from DOCTOR EXTRA SOFT. Shop DOCTOR E"> Sponsored ad from DOCTOR EXTRA SOFT. Shop DOCTOR EXTRA SOFT.
+[agent-249] <a label="Shop DOCTOR EXTRA SOFT"> Shop DOCTOR EXTRA SOFT
+[agent-250] <a label="Sponsored ad from KazarMax. "Kids Girls Ballerinas"> Sponsored ad from KazarMax. "Kids Girls Ballerinas Shoes." Shop KazarMax.
+[agent-253] <a label="Kids Girls Ballerinas Shoes"> Kids Girls Ballerinas Shoes
+[agent-254] <a label="Shop KazarMax"> Shop KazarMax
+[agent-255] <a label="Sponsored ad from Boldfit. "Explore the Best Walki"> Sponsored ad from Boldfit. "Explore the Best Walking Shoes." Shop Boldfit.
+[agent-258] <a label="Explore the Best Walking Shoes"> Explore the Best Walking Shoes
+[agent-259] <a label="Shop Boldfit"> Shop Boldfit
+[agent-260] <button id="a-autoid-38-announce"> (empty input)
+[agent-261] <a label="68 percent of reviews have 5 stars"> 5 star4 star3 star2 star1 star5 star68%22%10%0%0%68%
+[agent-262] <a label="22 percent of reviews have 4 stars"> 5 star4 star3 star2 star1 star4 star68%22%10%0%0%22%
+[agent-263] <a label="10 percent of reviews have 3 stars"> 5 star4 star3 star2 star1 star3 star68%22%10%0%0%10%
+[agent-264] <a role="button" aria-expanded="false"> How are ratings calculated?
+[agent-265] <a group="Comfort — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>vishal muralidhar
+[agent-266] <a group="Comfort — 5 out of 5 stars"> Comfort
+[agent-267] <a group="Comfort — 5 out of 5 stars"> Size: 8 UKColour: Dark Olive-Black
+[agent-268] <a group="Comfort — 5 out of 5 stars"> Verified Purchase
+[agent-269] <input type="submit"> (empty input)
+[agent-270] <a label="Report Review" role="button"> Report Review
+[agent-271] <a group="For Gym — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>Praveen
+[agent-272] <a group="For Gym — 5 out of 5 stars"> For Gym
+[agent-273] <a group="For Gym — 5 out of 5 stars"> Size: 11 UKColour: Dark Olive-Black
+[agent-274] <a group="For Gym — 5 out of 5 stars"> Verified Purchase
+[agent-275] <button group="For Gym — 5 out of 5 stars"> (empty input)
+[agent-276] <input type="submit"> (empty input)
+[agent-277] <a label="Report Review" role="button"> Report Review
+[agent-278] <a group="Bounc — 3 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>J
+[agent-279] <a group="Bounc — 3 out of 5 stars"> Bounc
+[agent-280] <a group="Bounc — 3 out of 5 stars"> Size: 7 UKColour: Dark Olive-Black
+[agent-281] <input type="submit"> (empty input)
+[agent-282] <a label="Report Review" role="button"> Report Review
+[agent-283] <a id="cm_cr_top_reviews_to_arp_button"> See more reviews
+[agent-284] <button label="Back to top" id="navBackToTop"> Back to top
+[agent-285] <a> About Amazon
+[agent-286] <a> Careers
+[agent-287] <a> Press Releases
+[agent-288] <a> Amazon Science
+[agent-289] <a> Facebook
+[agent-290] <a> Twitter
+[agent-291] <a> Instagram
+[agent-292] <a> Sell on Amazon
+[agent-293] <a> Sell under Amazon Accelerator
+[agent-294] <a> Protect and Build Your Brand
+[agent-295] <a> Amazon Global Selling
+[agent-296] <a> Supply to Amazon
+[agent-297] <a> Become an Affiliate
+[agent-298] <a> Fulfilment by Amazon
+[agent-299] <a> Advertise Your Products
+[agent-300] <a> Amazon Pay on Merchants
+[agent-301] <a> Your Account
+[agent-302] <a> Returns Centre
+[agent-303] <a> Recalls and Product Safety Alerts
+[agent-304] <a> 100% Purchase Protection
+[agent-305] <a> Amazon App Download
+[agent-306] <a> Customer Service
+[agent-307] <a label="Amazon India Home"> (empty input)
+[agent-308] <a label="Choose a language for shopping. Current selection "> Choose a language for shopping. Current selection is English.
+[agent-309] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-310] <a label="Choose a country/region for shopping. The current " id="icp-touch-link-country" role="button"> Choose a country/region for shopping. The current selection is India.
+[agent-311] <a group="AbeBooks"> AbeBooksBooks, art& collectibles
+[agent-312] <a group="Amazon Web Services"> Amazon Web ServicesScalable CloudComputing Services
+[agent-313] <a group="Audible"> AudibleDownloadAudio Books
+[agent-314] <a group="IMDb"> IMDbMovies, TV& Celebrities
+[agent-315] <a group="Shopbop"> ShopbopDesignerFashion Brands
+[agent-316] <a group="Amazon Business"> Amazon BusinessEverything ForYour Business
+[agent-317] <a group="Amazon Music"> Amazon MusicStream millions of songs
+[agent-318] <a> Conditions of Use & Sale
+[agent-319] <a> Privacy Notice
+[agent-320] <a> Interest-Based Ads
+
+--- PAGE TEXT ---
+Skip to
+Main content
+About this item
+Buying options
+Reviews
+Keyboard shortcuts
+Search
+alt
++
+/
+Cart
+shift
++
+alt
++
+C
+Home
+shift
++
+alt
++
+H
+Orders
+shift
++
+alt
++
+O
+Add to cart
+shift
++
+alt
++
+K
+Product summary
+shift
++
+alt
++
+D
+Show/Hide shortcuts
+shift
++
+alt
++
+Z
+To move between items, use your keyboard's up or down arrows.
+.in
+[ADDRESS REDACTED]
+Visakhapa..., [ADDRESS REDACTED]
+All
+All Categories
+Alexa Skills
+Amazon Devices
+Amazon Fashion
+Amazon Fresh
+Amazon Pharmacy
+Appliances
+Apps & Games
+Audible Audiobooks
+Baby
+Beauty
+Books
+Car & Motorbike
+Clothing & Accessories
+Collectibles
+Computers & Accessories
+Deals
+Electronics
+Furniture
+Garden & Outdoors
+Gift Cards
+Grocery & Gourmet Foods
+Health & Personal Care
+Home & Kitchen
+Industrial & Scientific
+Jewellery
+Kindle Store
+Luggage & Bags
+Luxury Beauty
+Movies & TV Shows
+MP3 Music
+Music
+Musical Instruments
+Office Products
+Pet Supplies
+Prime Video
+Shoes & Handbags
+Software
+Sports, Fitness & Outdoors
+Subscribe & Save
+Tools & Home Improvement
+Toys & Games
+Under ₹500
+Video Games
+Watches
+EN
+Hello, D.V.V.RAMANA
+Account & Lists
+Returns
+& Orders
+1
+Cart
+All
+Rufus
+Fresh
+Today's Deals
+Coupons
+Grocery & Gourmet Foods
+Mobiles
+Gift Cards
+Prime
+Gift Ideas
+Sell
+Buy Again
+Electronics
+Browsing History
+Amazon Pay
+Keep Shopping for
+Health, Household & Personal Care
+Customer Service
+AmazonBasics
+Flights
+Bestsellers
+New Releases
+Home Improvement
+Home & Kitchen
+Video Games
+Subscribe & Save
+Computers
+Books
+Kindle eBooks
+Fashion
+Car & Motorbike
+Baby
+Women
+Men
+Kids
+Bags & Luggage
+Sportswear
+Sales & Deals
+Subtotal
+₹1, 365.00
+Go to Cart
+₹1, 365.00
+Quantity is 1
+1
+1
+Product summary presents key product information
+Keyboard shortcut  shift + alt + D
+Shoes & Handbags
+›
+Shoes
+›
+Men's Shoes
+›
+Sports & Outdoor Shoes
+›
+Running Shoes
+Ask Rufus
+Is it lightweight?
+
+Can it be worn casually?
+
+Does it have good traction?
+
+Ask something else
+Visit the PUMA Store
+Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe
+4.6
+4.6 out of 5 stars
+(6) | Search this page
+₹2, 050.00 with 59 percent savings
+-59%
+₹2, 050
+Price history
+M.R.P.:, ₹4, 999.00
+M.R.P.:
+₹4, 999
+₹4, 999
+Fulfilled
+Inclusive of all taxes
+EMI starts at ₹72., No Cost EMI available EMI options
+Save up to 7% with business pricing and GST input tax credit., Sign up for a free Amazon Business account
+Offers
+Buy for ₹2, 050 + cashback
+Buy for ₹2, 050 + cashback
+Amazon Pay ICICI Bank Credit Card
+₹61
+Buy for ₹2, 000
+Buy for ₹2, 000
+SBI Credit Card
+-₹50
+Next page
+See all offers & discounts
+10 days Return & Exchange
+Pay on Delivery
+Free Delivery
+Next page
+Colour:, Dark Olive-Black
+₹2, 050.00 with 59 percent savings
+₹2, 050.00
+₹4, 999.00
+₹4, 999.00
+Size:, [ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Size Chart
+Product details
+Top highlights
+Material type
+Textile
+Closure type
+Lace-Up
+Heel type
+Flat
+Water resistance level
+Not Water Resistant
+Style
+Sneaker
+Outer material
+Textile
+Country of Origin
+[ADDRESS REDACTED]
+About this item
+Style Name :, Running Shoe
+Model Name :, Skyrocket Lite EngineeredRes
+Brand Color :, Dark Olive-Black
+Material :, Textile
+Activity :, Running
+Additional Information
+Manufacturer
+[ADDRESS REDACTED], Puma
+Packer
+[ADDRESS REDACTED]
+Importer
+[ADDRESS REDACTED]
+Item Weight
+700 g
+Item Dimensions LxWxH
+25.5 x 19.5 x 8 Centimeters
+Net Quantity
+1.0 Count
+Generic Name
+Running Shoe
+See more
+About this item
+Style
+Features & Specs
+See all product specifications
+Report an issue with this product
+Are you a business? Get GST invoice and bulk discounts
+
+Sign in/Create a free business account
+
+Note:
+The order quantity is limited to 3 units per customer.
+
+Please note that orders which exceed the quantity limit will be auto-canceled., This is applicable across sellers.
+
+₹2, 050.00
+₹2, 050
+.
+00
+Price history
+Fulfilled
+FREE delivery Wednesday, 7 October., Details
+[ADDRESS REDACTED], - Visakha..., [ADDRESS REDACTED]
+In stock
+
+Quantity:
+1
+2
+3
+4
+5
+6
+7
+Quantity:1
+Add to cart
+Buy Now
+Ships from
+Amazon
+Sold by
+Cocoblu Retail
+Gift options
+Available at checkout
+Payment
+Secure transaction
+Add to Wish List
+
+Other sellers on Amazon
+New (2) from
+₹2, 050.00
+₹2, 050
+.
+00   Fulfilled FREE Delivery.
+Save up to 7% on this product with business pricing and GST input tax credit
+Create a free account
+From the manufacturer
+Product details
+Product Dimensions ‏ :, ‎ 25.5 x 19.5 x 8 cm;, 700 g
+Date First Available ‏ :, ‎ 20 November 2025
+Manufacturer ‏ :, ‎ Puma
+ASIN ‏ :, ‎ B0G3534F5V
+Item model number ‏ :, ‎ 31188303
+Country of Origin ‏ :, [ADDRESS REDACTED]
+Department ‏ :, ‎ unisex-adult
+Manufacturer ‏ :, [ADDRESS REDACTED], Puma
+Packer ‏ :, [ADDRESS REDACTED]
+Importer ‏ :, [ADDRESS REDACTED]
+Item Weight ‏ :, ‎ 700 g
+Item Dimensions LxWxH ‏ :, ‎ 25.5 x 19.5 x 8 Centimeters
+Net Quantity ‏ :, ‎ 1.0 Count
+Generic Name ‏ :, ‎ Running Shoe
+Best Sellers Rank:, #11, 361 in Shoes & Handbags (See Top 100 in Shoes & Handbags)
+#744 in Men's Running Shoes
+Customer Reviews:, 4.6
+4.6 out of 5 stars
+(6)
+Top
+From the Brand
+Questions
+Reviews
+Similar
+Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe
+
+Top Brand
+
+PUMA
+
+84% positive ratings from 100K+ customers
+
+100K+ recent orders from this brand
+
+12+ years on Amazon
+
+Product Videos
+-
+Amazon Videos
+PUMA | Skyrocket Lite Engineered Res Running Shoes
+Product description
+
+Product Story:, Rise to your peak performance and run with ease in Skyrocket Lite Engineered Res., Ultra-light PUMALite foam ensure every step feels like a breeze., Engineered knit and lacing locks you in, while ergonomic design and PROTREAD rubber outsole offer unmatched freedom., Features & Benefits:, PUMALite:, Ultra Lightweight foam built with at least 10% recycled EVA and focused for comfort PROTREAD:, Full length rubber coverage for durability and tractionDetails:, Heel type:, [ADDRESS REDACTED], Regular fit Shoe pronation:, Neutral Built for a running distance of upto 500 km Heel-to-toe-drop:, [ADDRESS REDACTED]
+
+
+Rufus AI
+Looking for specific info?
+Is it lightweight?
+Can it be worn casually?
+Does it have good traction?
+Is this shoe waterproof?
+Related products with free delivery on eligible orders
+Sponsored
+Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole |…
+307
+Limited time deal
+-56%
+₹2, 199.00
+₹2, 199
+.
+00
+
+M.R.P:, ₹4, 999.00
+M.R.P:
+null
+₹4, 999.00
+FREE delivery Sun, 4 Oct
+
+Puma Mens Galaxis Pro Running Shoe
+968
+Limited time deal
+-53%
+₹3, 289.00
+₹3, 289
+.
+00
+
+M.R.P:, ₹6, 999.00
+M.R.P:
+null
+₹6, 999.00
+FREE delivery Tue, 6 Oct
+
+Puma Womens Maxima Pro WNS Running Shoe
+₹7, 999.00
+₹7, 999
+.
+00
+FREE delivery Tue, 6 Oct
+
+Lotto Women Energex Running Shoes
+44
+-67%
+₹1, 980.00
+₹1, 980
+.
+00
+
+M.R.P:, ₹5, 999.00
+M.R.P:
+null
+₹5, 999.00
+FREE delivery Tue, 6 Oct
+You pay ₹1, 920.60 with coupon (limited sizes/colours)
+
+Lotto Women Pacerpro Running Shoes
+27
+-67%
+₹1, 980.00
+₹1, 980
+.
+00
+
+M.R.P:, ₹5, 999.00
+M.R.P:
+null
+₹5, 999.00
+FREE delivery Tue, 6 Oct
+You pay ₹1, 920.60 with coupon (limited sizes/colours)
+
+[ADDRESS REDACTED]
+85
+-44%
+₹1, 449.00
+₹1, 449
+.
+00
+
+M.R.P:, ₹2, 599.00
+M.R.P:
+null
+₹2, 599.00
+FREE delivery Tue, 6 Oct
+
+Reebok Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Superior...
+771
+Amazon's Choice
+-42%
+₹2, 329.00
+₹2, 329
+.
+00
+
+M.R.P:, ₹3, 999.00
+M.R.P:
+null
+₹3, 999.00
+FREE delivery Tue, 6 Oct
+Based on your recent views
+Sponsored
+Lotto Women Pacerpro Running Shoes
+27
+Amazon's Choice
+-67%
+₹1, 980.00
+₹1, 980
+.
+00
+
+M.R.P:, ₹5, 999.00
+M.R.P:
+null
+₹5, 999.00
+FREE delivery Tue, 6 Oct
+You pay ₹1, 920.60 with coupon (limited sizes/colours)
+
+Lotto Women Energex Running Shoes
+44
+-67%
+₹1, 980.00
+₹1, 980
+.
+00
+
+M.R.P:, ₹5, 999.00
+M.R.P:
+null
+₹5, 999.00
+FREE delivery Tue, 6 Oct
+You pay ₹1, 920.60 with coupon (limited sizes/colours)
+
+[ADDRESS REDACTED]
+94
+-70%
+₹1, 500.00
+₹1, 500
+.
+00
+
+M.R.P:, ₹4, 999.00
+M.R.P:
+null
+₹4, 999.00
+FREE delivery Tue, 6 Oct
+You pay ₹1, 455.00 with coupon (limited sizes/colours)
+
+JQR Men Rumba Sneakers
+45
+-41%
+₹889.00
+₹889
+.
+00
+
+M.R.P:, ₹1, 499.00
+M.R.P:
+null
+₹1, 499.00
+FREE delivery Tue, 6 Oct
+You pay ₹862.33 with coupon (limited sizes/colours)
+
+Puma Mens Galaxis Pro Running Shoe
+968
+Limited time deal
+-53%
+₹3, 289.00
+₹3, 289
+.
+00
+
+M.R.P:, ₹6, 999.00
+M.R.P:
+null
+₹6, 999.00
+FREE delivery Tue, 6 Oct
+
+Bacca Bucci Axiom Men’s Running & Walking Shoes with High Rebound Insole |…
+307
+Limited time deal
+-56%
+₹2, 199.00
+₹2, 199
+.
+00
+
+M.R.P:, ₹4, 999.00
+M.R.P:
+null
+₹4, 999.00
+FREE delivery Sun, 4 Oct
+
+BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light Weig...
+223
+Limited time deal
+-57%
+₹1, 499.00
+₹1, 499
+.
+00
+
+M.R.P:, ₹3, 499.00
+M.R.P:
+null
+₹3, 499.00
+FREE delivery Wed, 7 Oct
+Brands in this category on Amazon
+Sponsored
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Kids Girls Ballerinas Shoes
+[ADDRESS REDACTED]
+Explore the Best Walking Shoes
+[ADDRESS REDACTED]
+Customer reviews
+4.6 out of 5 stars
+4.6 out of 5
+6 global ratings
+5 star
+68%
+4 star
+22%
+3 star
+10%
+2 star
+0%
+1 star
+0%
+How are ratings calculated?
+[ADDRESS REDACTED]
+vishal muralidhar
+5 out of 5 stars
+Comfort
+[ADDRESS REDACTED]
+Size:, 8 UKColour:, Dark Olive-Black
+Verified Purchase
+
+Nice cushion and perfect fit
+
+Please select the size using chart they have given.
+
+Helpful
+Report
+Praveen
+5 out of 5 stars
+For Gym
+[ADDRESS REDACTED]
+Size:, 11 UKColour:, Dark Olive-Black
+Verified Purchase
+
+Good quality shoe with a great fit., Very comfortable to wear, even for long hours., Lightweight and provides good support., Overall, a comfortable and value-for-money pair of shoes.
+
+Helpful
+Report
+J
+3 out of 5 stars
+Bounc
+[ADDRESS REDACTED]
+Size:, 7 UKColour:, Dark Olive-Black
+
+All good but Not that bouncy torque which i had my older puma shoos
+
+Naw time will tall how long it will survive in my feet
+
+Helpful
+Report
+See more reviews
+Back to top
+Get to Know Us
+About Amazon
+Careers
+Press Releases
+Amazon Science
+
+Connect with Us
+Facebook
+Twitter
+Instagram
+
+Make Money with Us
+Sell on Amazon
+Sell under Amazon Accelerator
+Protect and Build Your Brand
+Amazon Global Selling
+Supply to Amazon
+Become an Affiliate
+Fulfilment by Amazon
+Advertise Your Products
+Amazon Pay on Merchants
+
+Let Us Help You
+Your Account
+Returns Centre
+Recalls and Product Safety Alerts
+100% Purchase Protection
+Amazon App Download
+Customer Service
+
+[ADDRESS REDACTED]
+AbeBooks
+Books, art
+& collectibles
+Amazon Web Services
+Scalable Cloud
+Computing Services
+Audible
+Download
+Audio Books
+IMDb
+Movies, TV
+& Celebrities
+Shopbop
+Designer
+Fashion Brands
+Amazon Business
+Everything For
+Your Business
+Amazon Music
+Stream millions of songs
+
+Conditions of Use & Sale
+Privacy Notice
+Interest-Based Ads
+[ADDRESS REDACTED], Amazon.com, Inc., or its affiliates
+­
+­
+
+redaction_legend:
+[]

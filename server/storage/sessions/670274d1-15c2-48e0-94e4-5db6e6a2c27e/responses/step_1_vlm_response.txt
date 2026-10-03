@@ -1,0 +1,21 @@
+{
+  "thought": "Editor type console.log(9 * 12);",
+  "action": "type",
+  "id": "agent-37",
+  "value": "console.log(9 * 12);",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer coding question 1, submit, advance to next question",
+      "target": "JavaScript Skill test question 1",
+      "constraints": "Print 108 using 9 and 12, submit then next",
+      "successLooksLike": "Question index advances to 2 / 29"
+    },
+    "formFillGoal": "JS Skill test Q1",
+    "formFill": {
+      "filledFields": ["agent-37"],
+      "totalFields": 1,
+      "submitted": false
+    },
+    "isComplete": false
+  }
+}

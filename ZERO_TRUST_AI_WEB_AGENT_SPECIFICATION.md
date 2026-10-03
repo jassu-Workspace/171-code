@@ -1,9 +1,9 @@
 # Zero-Trust On-Device AI Web Agent: Architecture, Privacy Enforcement, and Sovereign Enterprise Automation
 **System Engineering Specification & Technical Whitepaper**  
 **Smart India Hackathon 2026 | Problem Statement ID: 26171 (ISRO)**  
-**Version:** 3.0-Production-Release  
+**Version:** 3.5-Production-Release  
 **Author:** Sovereign Intelligence Engineering Team  
-**Date:** September 2026  
+**Date:** October 2026  
 
 ---
 
@@ -169,7 +169,35 @@ Connected lines are clustered into a single, unified bounding box $\text{Bbox}_{
 
 ---
 
-### 2.5 Two-Layer Fail-Closed Security Boundary Proof
+### 2.5 The 20 Universal Web Archetype Classification Taxonomy
+To eliminate execution fragility across heterogeneous global internet portals, the Edge Client implements 20 deterministic DOM perception algorithms categorized into 8 Core and 12 Advanced archetypes ([`extension/src/utils/domAlgorithms/`](file:///C:/sih/171/extension/src/utils/domAlgorithms/)):
+
+1. **Enterprise Forms & Inputs (`enterpriseFormInputs.ts`)**: Floating labels, masked credit card groups, nested fieldsets, OTP pin-grids.
+2. **Embedded Documents & Canvases (`embeddedDocumentsAndCanvases.ts`)**: PDF.js viewers, Chart.js/D3 vectors, signature drawing pads, print layouts.
+3. **Spatial Collision Deduplication (`spatialCollisionDeduplication.ts`)**: IoU spatial resolution ($IoU \ge 0.70$) eliminating duplicate DOM vs OCR nodes.
+4. **Security & Fail-Closed Boundaries (`securityFailClosedBoundaries.ts`)**: Strict containment check confirming all sensitive bboxes have covering redaction badges.
+5. **Sovereign GIS & Map Overlays (`sovereignGisMapOverlays.ts`)**: OpenLayers 2.10, Leaflet, Mapbox, coordinate displays, layer switchers, pan/zoom toolbars.
+6. **ERP & Enterprise Complex Forms (`erpEnterpriseComplexForms.ts`)**: SAP NetWeaver, Oracle PeopleSoft, cascading dependent dropdowns, master-detail lines.
+7. **Dynamic SPAs & Hydrated Roots (`dynamicSpaHydratedRoots.ts`)**: React 18, Next.js, Vue 3 client routers, pending skeleton loaders, mutation stabilization.
+8. **Shadow DOM & Web Components (`shadowDomWebComponents.ts`)**: Recursive `shadowRoot` tree walker piercing open/closed mode encapsulation.
+9. **Infinite Feeds & Virtual Lists (`infiniteFeedsVirtualLists.ts`)**: Virtual windowing (`react-window`, `vue-virtual-scroller`), scroll offsets, feed cards.
+10. **Multi-Step Stepper Wizards (`multiStepStepperWizards.ts`)**: Multi-stage progress indicators, stepper buttons, breadcrumb navigation, validation states.
+11. **Complex Grid Data Tables (`complexGridDataTables.ts`)**: AG-Grid, TanStack Table, frozen headers, column sorting, pagination controls.
+12. **Interactive Video & Audio Media (`interactiveVideoAudioMedia.ts`)**: HTML5 Video/Audio players, scrubbers, playback speed, subtitle tracks, fullscreen toggles.
+13. **Identity Auth0/Okta & MFA (`identityAuthMfaPortals.ts`)**: Single-Sign-On redirects, TOTP authenticator fields, Passkey/WebAuthn prompts, OAuth buttons.
+14. **Collaborative Real-Time Docs (`collaborativeRealtimeDocs.ts`)**: Google Docs/Notion-like contenteditable surfaces, cursor indicators, comment threads.
+15. **Cloud Infrastructure Consoles (`cloudInfrastructureConsoles.ts`)**: AWS Management Console, GCP Cloud Shell, Azure Portal sidebars, resource tables.
+16. **E-Commerce Product Configurators (`ecommerceProductConfigurators.ts`)**: Variant swatch pickers, size selectors, dynamic stock notices, sticky add-to-cart bars.
+17. **Legacy Nested Framesets (`legacyNestedFramesets.ts`)**: Traditional `<frameset>`, `<frame>`, nested `<iframe>` hierarchies with cross-frame coordinates.
+18. **Dynamic Toast & Dialog Portals (`dynamicToastDialogPortals.ts`)**: Radix UI, Headless UI, modal overlays, ephemeral toast notifications, backdrop dismissals.
+19. **WebRTC Video Conference Calls (`webrtcVideoConferenceCalls.ts`)**: Video conference call grids, mic/camera mute toggles, screen share indicators.
+20. **Accessible Semantic Trees (`accessibleSemanticTrees.ts`)**: ARIA-1.2 accessibility tree traversal, landmark roles (`banner`, `navigation`, `main`), live regions.
+
+Every archetype is empirically audited across 102 synthetic and live portal structures in [`extension/scripts/run_102_dom_benchmark.ts`](extension/scripts/run_102_dom_benchmark.ts), achieving **100% precision with 1.79 ms average latency** and visual proof in [`server/storage/dom_benchmark_102_results.html`](server/storage/dom_benchmark_102_results.html).
+
+---
+
+### 2.6 Two-Layer Fail-Closed Security Boundary Proof
 Before any network payload is dispatched to the orchestration server, the client-side [`leakVerifier.ts`](file:///C:/sih/171/extension/src/utils/leakVerifier.ts) engine executes a dual verification proof. If either verification step fails, the operation **fails closed**—aborting the agent step immediately and preventing data transmission:
 
 ```
@@ -232,7 +260,7 @@ The orchestration gateway serves as an intelligent, stateless middleware layer r
 - **Artificial Intelligence Engine (Dual Priority Gateway)**:
   - *Priority 1 (Primary)*: **Google Gemini 2.5 Flash** (via `@google/genai` 0.1.1). Offers a 1-million-token context window, high spatial reasoning over redacted screenshots, native schema enforcement, and rapid latency (<1.2s round-trip).
   - *Priority 2 (Resilient Fallback)*: **9router Gateway** (via `openai` 4.77.0). Targets `ag/gemini-3.7-flash-high` and `claude-all-mix` when primary quota limits or network outages occur.
-- **Artifact Archiving**: Custom file-system vault ([`sessionStorage.ts`](file:///C:/sih/171/server/src/sessionStorage.ts)) providing cryptographic isolation and audit logging of session steps to `storage/sessions/<uuid>/`.
+- **Artifact Archiving**: Custom file-system vault ([`sessionStorage.ts`](server/src/sessionStorage.ts)) providing cryptographic isolation and audit logging of session steps to `server/storage/sessions/<uuid>/`.
 
 ---
 
@@ -539,5 +567,26 @@ Empirical benchmarks executed on standard host hardware (Intel Core i7-1185G7, 1
 
 ---
 
-## 9. Conclusion
-The **Zero-Trust On-Device AI Web Agent** delivers a mathematically proven, robust solution to autonomous browser automation across sovereign enterprise environments. By migrating perception, OCR, biometric masking, and security boundary proofs to client-side WebGPU and WebAssembly runtimes, the platform establishes a zero-knowledge operational boundary for cloud-based Vision-Language Models. Tested rigorously across 150 real-world scenarios and all 7 ISRO sovereign enterprise pillars, the architecture eliminates plaintext PII egress while achieving sub-2-second action execution cycles—establishing a benchmark for defense-grade web intelligence.
+## 9. Comprehensive Testing & Empirical Validation Baseline
+
+The entire platform architecture is audited against a continuous **515-test unified validation baseline**:
+
+```
++-----------------------------------------------------------------------------------------------+
+| Verification Suite                  | Runner / Harness                    | Passed / Total    | Precision |
++-----------------------------------------------------------------------------------------------+
+| 1. 20-Archetype DOM Perception      | extension/scripts/run_102_dom_benchmark.ts | 102 / 102         | 100.0%    |
+| 2. Extension Client Enclave Vitest  | npm test (extension/)               | 241 / 241         | 100.0%    |
+| 3. Server Gateway Integration/Unit  | npm test (server/)                  | 70 / 70           | 100.0%    |
+| 4. Python Hybrid Perception         | run_102_unified_hybrid_benchmark.py | 102 / 102         | 100.0%    |
++-----------------------------------------------------------------------------------------------+
+| TOTAL UNIFIED VALIDATION BASELINE   | Full Sovereign Platform Stack       | 515 / 515         | 100.0%    |
++-----------------------------------------------------------------------------------------------+
+```
+
+The interactive audit dashboard at [`server/storage/dom_benchmark_102_results.html`](server/storage/dom_benchmark_102_results.html) renders granular Expected (`EXP:`), Actual (`ACT:`), and Matching % verification cards across all 102 web scenarios with 1.79 ms average latency.
+
+---
+
+## 10. Conclusion
+The **Zero-Trust On-Device AI Web Agent** delivers a mathematically proven, robust solution to autonomous browser automation across sovereign enterprise environments. By migrating perception, 20 universal web archetype algorithms, OCR, biometric masking, and security boundary proofs to client-side WebGPU and WebAssembly runtimes, the platform establishes a zero-knowledge operational boundary for cloud-based Vision-Language Models. Tested rigorously across 515 validation testcases, 102 DOM benchmark scenarios, and all 7 ISRO sovereign enterprise pillars, the architecture eliminates plaintext PII egress while achieving sub-2-second action execution cycles—establishing a benchmark for defense-grade web intelligence.

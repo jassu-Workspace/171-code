@@ -1,0 +1,23 @@
+{
+  "thought": "Click search submit button to view search results for Puma shoes.",
+  "action": "click",
+  "id": "agent-17",
+  "selector": "#nav-search-submit-button",
+  "value": "",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 in amazon",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma | Price <= 2500 | Rating > 4.2",
+      "successLooksLike": "Search result listing displays visible Puma shoe items with price <= 2500 and rating text > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [],
+    "rejectedCandidates": []
+  }
+}

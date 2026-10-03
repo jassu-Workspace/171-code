@@ -1,0 +1,446 @@
+Task: Find best Puma shoes under 2.5k with rating > 4.2 in amazon
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: Filter and locate top-rated Puma shoes priced under 2500 INR with customer ratings above 4.2 stars on Amazon India.
+Target: https://www.amazon.in
+Entities: Puma shoes
+Constraints: Brand: Puma | Price: <= 2500 INR | Rating: > 4.2 stars
+Success criteria: Search results page displays products matching query 'Puma shoes' | Applied filter chips or URL parameters show max price 2500 | Visible product cards show rating badge >= 4.2 and price <= ₹2,500
+Plan:
+1. Type 'Puma shoes' into #twotabsearchtextbox and click #nav-search-submit-button
+2. Select 4 Stars & Up rating filter in sidebar
+3. Set maximum price filter to 2500 in sidebar price input and submit
+4. Sort results by 'Avg. Customer Review' via sort dropdown
+5. Extract product cards displaying price under ₹2,500 and rating strictly greater than 4.2
+Done evidence: Search result listing displays visible Puma shoe items with price <= ₹2,500 and star rating text reading 4.3 or higher.
+
+Masked DOM:
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a id="nav-top"> (empty input)
+[agent-2] <a label="main content" id="nav-assist-skip-to-main-content"> Main content
+[agent-3] <a label="Search, alt, forward slash" id="nav-assist-search" role="link"> Search alt + /
+[agent-4] <a label="Cart, shift, alt, c" id="nav-assist-cart" role="link"> Cart shift + alt + C
+[agent-5] <a label="Home, shift, alt, h" id="nav-assist-home" role="link"> Home shift + alt + H
+[agent-6] <a label="Your orders, shift, alt, o" id="nav-assist-your-orders" role="link"> Orders shift + alt + O
+[agent-7] <button label="Show/hide shortcuts, shift, alt, z" id="nav-assist-show-shortcuts" role="button"> Show/Hide shortcuts shift + alt + Z
+[agent-8] <a label="Amazon.in" id="nav-logo-sprites"> .in
+[agent-9] <a id="nav-global-location-popover-link" role="button"> Deliver to D.V.V.R... Visakhapa... 530047‌
+[agent-10] <select type="select" id="searchDropdownBox" name="url" selected="All Categories"> [Select Dropdown - Current: "All Categories"] Available Options: [opt-1: "All Categories" (val: "search-alias=aps")], [opt-2: "Alexa Skills"
+[agent-11] <input type="text" id="twotabsearchtextbox" name="field-keywords" placeholder="Search Amazon.in"> (empty input, placeholder: "Search Amazon.in")
+[agent-12] <input type="submit" id="nav-search-submit-button"> value="Go"
+[agent-13] <a label="Choose a language for shopping in Amazon India. Th"> Choose a language for shopping in Amazon India. The current selection is English (EN).
+[agent-14] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-15] <a> Hello, D.V.V.RAMANA Account & Lists
+[agent-16] <button label="Expand Account and Lists"> Expand Account and Lists
+[agent-17] <a id="nav-orders"> Returns & Orders
+[agent-18] <a label="1 item in cart" id="nav-cart"> 1 Cart
+[agent-19] <a label="Open All Categories Menu" id="nav-hamburger-menu" role="button" aria-expanded="false"> Open All Categories Menu
+[agent-20] <button label="Open Rufus panel" id="nav-rufus-disco" role="button"> Open Rufus panel
+[agent-21] <a> Fresh
+[agent-22] <a> Today's Deals
+[agent-23] <a> Coupons
+[agent-24] <a> Grocery & Gourmet Foods
+[agent-25] <a> Mobiles
+[agent-26] <a> Gift Cards
+[agent-27] <a> Prime
+[agent-28] <button label="Prime Details" aria-expanded="false"> Prime Details
+[agent-29] <a> Gift Ideas
+[agent-30] <a> Sell
+[agent-31] <a> Buy Again
+[agent-32] <a> Electronics
+[agent-33] <a> Browsing History
+[agent-34] <button label="Browsing History Details" aria-expanded="false"> Browsing History Details
+[agent-35] <a> Amazon Pay
+[agent-36] <a> Keep Shopping for
+[agent-37] <a> Health, Household & Personal Care
+[agent-38] <a> Customer Service
+[agent-39] <a> AmazonBasics
+[agent-40] <a> Flights
+[agent-41] <a> Bestsellers
+[agent-42] <a> New Releases
+[agent-43] <a> Home Improvement
+[agent-44] <a> Home & Kitchen
+[agent-45] <a> Video Games
+[agent-46] <a> Subscribe & Save
+[agent-47] <a> Computers
+[agent-48] <a> Books
+[agent-49] <a> Kindle eBooks
+[agent-50] <a> Fashion
+[agent-51] <a> Car & Motorbike
+[agent-52] <a> Baby
+[agent-53] <a label="Jan26_Event"> Jan26_Event
+[agent-54] <a> Starting ₹47,999*Find your perfect ride Motorbikes & scooters*T&C apply
+[agent-55] <a> Up to 40% offPremium jewellery
+[agent-56] <a> Watch nowJudge the deal if you can
+[agent-57] <a> Up to 40% off*Never again price Wishlist now*T&C Apply
+[agent-58] <a> Starting ₹99 DIY tools*T&C apply
+[agent-59] <a> Up to 40% offMultigroomers & more
+[agent-60] <button group="Media Player"> Play
+[agent-61] <a label="Carousel next slide"> Carousel next slide
+[agent-62] <a> Lifelong 12V Cordless Drill Machine For Home Use|Cordless Screw Driver Machine|2-Speed, 0-1500Rpm|1-10Mm Chuck For Home Use|Drilling, Wood, 
+[agent-63] <span label="Leave feedback on Sponsored ad" role="button"> Leave feedback on Sponsored ad
+[agent-66] <a> Keep shopping for
+[agent-68] <a> Keep shopping for
+[agent-69] <a> Keep shopping for
+[agent-70] <a> Deal for you41% off
+[agent-73] <a> Inspired by your Lists
+[agent-74] <a label="Carousel next slide"> Carousel next slide
+[agent-75] <a label="Deals for you - See more deals"> Deals for you - See more deals
+[agent-76] <a> Robocraze DHT22 Sensor Module | Digital Temperature & Humidity Sensor83% offSale Price Live
+[agent-77] <a> Pushp Green Cardamom Whole Elaichi 500 g | 8-9 mm Size | Pack of 1 | Sabut Hari Elaichi | Rich Aroma & Natural Freshness | Source from keral
+[agent-78] <a> boAt Airdopes 219, 4Mics ENx, 40H Battery, Best in Segment for Calling, App Support, Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with
+[agent-79] <a> Methylcobalamin 1500mcg Tablets (30)80% offLimited time deal
+[agent-80] <a label="Inspired by your recent history - See more deals"> Inspired by your recent historyInspired by your recent history
+[agent-81] <span label="Leave feedback on Sponsored ad" role="button"> Leave feedback on Sponsored ad
+[agent-82] <a> The Indus Valley Triply Stainless Steel Stock Pot with SS Lid/Briyani Pot/Casserole | 22cm/ 8.66 inch, 3.7Ltr, 1.6kg | Induction Friendly | 
+[agent-83] <a> The Indus Valley Stainless Steel Steamer - 21cm, 2 Tier with Glass Lid for modak,momo Maker, Veggies Steamer, Khandvi, Kolukattai, Idiyappam
+[agent-84] <a> The Indus Valley Triply Stainless Steel Stock Pot with SS Lid 2Litre/Briyani Pot Handi Shaped/Casserole | 16cm/ 6.2 inch, 1.29kg | Induction
+[agent-85] <a> The Indus Valley Triply Stainless Steel Pressure Cooker Outer Lid | Very Small, 2Ltr, 1.5kg | Induction Friendly | Nonstick 3-Layer Construc
+[agent-86] <a label="Home Improvement - See more deals"> Home Improvement - See more deals
+[agent-87] <a> amazon basics 27-Piece Magnetic T-Handle Ratchet Wrench and Screwdriver Set, 6.8 x 3.7 x 1.3 inch39% offLimited time deal
+[agent-88] <a> STANLEY STMT82672-0 1/4" 37-PIECE Chrome Compact Socket Set, Comes with Heavy-Duty Plastic Case, Ideal for Home, DIY, Industrial & Professio
+[agent-89] <a> Bosch 1/4 Inch Drive Socket Set - Ergonomic Soft Grip Handle, Magnetic Bit Holder and Sturdy Chrome Vanadium Steel for Versatile DIY Use (14
+[agent-90] <a> JPT 1/2" Drive 9+1 Piece Chrome Vanadium Socket Set with L-Spanner | Socket Set for Car & Bike | Goti Pana Set with Carry Box for Automobile
+[agent-91] <a label="Recommended deals for you - See more deals"> Recommended deals for youRecommended deals for you
+[agent-92] <a> Fabtec Universal Bike ON/OFF Switch 12V Waterproof Handlebar Switch | Motorcycle Light Control Button for Fog Light, Headlight, LED Accessor
+[agent-93] <a> Tecno POP X 5G (Ripple Green, 4GB+128GB) | 6500mAh+45W Fast Charger | IP64 Pro | MIL-STD 810H Protection | Upto 12GB* RAM | Fastest 8X Netwo
+[agent-94] <a> Orient Electric 12W High Glow LED bulb| 180-degree wide beam angle| Voltage surge protection up to 4 kV| 6500K, Cool White| B22d base| Made 
+[agent-95] <a> Microtek Smart EMR 2090 Automatic Voltage Stabilizer Series Used for Refrigerator Upto 300 Liters | Input Power Range 90V - 260±5V | Wall Mo
+[agent-96] <a label="Buy again - Shop past purchases"> Buy again - Shop past purchases
+[agent-102] <a label="Deals for you in Electronics & Photo - See more de"> Deals for you in Electronics & PhotoDeals for you in Electronics & Photo
+[agent-103] <a> Raspberry Pi 5 4GB RAM, SBC, Raspberry Pi5 4GB, BCM2712, Arm Cortex-A76 | Quad Core Processor | Dual 4K HDMI Output, Fast WiFi | Compact For
+[agent-104] <a> OnePlus N6 Lite | 4GB+64GB | Neo Green | Massive 7000mAh Long-Lasting Battery | 120Hz Ultra Smooth Display | 36 Months Fast & Smooth | Milit
+[agent-105] <a> truke Bass H1 Premium in-Ear Type-C Wired Earphones w/ 13mm Titanium Drivers, Rich Deep Bass, Smart in-Line Controls for Music & Calls, Buil
+[agent-106] <a> Mivi SuperPods Studio ANC TWS Ear Buds Wireless, 38dB Quad Mic Noise Cancellation, Hi-Res Audio with LDAC, 3D Soundstage, Up to 60H Playback
+[agent-107] <button label="Back to top" id="navBackToTop"> Back to top
+[agent-108] <a> About Amazon
+[agent-109] <a> Careers
+[agent-110] <a> Press Releases
+[agent-111] <a> Amazon Science
+[agent-112] <a> Facebook
+[agent-113] <a> Twitter
+[agent-114] <a> Instagram
+[agent-115] <a> Sell on Amazon
+[agent-116] <a> Sell under Amazon Accelerator
+[agent-117] <a> Protect and Build Your Brand
+[agent-118] <a> Amazon Global Selling
+[agent-119] <a> Supply to Amazon
+[agent-120] <a> Become an Affiliate
+[agent-121] <a> Fulfilment by Amazon
+[agent-122] <a> Advertise Your Products
+[agent-123] <a> Amazon Pay on Merchants
+[agent-124] <a> Your Account
+[agent-125] <a> Returns Centre
+[agent-126] <a> Recalls and Product Safety Alerts
+[agent-127] <a> 100% Purchase Protection
+[agent-128] <a> Amazon App Download
+[agent-129] <a> Customer Service
+[agent-130] <a label="Amazon India Home"> (empty input)
+[agent-131] <a label="Choose a language for shopping. Current selection "> Choose a language for shopping. Current selection is English.
+[agent-132] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-133] <a label="Choose a country/region for shopping. The current " id="icp-touch-link-country" role="button"> Choose a country/region for shopping. The current selection is India.
+[agent-134] <a group="AbeBooks"> AbeBooksBooks, art& collectibles
+[agent-135] <a group="Amazon Web Services"> Amazon Web ServicesScalable CloudComputing Services
+[agent-136] <a group="Audible"> AudibleDownloadAudio Books
+[agent-137] <a group="IMDb"> IMDbMovies, TV& Celebrities
+[agent-138] <a group="Shopbop"> ShopbopDesignerFashion Brands
+[agent-139] <a group="Amazon Business"> Amazon BusinessEverything ForYour Business
+[agent-140] <a group="Amazon Music"> Amazon MusicStream millions of songs
+[agent-141] <a> Conditions of Use & Sale
+[agent-142] <a> Privacy Notice
+[agent-143] <a> Interest-Based Ads
+
+--- PAGE TEXT ---
+Skip to
+Main content
+Keyboard shortcuts
+Search
+alt
++
+/
+Cart
+shift
++
+alt
++
+C
+Home
+shift
++
+alt
++
+H
+Orders
+shift
++
+alt
++
+O
+Show/Hide shortcuts
+shift
++
+alt
++
+Z
+To move between items, use your keyboard's up or down arrows.
+.in
+[ADDRESS REDACTED]
+Visakhapa..., [ADDRESS REDACTED]
+All
+All Categories
+Alexa Skills
+Amazon Devices
+Amazon Fashion
+Amazon Fresh
+Amazon Pharmacy
+Appliances
+Apps & Games
+Audible Audiobooks
+Baby
+Beauty
+Books
+Car & Motorbike
+Clothing & Accessories
+Collectibles
+Computers & Accessories
+Deals
+Electronics
+Furniture
+Garden & Outdoors
+Gift Cards
+Grocery & Gourmet Foods
+Health & Personal Care
+Home & Kitchen
+Industrial & Scientific
+Jewellery
+Kindle Store
+Luggage & Bags
+Luxury Beauty
+Movies & TV Shows
+MP3 Music
+Music
+Musical Instruments
+Office Products
+Pet Supplies
+Prime Video
+Shoes & Handbags
+Software
+Sports, Fitness & Outdoors
+Subscribe & Save
+Tools & Home Improvement
+Toys & Games
+Under ₹500
+Video Games
+Watches
+EN
+Hello, D.V.V.RAMANA
+Account & Lists
+Returns
+& Orders
+1
+Cart
+All
+Rufus
+Fresh
+Today's Deals
+Coupons
+Grocery & Gourmet Foods
+Mobiles
+Gift Cards
+Prime
+Gift Ideas
+Sell
+Buy Again
+Electronics
+Browsing History
+Amazon Pay
+Keep Shopping for
+Health, Household & Personal Care
+Customer Service
+AmazonBasics
+Flights
+Bestsellers
+New Releases
+Home Improvement
+Home & Kitchen
+Video Games
+Subscribe & Save
+Computers
+Books
+Kindle eBooks
+Fashion
+Car & Motorbike
+Baby
+Starting ₹47, 999*
+Find your perfect ride
+Motorbikes & scooters
+*T&C apply
+*T&C apply
+Up to 40% off
+Premium jewellery
+Watch now
+Judge the deal if you can
+Up to 40% off*
+Never again price
+Wishlist now
+*T&C Apply
+*T&C Apply
+Starting ₹99
+DIY tools
+*T&C apply
+*T&C apply
+Up to 40% off
+Multigroomers & more
+Play
+Lifelong 12V Cordless Drill Machine For Home Use|Cordless Screw Driver Machine|2-Speed, 0-1500Rpm|1-10Mm Chuck For Home Use|Drilling, Wood, Metal And Pvc Etc.|Heavy Duty, 1500 Mah Battery Blue
+Sponsored
+Deals Revealed
+Keep shopping for
+₹2, 832 bill due on Oct 04
+Keep shopping for
+Keep shopping for
+Deal for you
+41% off
+Deals on electronics
+Deals on home, kitchen & more
+Inspired by your Lists
+Recommended deals for you
+Deals for you
+Deals for you
+Robocraze DHT22 Sensor Module | Digital Temperature & Humidity Sensor
+83% off
+Sale Price Live
+[ADDRESS REDACTED]
+33% off
+Limited time deal
+boAt Airdopes 219, 4Mics ENx, 40H Battery, Best in Segment for Calling, App Support, Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with mic (Ivory Mist)
+75% off
+Limited time deal
+Methylcobalamin 1500mcg Tablets (30)
+80% off
+Limited time deal
+Inspired by your recent history
+Inspired by your recent history
+Sponsored
+The Indus Valley Triply Stainless Steel Stock Pot with SS Lid/Briyani Pot/Casserole | 22cm/ 8.66 inch, 3.7Ltr, 1.6kg | Induction Friendly | 100% Toxin-Free
+40% off
+Limited time deal
+The Indus Valley Stainless Steel Steamer - 21cm, 2 Tier with Glass Lid for modak, momo Maker, Veggies Steamer, Khandvi, Kolukattai, Idiyappam | Gas & Induction Friendly | 3-Layer Thick Bottom
+40% off
+Limited time deal
+The Indus Valley Triply Stainless Steel Stock Pot with SS Lid 2Litre/Briyani Pot Handi Shaped/Casserole | 16cm/ 6.2 inch, 1.29kg | Induction Friendly | 100% Toxin-Free
+40% off
+Limited time deal
+The Indus Valley Triply Stainless Steel Pressure Cooker Outer Lid | Very Small, 2Ltr, 1.5kg | Induction Friendly | Nonstick 3-Layer Construction, ISI Certified, 5 Years Warranty
+40% off
+Limited time deal
+Home Improvement
+Home Improvement
+amazon basics 27-Piece Magnetic T-Handle Ratchet Wrench and Screwdriver Set, 6.8 x 3.7 x 1.3 inch
+39% off
+Limited time deal
+[ADDRESS REDACTED], Comes with Heavy-Duty Plastic Case, Ideal for Home, DIY, Industrial & Professional Use, Used for Screwing & Tightening Applications, BLACK
+25% off
+Limited time deal
+[ADDRESS REDACTED], Magnetic Bit Holder and Sturdy Chrome Vanadium Steel for Versatile DIY Use (14-Piece)
+15% off
+Limited time deal
+[ADDRESS REDACTED], Home & Garage DIY Repair
+46% off
+Sale Price Live
+Recommended deals for you
+Recommended deals for you
+Fabtec Universal Bike ON/OFF Switch 12V Waterproof Handlebar Switch | Motorcycle Light Control Button for Fog Light, Headlight, LED Accessories | 22mm Handlebar Compatible
+72% off
+Sale Price Live
+Tecno POP X 5G (Ripple Green, 4GB+128GB) | 6500mAh+45W Fast Charger | IP64 Pro | MIL-STD 810H Protection | Upto 12GB* RAM | Fastest 8X Network Speed* with URSP | 120Hz Smooth Display | 50MP Camera
+46% off
+Limited time deal
+Orient Electric 12W High Glow LED bulb| 180-degree wide beam angle| Voltage surge protection up to 4 kV| 6500K, [ADDRESS REDACTED]
+49% off
+Limited time deal
+Microtek Smart EMR 2090 Automatic Voltage Stabilizer Series Used for Refrigerator Upto 300 Liters | Input Power Range 90V - 260±5V | Wall Mounted Design Auto Start
+24% off
+Sale Price Live
+Buy again
+Buy again
+Deals for you in Electronics & Photo
+Deals for you in Electronics & Photo
+Raspberry Pi 5 4GB RAM, SBC, Raspberry Pi5 4GB, BCM2712, Arm Cortex-A76 | Quad Core Processor | Dual 4K HDMI Output, Fast WiFi | Compact Form Factor, Versatile Desktop Computer
+37% off
+Sale Price Live
+OnePlus N6 Lite | 4GB+64GB | Neo Green | Massive 7000mAh Long-Lasting Battery | 120Hz Ultra Smooth Display | 36 Months Fast & Smooth | Military-Grade Durability
+32% off
+Limited time deal
+truke Bass H1 Premium in-Ear Type-C Wired Earphones w/ 13mm Titanium Drivers, Rich Deep Bass, Smart in-Line Controls for Music & Calls, Built-in HD Mic, Lightweight Design & Tangle-Free Cable (White)
+69% off
+Limited time deal
+Mivi SuperPods Studio ANC TWS Ear Buds Wireless, 38dB Quad Mic Noise Cancellation, Hi-Res Audio with LDAC, 3D Soundstage, Up to 60H Playback, Bluetooth True Wireless Earbuds
+74% off
+Limited time deal
+
+
+
+
+Back to top
+Get to Know Us
+About Amazon
+Careers
+Press Releases
+Amazon Science
+
+Connect with Us
+Facebook
+Twitter
+Instagram
+
+Make Money with Us
+Sell on Amazon
+Sell under Amazon Accelerator
+Protect and Build Your Brand
+Amazon Global Selling
+Supply to Amazon
+Become an Affiliate
+Fulfilment by Amazon
+Advertise Your Products
+Amazon Pay on Merchants
+
+Let Us Help You
+Your Account
+Returns Centre
+Recalls and Product Safety Alerts
+100% Purchase Protection
+Amazon App Download
+Customer Service
+
+[ADDRESS REDACTED]
+AbeBooks
+Books, art
+& collectibles
+Amazon Web Services
+Scalable Cloud
+Computing Services
+Audible
+Download
+Audio Books
+IMDb
+Movies, TV
+& Celebrities
+Shopbop
+Designer
+Fashion Brands
+Amazon Business
+Everything For
+Your Business
+Amazon Music
+Stream millions of songs
+
+Conditions of Use & Sale
+Privacy Notice
+Interest-Based Ads
+[ADDRESS REDACTED], Amazon.com, Inc., or its affiliates
+ZERO-TRUST SHIELD ACTIVE
+25 CLASSES GUARDED
+
+redaction_legend:
+[]

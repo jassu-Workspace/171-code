@@ -1,0 +1,24 @@
+{
+  "thought": "Code entered. Click Submit.",
+  "action": "click",
+  "id": "agent-38",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer coding question, click Submit, then click Next",
+      "target": "Print Squares question",
+      "constraints": "Multiplication, output 1 - 1 to 5 - 25",
+      "successLooksLike": "Next question loaded or submitted state"
+    },
+    "formFillGoal": "Submit code and proceed to next question",
+    "formFill": {
+      "filledFields": [
+        "agent-37"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

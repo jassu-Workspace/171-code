@@ -1,0 +1,16 @@
+Milestone 1: agent-11
+Milestone 2: agent-13
+Milestone 3: agent-13
+Milestone 4: navigate: https://www.amazon.in/s?k=Puma+shoes&rh=p_36%3A-250000%2Cp_72%3A1318476031&s=review-rank
+Milestone 5: agent-7
+Milestone 6: agent-13
+Milestone 7: agent-17
+Milestone 8: agent-13
+Milestone 9: agent-10
+Milestone 10: agent-13
+Milestone 11: agent-13
+Milestone 12: agent-13
+Milestone 13: agent-13
+Milestone 14: agent-13
+Milestone 15: agent-16
+Milestone 16: agent-13

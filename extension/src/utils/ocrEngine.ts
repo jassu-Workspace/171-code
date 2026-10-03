@@ -11,23 +11,30 @@
  * All model fetches use browser.runtime.getURL(...) — never remote CDNs.
  */
 import { browser } from 'wxt/browser';
-import * as ort from 'onnxruntime-web';
-import { ctcGreedyDecode, loadOcrDict } from './ctc';
+import * as ort from 'onnxruntime-web/wasm';
+import { ctcGreedyDecode, ctcBeamSearch, dictionaryCorrect, loadOcrDict } from './ctc';
 import { dbPostProcess, Quad } from './dbPostProcess';
 import { detectHardwareTier } from './hardwareTier';
+import { configureOrtRuntime } from './ortRuntime';
 
 /**
  * Fast zero-overhead probe to detect whether WebAssembly module compilation
  * is permitted by the current context's Content Security Policy.
  */
+let wasmSupportedCache: boolean | null = null;
+
 export function isWasmSupported(): boolean {
+  if (wasmSupportedCache !== null) return wasmSupportedCache;
   try {
     if (typeof WebAssembly !== 'object' || typeof WebAssembly.Module !== 'function') {
+      wasmSupportedCache = false;
       return false;
     }
     new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+    wasmSupportedCache = true;
     return true;
   } catch {
+    wasmSupportedCache = false;
     return false;
   }
 }
@@ -115,11 +122,17 @@ async function ensurePaddleSessions(): Promise<boolean> {
     ]);
 
     const profile = await detectHardwareTier();
-    ort.env.wasm.numThreads = profile.numThreads;
+    configureOrtRuntime();
 
     const [detSession, recSession] = await Promise.all([
-      ort.InferenceSession.create(detBuffer, { executionProviders: profile.executionProviders }),
-      ort.InferenceSession.create(recBuffer, { executionProviders: profile.executionProviders }),
+      ort.InferenceSession.create(detBuffer, {
+        executionProviders: profile.executionProviders,
+        graphOptimizationLevel: 'all',
+      }),
+      ort.InferenceSession.create(recBuffer, {
+        executionProviders: profile.executionProviders,
+        graphOptimizationLevel: 'all',
+      }),
     ]);
 
     paddleDetSession = detSession;
@@ -171,37 +184,44 @@ export class PaddleAdapter implements OcrAdapter {
     try {
       const { data, width, height } = await b64ToImageData(base64);
 
-      // Preprocess: resize to 320x320, NCHW /255.
-      const detSize = 320;
-      const canvas = new OffscreenCanvas(detSize, detSize);
+      // Preprocess: dynamically scale preserving aspect ratio (multiple of 32)
+      // Clamped to 960 max side for optimal balance of micro-typography recall and latency
+      const maxSide = 960;
+      const scale = Math.min(1.0, maxSide / Math.max(width, height));
+      const detW = Math.max(320, Math.round((width * scale) / 32) * 32);
+      const detH = Math.max(320, Math.round((height * scale) / 32) * 32);
+
+      const canvas = new OffscreenCanvas(detW, detH);
       const ctx = canvas.getContext('2d')!;
       const tmpCanvas = new OffscreenCanvas(width, height);
       const tmpCtx = tmpCanvas.getContext('2d')!;
       tmpCtx.putImageData(data, 0, 0);
-      ctx.drawImage(tmpCanvas, 0, 0, detSize, detSize);
-      const resized = ctx.getImageData(0, 0, detSize, detSize);
+      ctx.drawImage(tmpCanvas, 0, 0, detW, detH);
+      const resized = ctx.getImageData(0, 0, detW, detH);
 
-      const tensor = new Float32Array(3 * detSize * detSize);
-      const plane = detSize * detSize;
+      const tensor = new Float32Array(3 * detH * detW);
+      const plane = detH * detW;
+      const mean = [0.485, 0.456, 0.406];
+      const std = [0.229, 0.224, 0.225];
       for (let i = 0; i < plane; i++) {
-        tensor[i] = resized.data[i * 4] / 255;
-        tensor[plane + i] = resized.data[i * 4 + 1] / 255;
-        tensor[2 * plane + i] = resized.data[i * 4 + 2] / 255;
+        tensor[i] = (resized.data[i * 4] / 255 - mean[0]) / std[0];
+        tensor[plane + i] = (resized.data[i * 4 + 1] / 255 - mean[1]) / std[1];
+        tensor[2 * plane + i] = (resized.data[i * 4 + 2] / 255 - mean[2]) / std[2];
       }
 
       const inputName = paddleDetSession.inputNames[0];
       const outputName = paddleDetSession.outputNames[0];
       const feeds: Record<string, ort.Tensor> = {};
-      feeds[inputName] = new ort.Tensor('float32', tensor, [1, 3, detSize, detSize]);
+      feeds[inputName] = new ort.Tensor('float32', tensor, [1, 3, detH, detW]);
       const results = await paddleDetSession.run(feeds);
       const output = results[outputName].data as Float32Array;
 
-      // Build probability map [detSize][detSize].
+      // Build probability map [detH][detW].
       const probMap: number[][] = [];
-      for (let y = 0; y < detSize; y++) {
+      for (let y = 0; y < detH; y++) {
         const row: number[] = [];
-        for (let x = 0; x < detSize; x++) {
-          row.push(output[y * detSize + x]);
+        for (let x = 0; x < detW; x++) {
+          row.push(output[y * detW + x]);
         }
         probMap.push(row);
       }
@@ -219,35 +239,37 @@ export class PaddleAdapter implements OcrAdapter {
     try {
       const { data, width, height } = await b64ToImageData(cropBase64);
 
-      // PaddleOCR rec preprocess: 3 x 32 x W, W = clamp(round(32*aspect), 32, 320).
+      // Enterprise Sovereign Recognizer: Static 3 x 32 x 320 input tensor
+      const targetH = 32;
+      const targetW = 320;
       const aspect = width / Math.max(height, 1);
-      const W = Math.min(320, Math.max(32, Math.round(32 * aspect)));
-      const H = 32;
+      const scaledW = Math.min(targetW, Math.max(1, Math.round(targetH * aspect)));
 
-      const canvas = new OffscreenCanvas(W, H);
+      const canvas = new OffscreenCanvas(targetW, targetH);
       const ctx = canvas.getContext('2d')!;
+      // White canvas background padding
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, targetW, targetH);
+
       const tmpCanvas = new OffscreenCanvas(width, height);
       const tmpCtx = tmpCanvas.getContext('2d')!;
       tmpCtx.putImageData(data, 0, 0);
-      ctx.drawImage(tmpCanvas, 0, 0, W, H);
-      const resized = ctx.getImageData(0, 0, W, H);
+      ctx.drawImage(tmpCanvas, 0, 0, scaledW, targetH);
+      const resized = ctx.getImageData(0, 0, targetW, targetH);
 
-      // NCHW, normalize mean 0.5 std 0.5.
-      const tensor = new Float32Array(3 * H * W);
-      const plane = H * W;
+      // NCHW tensor, normalized (pixel / 255 - 0.5) / 0.5
+      const tensor = new Float32Array(3 * targetH * targetW);
+      const plane = targetH * targetW;
       for (let i = 0; i < plane; i++) {
-        tensor[i] = resized.data[i * 4] / 255;
-        tensor[plane + i] = resized.data[i * 4 + 1] / 255;
-        tensor[2 * plane + i] = resized.data[i * 4 + 2] / 255;
-      }
-      for (let i = 0; i < 3 * plane; i++) {
-        tensor[i] = (tensor[i] - 0.5) / 0.5;
+        tensor[i] = (resized.data[i * 4] / 255 - 0.5) / 0.5;
+        tensor[plane + i] = (resized.data[i * 4 + 1] / 255 - 0.5) / 0.5;
+        tensor[2 * plane + i] = (resized.data[i * 4 + 2] / 255 - 0.5) / 0.5;
       }
 
       const inputName = paddleRecSession.inputNames[0];
       const outputName = paddleRecSession.outputNames[0];
       const feeds: Record<string, ort.Tensor> = {};
-      feeds[inputName] = new ort.Tensor('float32', tensor, [1, 3, H, W]);
+      feeds[inputName] = new ort.Tensor('float32', tensor, [1, 3, targetH, targetW]);
       const results = await paddleRecSession.run(feeds);
       const output = results[outputName].data as Float32Array;
 
@@ -266,7 +288,26 @@ export class PaddleAdapter implements OcrAdapter {
       }
 
       const dict = await loadOcrDict();
-      const text = ctcGreedyDecode(logits, dict.length > 0 ? dict : ['_', ...defaultDict()]);
+      const activeDict = dict.length > 0 ? dict : ['_', ...defaultDict()];
+
+      // Multi-stage decoding: Greedy + Beam Search + ISRO Lexicon Snapping
+      const greedyText = ctcGreedyDecode(logits, activeDict);
+      let finalText = greedyText;
+      let conf = 0.85;
+
+      if (greedyText.length <= 3 || !greedyText.trim()) {
+        const beamRes = ctcBeamSearch(logits, activeDict, 8);
+        if (beamRes.text) {
+          finalText = beamRes.text;
+          conf = beamRes.confidence;
+        }
+      }
+
+      // Snap fuzzy domain tokens to ISRO / UI lexicon
+      const lexMatch = dictionaryCorrect(finalText);
+      if (lexMatch.corrected && lexMatch.distance <= 2) {
+        finalText = lexMatch.text;
+      }
 
       let confSum = 0;
       for (const row of logits) {
@@ -276,11 +317,9 @@ export class PaddleAdapter implements OcrAdapter {
           if (v > maxVal) maxVal = v;
           rowSum += v;
         }
-        // If outputs are already normalized probabilities (summing close to 1.0, 0 <= v <= 1)
         if (Math.abs(rowSum - 1.0) < 0.05 && maxVal <= 1.0 && maxVal >= 0) {
           confSum += maxVal;
         } else {
-          // Raw logits: compute numerically stable softmax probability for the winning token
           let sumExp = 0;
           for (const v of row) {
             sumExp += Math.exp(Math.max(-50, Math.min(50, v - maxVal)));
@@ -289,11 +328,11 @@ export class PaddleAdapter implements OcrAdapter {
           confSum += maxProb;
         }
       }
-      const confidence = logits.length > 0 ? Math.min(1.0, Math.max(0.0, confSum / logits.length)) : 0;
+      const confidence = logits.length > 0 ? Math.min(1.0, Math.max(0.0, confSum / logits.length)) : conf;
 
-      return { text, confidence };
+      return { text: finalText, confidence };
     } catch (error) {
-      console.warn('[ocrEngine] Paddle recognize failed:', error instanceof Error ? error.message : error);
+      console.warn('[ocrEngine] Sovereign recognize failed:', error instanceof Error ? error.message : error);
       return { text: '', confidence: 0 };
     }
   }

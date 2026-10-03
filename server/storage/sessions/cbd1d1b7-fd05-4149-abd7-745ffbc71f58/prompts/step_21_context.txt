@@ -1,0 +1,1526 @@
+Task: Find best Puma shoes under 2.5k with rating > 4.2 in amazon
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: Filter and locate top-rated Puma shoes priced under 2500 INR with customer ratings above 4.2 stars on Amazon India.
+Target: https://www.amazon.in
+Entities: Puma shoes
+Constraints: Brand: Puma | Price: <= 2500 INR | Rating: > 4.2 stars
+Success criteria: Search results page displays products matching query 'Puma shoes' | Applied filter chips or URL parameters show max price 2500 | Visible product cards show rating badge >= 4.2 and price <= ₹2,500
+Plan:
+1. Type 'Puma shoes' into #twotabsearchtextbox and click #nav-search-submit-button
+2. Select 4 Stars & Up rating filter in sidebar
+3. Set maximum price filter to 2500 in sidebar price input and submit
+4. Sort results by 'Avg. Customer Review' via sort dropdown
+5. Extract product cards displaying price under ₹2,500 and rating strictly greater than 4.2
+Done evidence: Search result listing displays visible Puma shoe items with price <= ₹2,500 and star rating text reading 4.3 or higher.
+
+VERIFICATION DIRECTIVE (your previous "done" was REJECTED — no completion evidence was observed):
+Missing evidence: no matched product with price/rating recorded in scratchpad (keep exploring organic results) (attempt 3/5).
+Do NOT claim done again until the required evidence is visible on the page.
+
+Recent Actions Executed in this Session:
+- Step 1: type target: agent-10 value: "Puma shoes\n"
+- Step 2: wait  value: ""
+- Step 3: click target: agent-13 value: ""
+- Step 4: wait  value: ""
+- Step 5: click target: agent-13 value: ""
+- Step 6: wait  value: ""
+- Step 7: wait  value: ""
+- Step 8: click target: agent-13 value: ""
+
+Masked DOM:
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a id="nav-top"> (empty input)
+[agent-2] <a label="main content" id="nav-assist-skip-to-main-content"> Main content
+[agent-3] <a label="Results" id="nav-assist-skip-to-results"> Results
+[agent-4] <a label="Search, alt, forward slash" id="nav-assist-search" role="link"> Search alt + /
+[agent-5] <a label="Cart, shift, alt, c" id="nav-assist-cart" role="link"> Cart shift + alt + C
+[agent-6] <a label="Home, shift, alt, h" id="nav-assist-home" role="link"> Home shift + alt + H
+[agent-7] <a label="Your orders, shift, alt, o" id="nav-assist-your-orders" role="link"> Orders shift + alt + O
+[agent-8] <button label="Show/hide shortcuts, shift, alt, z" id="nav-assist-show-shortcuts" role="button"> Show/Hide shortcuts shift + alt + Z
+[agent-9] <a label="Amazon.in" id="nav-logo-sprites"> .in
+[agent-10] <a id="nav-global-location-popover-link" role="button"> Deliver to D.V.V.R... Visakhapa... 530047‌
+[agent-11] <select type="select" id="searchDropdownBox" name="url" selected="All Categories"> [Select Dropdown - Current: "All Categories"] Available Options: [opt-1: "All Categories" (val: "search-alias=aps")], [opt-2: "Alexa Skills"
+[agent-12] <input type="text" id="twotabsearchtextbox" name="field-keywords" placeholder="Search Amazon.in"> value="Puma shoes"
+[agent-13] <input type="submit" id="nav-search-submit-button"> value="Go"
+[agent-14] <a label="Choose a language for shopping in Amazon India. Th"> Choose a language for shopping in Amazon India. The current selection is English (EN).
+[agent-15] <a> Hello, D.V.V.RAMANA Account & Lists
+[agent-16] <button label="Expand Account and Lists"> Expand Account and Lists
+[agent-17] <a id="nav-orders"> Returns & Orders
+[agent-18] <a label="1 item in cart" id="nav-cart"> 1 Cart
+[agent-19] <a label="Open All Categories Menu" id="nav-hamburger-menu" role="button" aria-expanded="false"> Open All Categories Menu
+[agent-20] <button label="Open Rufus panel" id="nav-rufus-disco" role="button"> Open Rufus panel
+[agent-21] <a> Fresh
+[agent-22] <a> Today's Deals
+[agent-23] <a> Coupons
+[agent-24] <a> Grocery & Gourmet Foods
+[agent-25] <a> Mobiles
+[agent-26] <a> Gift Cards
+[agent-27] <a> Prime
+[agent-28] <button label="Prime Details" aria-expanded="false"> Prime Details
+[agent-29] <a> Gift Ideas
+[agent-30] <a> Sell
+[agent-31] <a> Buy Again
+[agent-32] <a> Electronics
+[agent-33] <a> Browsing History
+[agent-34] <button label="Browsing History Details" aria-expanded="false"> Browsing History Details
+[agent-35] <a> Amazon Pay
+[agent-36] <a> Keep Shopping for
+[agent-37] <a> Health, Household & Personal Care
+[agent-38] <a> Customer Service
+[agent-39] <a> AmazonBasics
+[agent-40] <a> Flights
+[agent-41] <a> Bestsellers
+[agent-42] <a> New Releases
+[agent-43] <a> Home Improvement
+[agent-44] <a> Home & Kitchen
+[agent-45] <a> Video Games
+[agent-46] <a> Subscribe & Save
+[agent-47] <a> Computers
+[agent-48] <a> Books
+[agent-49] <a> Kindle eBooks
+[agent-50] <a> Fashion
+[agent-51] <a> Car & Motorbike
+[agent-52] <a> Baby
+[agent-53] <a label="Jan26_Event"> Jan26_Event
+[agent-54] <a> Go to Cart
+[agent-55] <a group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> (empty input)
+[agent-56] <button label="Delete Nt-Star Ikea Elegant/Extra Look And Safe Fo" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Delete Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And Back: Polypropylene Plastic.)
+[agent-57] <button label="Increase quantity by one, Quantity is 1, Nt-Star I" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Increase quantity by one, Quantity is 1, Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And B
+[agent-58] <select type="select" id="s-result-sort-select" name="s" selected="Featured"> [Select Dropdown - Current: "Featured"] Available Options: [opt-1: "Featured" (val: "relevanceblender")], [opt-2: "Price: Low to High" (val:
+[agent-59] <a group="Narrow your search"> CricketCricket
+[agent-60] <a group="Narrow your search"> CasualCasual
+[agent-61] <a group="Narrow your search"> TrainingTraining
+[agent-62] <a group="Narrow your search"> WalkingWalking
+[agent-63] <a group="Narrow your search"> MensMens
+[agent-64] <a group="Narrow your search"> WomensWomens
+[agent-65] <a group="Narrow your search"> Unisex
+[agent-66] <a group="Narrow your search"> Kids
+[agent-67] <a group="Narrow your search"> Adult
+[agent-68] <a group="Narrow your search"> Under 2000
+[agent-69] <a group="Narrow your search"> Under 3000
+[agent-70] <a group="Narrow your search"> Under 5000
+[agent-71] <a group="Narrow your search" id="a-autoid-4" role="button"> Next page
+[agent-72] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-73] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Mens Court Shatter Mid Sneaker
+[agent-74] <a label="4.1 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-75] <a label="331 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> 331 ratings
+[agent-76] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Limited time deal
+[agent-77] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> ₹2,799₹2,799 M.R.P: ₹6,999₹6,999₹6,999
+[agent-78] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" id="a-autoid-5-announce"> Add to cart
+[agent-79] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,599₹1,59 — (New Season)" role="button"> SponsoredSponsored
+[agent-80] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,599₹1,59 — (New Season)"> Shoes for Man Stylish Sneakers for Man Chunky Street Style Casual Lace Up Shoes for Men Comfortable Sneakers for Boys Lightweight Casual Sne
+[agent-81] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,599₹1,59 — (New Season)"> ₹1,599₹1,599 M.R.P: ₹4,199₹4,199₹4,199
+[agent-82] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,599₹1,59 — (New Season)" id="a-autoid-6-announce"> Add to cart
+[agent-83] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-84] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details"> Stylish Sneakers Shoe Lace Up Streetwear Casual Shoes Comfortable Lightweight Anti-Slip Sole for Men & Boys Perfect College Parties Outings 
+[agent-85] <a label="5.0 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details" role="button"> 5.0 out of 5 stars, rating details
+[agent-86] <a label="2 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details"> 2 ratings
+[agent-87] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details"> ₹1,675₹1,675 M.R.P: ₹4,499₹4,499₹4,499
+[agent-88] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,675₹1,67 — 5.0 out of 5 stars, rating details" id="a-autoid-7-announce"> Add to cart
+[agent-89] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-90] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details"> Mens Court Shatter Low Sneaker
+[agent-91] <a label="4.0 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-92] <a label="1,440 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details"> 1,440 ratings
+[agent-93] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details"> Limited time deal
+[agent-94] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details"> ₹2,399₹2,399 M.R.P: ₹5,999₹5,999₹5,999
+[agent-95] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.0 out of 5 stars, rating details" id="a-autoid-8-announce"> Add to cart
+[agent-96] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-97] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Sports Shoes with Crystal Cushion Technology Lightweight Shoes Training Cricket,Gym,Comfortable Extra Max Cusion with Memory Foam Insole Run
+[agent-98] <a label="4.1 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-99] <a label="74 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> 74 ratings
+[agent-100] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Limited time deal
+[agent-101] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> ₹1,815₹1,815 M.R.P: ₹3,699₹3,699₹3,699
+[agent-102] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" id="a-autoid-9-announce"> Add to cart
+[agent-103] <a group="Puma Unisex-Adult Skyrocket Lite Trail Running Shoe — Price, product page₹2,415₹2,41 — 4.4 out of 5 stars, rating details — (Amazon's Choicefor "Puma shoes)"> Unisex-Adult Skyrocket Lite Trail Running Shoe
+[agent-104] <a label="4.4 out of 5 stars, rating details" group="Puma Unisex-Adult Skyrocket Lite Trail Running Shoe — Price, product page₹2,415₹2,41 — 4.4 out of 5 stars, rating details — (Amazon's Choicefor "Puma shoes)" role="button"> 4.4 out of 5 stars, rating details
+[agent-105] <a label="296 ratings" group="Puma Unisex-Adult Skyrocket Lite Trail Running Shoe — Price, product page₹2,415₹2,41 — 4.4 out of 5 stars, rating details — (Amazon's Choicefor "Puma shoes)"> 296 ratings
+[agent-106] <a label="Price, product page" group="Puma Unisex-Adult Skyrocket Lite Trail Running Shoe — Price, product page₹2,415₹2,41 — 4.4 out of 5 stars, rating details — (Amazon's Choicefor "Puma shoes)"> ₹2,415₹2,415 M.R.P: ₹6,999₹6,999₹6,999
+[agent-107] <button label="Add to cart" group="Puma Unisex-Adult Skyrocket Lite Trail Running Shoe — Price, product page₹2,415₹2,41 — 4.4 out of 5 stars, rating details — (Amazon's Choicefor "Puma shoes)" id="a-autoid-10-announce"> Add to cart
+[agent-108] <a group="Puma Unisex-Adult Skyrocket Lite Running Shoe — Price, product page₹2,619₹2,61 — 4.3 out of 5 stars, rating details"> Unisex-Adult Skyrocket Lite Running Shoe
+[agent-109] <a label="4.3 out of 5 stars, rating details" group="Puma Unisex-Adult Skyrocket Lite Running Shoe — Price, product page₹2,619₹2,61 — 4.3 out of 5 stars, rating details" role="button"> 4.3 out of 5 stars, rating details
+[agent-110] <a label="1,435 ratings" group="Puma Unisex-Adult Skyrocket Lite Running Shoe — Price, product page₹2,619₹2,61 — 4.3 out of 5 stars, rating details"> 1,435 ratings
+[agent-111] <a label="Price, product page" group="Puma Unisex-Adult Skyrocket Lite Running Shoe — Price, product page₹2,619₹2,61 — 4.3 out of 5 stars, rating details"> ₹2,619₹2,619 M.R.P: ₹4,999₹4,999₹4,999
+[agent-112] <button label="Add to cart" group="Puma Unisex-Adult Skyrocket Lite Running Shoe — Price, product page₹2,619₹2,61 — 4.3 out of 5 stars, rating details" id="a-autoid-11-announce"> Add to cart
+[agent-113] <a group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details"> Unisex-Adult Skyrocket Lite 2 Running Shoe
+[agent-114] <a label="4.4 out of 5 stars, rating details" group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details" role="button"> 4.4 out of 5 stars, rating details
+[agent-115] <a label="550 ratings" group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details"> 550 ratings
+[agent-116] <a group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details"> Limited time deal
+[agent-117] <a label="Price, product page" group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details"> ₹3,499₹3,499 M.R.P: ₹4,999₹4,999₹4,999
+[agent-118] <button label="Add to cart" group="Puma Unisex-Adult Skyrocket Lite 2 Running Shoe — Limited time dealPrice, produc — 4.4 out of 5 stars, rating details" id="a-autoid-12-announce"> Add to cart
+[agent-119] <a group="Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe — Lowest price in 30 daysPrice,  — 4.1 out of 5 stars, rating details"> Unisex-Adult Skyrocket Lite 2 Alt Running Shoe
+[agent-120] <a label="4.1 out of 5 stars, rating details" group="Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe — Lowest price in 30 daysPrice,  — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-121] <a label="64 ratings" group="Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe — Lowest price in 30 daysPrice,  — 4.1 out of 5 stars, rating details"> 64 ratings
+[agent-122] <a label="Price, product page" group="Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe — Lowest price in 30 daysPrice,  — 4.1 out of 5 stars, rating details"> ₹1,815₹1,815 M.R.P: ₹5,499₹5,499₹5,499
+[agent-123] <button label="Add to cart" group="Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe — Lowest price in 30 daysPrice,  — 4.1 out of 5 stars, rating details" id="a-autoid-13-announce"> Add to cart
+[agent-124] <a group="Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe — Price, product page₹2,050₹2,05 — 4.6 out of 5 stars, rating details"> Unisex-Adult Skyrocket Lite Engineeredres Running Shoe
+[agent-125] <a label="4.6 out of 5 stars, rating details" group="Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe — Price, product page₹2,050₹2,05 — 4.6 out of 5 stars, rating details" role="button"> 4.6 out of 5 stars, rating details
+[agent-126] <a label="6 ratings" group="Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe — Price, product page₹2,050₹2,05 — 4.6 out of 5 stars, rating details"> 6 ratings
+[agent-127] <a label="Price, product page" group="Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe — Price, product page₹2,050₹2,05 — 4.6 out of 5 stars, rating details"> ₹2,050₹2,050 M.R.P: ₹4,999₹4,999₹4,999
+[agent-128] <button label="Add to cart" group="Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe — Price, product page₹2,050₹2,05 — 4.6 out of 5 stars, rating details" id="a-autoid-14-announce"> Add to cart
+[agent-129] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-130] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> Men's TRASKO Running Shoes
+[agent-131] <a label="4.2 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-132] <a label="284 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> 284 ratings
+[agent-133] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> ₹1,549₹1,549 M.R.P: ₹3,799₹3,799₹3,799
+[agent-134] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" id="a-autoid-15-announce"> Add to cart
+[agent-135] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-136] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details"> Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Superior Traction.
+[agent-137] <a label="4.0 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-138] <a label="771 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details"> 771 ratings
+[agent-139] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details"> ₹2,299₹2,299 M.R.P: ₹3,999₹3,999₹3,999
+[agent-140] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹2,299₹2,29 — 4.0 out of 5 stars, rating details" id="a-autoid-16-announce"> Add to cart
+[agent-141] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-142] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details"> Men's Running Shoe - JETBLAST Quest - Sports Shoe - Ideal for Running & Gym
+[agent-143] <a label="3.6 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details" role="button"> 3.6 out of 5 stars, rating details
+[agent-144] <a label="45 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details"> 45 ratings
+[agent-145] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details"> ₹1,799₹1,799 M.R.P: ₹3,599₹3,599₹3,599
+[agent-146] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,799₹1,79 — 3.6 out of 5 stars, rating details" id="a-autoid-17-announce"> Add to cart
+[agent-147] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-148] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details"> Men's Running Shoes EVA Cushioned Breathable Mesh Sports Shoes for Men | Lightweight Gym Shoe for Men | Running, Jogging, Walking & Gym | St
+[agent-149] <a label="3.7 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details" role="button"> 3.7 out of 5 stars, rating details
+[agent-150] <a label="7,433 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details"> 7,433 ratings
+[agent-151] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details"> ₹1,449₹1,449 M.R.P: ₹2,099₹2,099₹2,099
+[agent-152] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,449₹1,44 — 3.7 out of 5 stars, rating details" id="a-autoid-18-announce"> Add to cart
+[agent-153] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,399₹1,39 — 3.9 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-154] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,399₹1,39 — 3.9 out of 5 stars, rating details"> Men's Training Shoes Cushioned Midsole Flexible Rubber Outsole Gym Shoes for Men | Workout Shoe | Gym, Cross Training & Fitness | Advent TR
+[agent-155] <a label="3.9 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,399₹1,39 — 3.9 out of 5 stars, rating details" role="button"> 3.9 out of 5 stars, rating details
+[agent-156] <a label="3,288 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,399₹1,39 — 3.9 out of 5 stars, rating details"> 3,288 ratings
+[agent-157] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,399₹1,39 — 3.9 out of 5 stars, rating details"> ₹1,399₹1,399 M.R.P: ₹2,599₹2,599₹2,599
+[agent-158] <input type="submit" name="submit.addToCart"> name="submit.addToCart"
+[agent-159] <a group="Puma Mens Dazzler Sneaker — Price, product page₹1,549₹1,54 — 3.8 out of 5 stars, rating details"> Mens Dazzler Sneaker
+[agent-160] <a label="3.8 out of 5 stars, rating details" group="Puma Mens Dazzler Sneaker — Price, product page₹1,549₹1,54 — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-161] <a label="10,075 ratings" group="Puma Mens Dazzler Sneaker — Price, product page₹1,549₹1,54 — 3.8 out of 5 stars, rating details"> 10,075 ratings
+[agent-162] <a label="Price, product page" group="Puma Mens Dazzler Sneaker — Price, product page₹1,549₹1,54 — 3.8 out of 5 stars, rating details"> ₹1,549₹1,549 M.R.P: ₹3,999₹3,999₹3,999
+[agent-163] <button label="Add to cart" group="Puma Mens Dazzler Sneaker — Price, product page₹1,549₹1,54 — 3.8 out of 5 stars, rating details" id="a-autoid-20-announce"> Add to cart
+[agent-164] <a group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details"> Mens Galaxis Pro Running Shoe
+[agent-165] <a label="4.1 out of 5 stars, rating details" group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-166] <a label="968 ratings" group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details"> 968 ratings
+[agent-167] <a group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details"> Sale Price Live
+[agent-168] <a label="Price, product page" group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details"> ₹2,799₹2,799 M.R.P: ₹6,999₹6,999₹6,999
+[agent-169] <button label="Add to cart" group="Puma Mens Galaxis Pro Running Shoe — Sale Price LivePrice, product  — 4.1 out of 5 stars, rating details" id="a-autoid-21-announce"> Add to cart
+[agent-170] <a group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details"> Men Snatch V2 Sneaker
+[agent-171] <a label="4.0 out of 5 stars, rating details" group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-172] <a label="4,231 ratings" group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details"> 4,231 ratings
+[agent-173] <a group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details"> Sale Price Live
+[agent-174] <a label="Price, product page" group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details"> ₹1,299₹1,299 M.R.P: ₹4,299₹4,299₹4,299
+[agent-175] <button label="Add to cart" group="Puma Men Snatch V2 Sneaker — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details" id="a-autoid-22-announce"> Add to cart
+[agent-176] <a group="Puma Unisex Adult Disperse XT 2 Walking Shoe — Price, product page₹2,055₹2,05 — 4.0 out of 5 stars, rating details"> Unisex Adult Disperse XT 2 Walking Shoe
+[agent-177] <a label="4.0 out of 5 stars, rating details" group="Puma Unisex Adult Disperse XT 2 Walking Shoe — Price, product page₹2,055₹2,05 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-178] <a label="976 ratings" group="Puma Unisex Adult Disperse XT 2 Walking Shoe — Price, product page₹2,055₹2,05 — 4.0 out of 5 stars, rating details"> 976 ratings
+[agent-179] <a label="Price, product page" group="Puma Unisex Adult Disperse XT 2 Walking Shoe — Price, product page₹2,055₹2,05 — 4.0 out of 5 stars, rating details"> ₹2,055₹2,055 M.R.P: ₹5,999₹5,999₹5,999
+[agent-180] <button label="Add to cart" group="Puma Unisex Adult Disperse XT 2 Walking Shoe — Price, product page₹2,055₹2,05 — 4.0 out of 5 stars, rating details" id="a-autoid-23-announce"> Add to cart
+[agent-181] <a group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Men Seawalk Sneaker
+[agent-182] <a label="4.1 out of 5 stars, rating details" group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-183] <a label="4,699 ratings" group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> 4,699 ratings
+[agent-184] <a group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> Limited time deal
+[agent-185] <a label="Price, product page" group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details"> ₹1,624₹1,624 M.R.P: ₹3,999₹3,999₹3,999
+[agent-186] <button label="Add to cart" group="Puma Men Seawalk Sneaker — Limited time dealPrice, produc — 4.1 out of 5 stars, rating details" id="a-autoid-24-announce"> Add to cart
+[agent-187] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-188] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details"> Cricket Shoes for Men & Boys Sports Shoes for Lightweight Cricket Sports Shoes, Ergonomic Fit Sports Shoes Cricket Match Shoes for Practise
+[agent-189] <a label="4.0 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-190] <a label="1,126 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details"> 1,126 ratings
+[agent-191] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details"> ₹859₹859 M.R.P: ₹2,999₹2,999₹2,999
+[agent-192] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹859₹859 M. — 4.0 out of 5 stars, rating details" id="a-autoid-25-announce"> Add to cart
+[agent-193] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details" role="button"> SponsoredSponsored
+[agent-194] <a group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details"> Running Shoes for Men Sports Shoes for Man Anti Slip Sports Shoes for Men with Soft Sole Extra Grip Men Shoes for Running, Jogging Regular G
+[agent-195] <a label="3.6 out of 5 stars, rating details" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details" role="button"> 3.6 out of 5 stars, rating details
+[agent-196] <a label="743 ratings" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details"> 743 ratings
+[agent-197] <a label="Price, product page" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details"> ₹1,199₹1,199 M.R.P: ₹2,999₹2,999₹2,999
+[agent-198] <button label="Add to cart" group="SponsoredSponsored You are seeing this ad based on the product’s relevance to yo — Price, product page₹1,199₹1,19 — 3.6 out of 5 stars, rating details" id="a-autoid-26-announce"> Add to cart
+[agent-199] <a group="Puma Men Foam Stride Running Shoe — Price, product page₹1,699₹1,69 — 3.7 out of 5 stars, rating details"> Men Foam Stride Running Shoe
+[agent-200] <a label="3.7 out of 5 stars, rating details" group="Puma Men Foam Stride Running Shoe — Price, product page₹1,699₹1,69 — 3.7 out of 5 stars, rating details" role="button"> 3.7 out of 5 stars, rating details
+[agent-201] <a label="985 ratings" group="Puma Men Foam Stride Running Shoe — Price, product page₹1,699₹1,69 — 3.7 out of 5 stars, rating details"> 985 ratings
+[agent-202] <a label="Price, product page" group="Puma Men Foam Stride Running Shoe — Price, product page₹1,699₹1,69 — 3.7 out of 5 stars, rating details"> ₹1,699₹1,699 M.R.P: ₹4,499₹4,499₹4,499
+[agent-203] <button label="Add to cart" group="Puma Men Foam Stride Running Shoe — Price, product page₹1,699₹1,69 — 3.7 out of 5 stars, rating details" id="a-autoid-27-announce"> Add to cart
+[agent-204] <a group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details"> Unisex-Adult Conduct Pro Running Shoe
+[agent-205] <a label="3.9 out of 5 stars, rating details" group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details" role="button"> 3.9 out of 5 stars, rating details
+[agent-206] <a label="38 ratings" group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details"> 38 ratings
+[agent-207] <a group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details"> Limited time deal
+[agent-208] <a label="Price, product page" group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details"> ₹3,198₹3,198 M.R.P: ₹7,999₹7,999₹7,999
+[agent-209] <button label="Add to cart" group="Puma Unisex-Adult Conduct Pro Running Shoe — Limited time dealPrice, produc — 3.9 out of 5 stars, rating details" id="a-autoid-28-announce"> Add to cart
+[agent-210] <a group="Puma Unisex-Adult Rushx Running Shoe — Price, product page₹2,783₹2,78 — 3.6 out of 5 stars, rating details"> Unisex-Adult Rushx Running Shoe
+[agent-211] <a label="3.6 out of 5 stars, rating details" group="Puma Unisex-Adult Rushx Running Shoe — Price, product page₹2,783₹2,78 — 3.6 out of 5 stars, rating details" role="button"> 3.6 out of 5 stars, rating details
+[agent-212] <a label="46 ratings" group="Puma Unisex-Adult Rushx Running Shoe — Price, product page₹2,783₹2,78 — 3.6 out of 5 stars, rating details"> 46 ratings
+[agent-213] <a label="Price, product page" group="Puma Unisex-Adult Rushx Running Shoe — Price, product page₹2,783₹2,78 — 3.6 out of 5 stars, rating details"> ₹2,783₹2,783 M.R.P: ₹7,499₹7,499₹7,499
+[agent-214] <button label="Add to cart" group="Puma Unisex-Adult Rushx Running Shoe — Price, product page₹2,783₹2,78 — 3.6 out of 5 stars, rating details" id="a-autoid-29-announce"> Add to cart
+[agent-215] <a group="Puma Unisex-Adult FTR Wave Running Shoe — Price, product page₹2,499₹2,49 — 3.9 out of 5 stars, rating details"> Unisex-Adult FTR Wave Running Shoe
+[agent-216] <a label="3.9 out of 5 stars, rating details" group="Puma Unisex-Adult FTR Wave Running Shoe — Price, product page₹2,499₹2,49 — 3.9 out of 5 stars, rating details" role="button"> 3.9 out of 5 stars, rating details
+[agent-217] <a label="98 ratings" group="Puma Unisex-Adult FTR Wave Running Shoe — Price, product page₹2,499₹2,49 — 3.9 out of 5 stars, rating details"> 98 ratings
+[agent-218] <a label="Price, product page" group="Puma Unisex-Adult FTR Wave Running Shoe — Price, product page₹2,499₹2,49 — 3.9 out of 5 stars, rating details"> ₹2,499₹2,499 M.R.P: ₹4,999₹4,999₹4,999
+[agent-219] <button label="Add to cart" group="Puma Unisex-Adult FTR Wave Running Shoe — Price, product page₹2,499₹2,49 — 3.9 out of 5 stars, rating details" id="a-autoid-30-announce"> Add to cart
+[agent-220] <a group="Puma Mens Flexjet Lite Move Running Shoe — Price, product page₹1,847₹1,84 — 3.4 out of 5 stars, rating details"> Mens Flexjet Lite Move Running Shoe
+[agent-221] <a label="3.4 out of 5 stars, rating details" group="Puma Mens Flexjet Lite Move Running Shoe — Price, product page₹1,847₹1,84 — 3.4 out of 5 stars, rating details" role="button"> 3.4 out of 5 stars, rating details
+[agent-222] <a label="26 ratings" group="Puma Mens Flexjet Lite Move Running Shoe — Price, product page₹1,847₹1,84 — 3.4 out of 5 stars, rating details"> 26 ratings
+[agent-223] <a label="Price, product page" group="Puma Mens Flexjet Lite Move Running Shoe — Price, product page₹1,847₹1,84 — 3.4 out of 5 stars, rating details"> ₹1,847₹1,847 M.R.P: ₹3,999₹3,999₹3,999
+[agent-224] <button label="Add to cart" group="Puma Mens Flexjet Lite Move Running Shoe — Price, product page₹1,847₹1,84 — 3.4 out of 5 stars, rating details" id="a-autoid-31-announce"> Add to cart
+[agent-225] <a group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,569₹1,56 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> Smashic Comfort Casual Sneakers
+[agent-226] <a label="4.0 out of 5 stars, rating details" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,569₹1,56 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)" role="button"> 4.0 out of 5 stars, rating details
+[agent-227] <a label="5,097 ratings" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,569₹1,56 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> 5,097 ratings
+[agent-228] <a label="Price, product page" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,569₹1,56 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> ₹1,569₹1,569 M.R.P: ₹4,499₹4,499₹4,499
+[agent-229] <button label="Add to cart" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,569₹1,56 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)" id="a-autoid-32-announce"> Add to cart
+[agent-230] <a group="Puma Men Ultimate Ease Walking Shoe — Price, product page₹1,599₹1,59 — 3.9 out of 5 stars, rating details"> Men Ultimate Ease Walking Shoe
+[agent-231] <a label="3.9 out of 5 stars, rating details" group="Puma Men Ultimate Ease Walking Shoe — Price, product page₹1,599₹1,59 — 3.9 out of 5 stars, rating details" role="button"> 3.9 out of 5 stars, rating details
+[agent-232] <a label="4,534 ratings" group="Puma Men Ultimate Ease Walking Shoe — Price, product page₹1,599₹1,59 — 3.9 out of 5 stars, rating details"> 4,534 ratings
+[agent-233] <a label="Price, product page" group="Puma Men Ultimate Ease Walking Shoe — Price, product page₹1,599₹1,59 — 3.9 out of 5 stars, rating details"> ₹1,599₹1,599 M.R.P: ₹3,999₹3,999₹3,999
+[agent-234] <button label="Add to cart" group="Puma Men Ultimate Ease Walking Shoe — Price, product page₹1,599₹1,59 — 3.9 out of 5 stars, rating details" id="a-autoid-33-announce"> Add to cart
+[agent-235] <a group="Puma Unisex-Adult Skyvolt Sneaker — Price, product page₹2,099₹2,09 — 4.0 out of 5 stars, rating details"> Unisex-Adult Skyvolt Sneaker
+[agent-236] <a label="4.0 out of 5 stars, rating details" group="Puma Unisex-Adult Skyvolt Sneaker — Price, product page₹2,099₹2,09 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-237] <a label="641 ratings" group="Puma Unisex-Adult Skyvolt Sneaker — Price, product page₹2,099₹2,09 — 4.0 out of 5 stars, rating details"> 641 ratings
+[agent-238] <a label="Price, product page" group="Puma Unisex-Adult Skyvolt Sneaker — Price, product page₹2,099₹2,09 — 4.0 out of 5 stars, rating details"> ₹2,099₹2,099 M.R.P: ₹5,499₹5,499₹5,499
+[agent-239] <button label="Add to cart" group="Puma Unisex-Adult Skyvolt Sneaker — Price, product page₹2,099₹2,09 — 4.0 out of 5 stars, rating details" id="a-autoid-34-announce"> Add to cart
+[agent-240] <a group="Puma Unisex-Adult R78 Lightwind Sneaker — Price, product page₹2,346₹2,34 — 4.3 out of 5 stars, rating details"> Unisex-Adult R78 Lightwind Sneaker
+[agent-241] <a label="4.3 out of 5 stars, rating details" group="Puma Unisex-Adult R78 Lightwind Sneaker — Price, product page₹2,346₹2,34 — 4.3 out of 5 stars, rating details" role="button"> 4.3 out of 5 stars, rating details
+[agent-242] <a label="61 ratings" group="Puma Unisex-Adult R78 Lightwind Sneaker — Price, product page₹2,346₹2,34 — 4.3 out of 5 stars, rating details"> 61 ratings
+[agent-243] <a label="Price, product page" group="Puma Unisex-Adult R78 Lightwind Sneaker — Price, product page₹2,346₹2,34 — 4.3 out of 5 stars, rating details"> ₹2,346₹2,346 M.R.P: ₹4,999₹4,999₹4,999
+[agent-244] <button label="Add to cart" group="Puma Unisex-Adult R78 Lightwind Sneaker — Price, product page₹2,346₹2,34 — 4.3 out of 5 stars, rating details" id="a-autoid-35-announce"> Add to cart
+[agent-245] <a label="View Sponsored information or leave ad feedback" group="Highly rated — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" role="button"> View Sponsored information or leave ad feedback
+[agent-246] <a group="CampusMen's TRASKO Running Shoes — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> Men's TRASKO Running Shoes
+[agent-247] <a label="4.2 out of 5 stars, rating details" group="CampusMen's TRASKO Running Shoes — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-248] <a label="284 ratings" group="CampusMen's TRASKO Running Shoes — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> 284 ratings
+[agent-249] <a label="Price, product page" group="CampusMen's TRASKO Running Shoes — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details"> ₹1,549₹1,549 M.R.P: ₹3,799₹3,799₹3,799
+[agent-250] <button label="Add to cart" group="CampusMen's TRASKO Running Shoes — Price, product page₹1,549₹1,54 — 4.2 out of 5 stars, rating details" id="a-autoid-36-announce"> Add to cart
+[agent-251] <a group="OFF LIMITSGladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper w — Price, product page₹1,798₹1,79 — 4.0 out of 5 stars, rating details"> Gladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper with Memory Foam Insock and Phylon/TPR Sole for Court Sessions and Spor
+[agent-252] <a label="4.0 out of 5 stars, rating details" group="OFF LIMITSGladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper w — Price, product page₹1,798₹1,79 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-253] <a label="318 ratings" group="OFF LIMITSGladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper w — Price, product page₹1,798₹1,79 — 4.0 out of 5 stars, rating details"> 318 ratings
+[agent-254] <a label="Price, product page" group="OFF LIMITSGladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper w — Price, product page₹1,798₹1,79 — 4.0 out of 5 stars, rating details"> ₹1,798₹1,798 M.R.P: ₹7,999₹7,999₹7,999
+[agent-255] <button label="Add to cart" group="OFF LIMITSGladiator Explorex Basketball Boots for Men, KPU and Synthetic Upper w — Price, product page₹1,798₹1,79 — 4.0 out of 5 stars, rating details" id="a-autoid-37-announce"> Add to cart
+[agent-256] <a group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details"> Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light Weight Shoe for Men Sports Anti Slip Gym Shoe for Man, Airframe
+[agent-257] <a label="4.2 out of 5 stars, rating details" group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-258] <a label="223 ratings" group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details"> 223 ratings
+[agent-259] <a group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details"> Limited time deal
+[agent-260] <a label="Price, product page" group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details"> ₹1,499₹1,499 M.R.P: ₹3,499₹3,499₹3,499
+[agent-261] <button label="Add to cart" group="BoldfitRunning Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light We — Limited time dealPrice, produc — 4.2 out of 5 stars, rating details" id="a-autoid-38-announce"> Add to cart
+[agent-262] <a group="ASIANMen's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightwe — Price, product page₹849₹849 M. — 4.0 out of 5 stars, rating details"> Men's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightweight Lace-Up Shoes for Men's Delta-20
+[agent-263] <a label="4.0 out of 5 stars, rating details" group="ASIANMen's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightwe — Price, product page₹849₹849 M. — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-264] <a label="7,047 ratings" group="ASIANMen's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightwe — Price, product page₹849₹849 M. — 4.0 out of 5 stars, rating details"> 7,047 ratings
+[agent-265] <a label="Price, product page" group="ASIANMen's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightwe — Price, product page₹849₹849 M. — 4.0 out of 5 stars, rating details"> ₹849₹849 M.R.P: ₹1,299₹1,299₹1,299
+[agent-266] <button label="Add to cart" group="ASIANMen's Wonder Sports Running,Walking & Gym Shoes with Casual Sneaker Lightwe — Price, product page₹849₹849 M. — 4.0 out of 5 stars, rating details" id="a-autoid-39-announce"> Add to cart
+[agent-267] <a group="ECCOMens Biom 2.2 Sneaker — Price, product page₹9,599₹9,59 — 4.4 out of 5 stars, rating details"> Mens Biom 2.2 Sneaker
+[agent-268] <a label="4.4 out of 5 stars, rating details" group="ECCOMens Biom 2.2 Sneaker — Price, product page₹9,599₹9,59 — 4.4 out of 5 stars, rating details" role="button"> 4.4 out of 5 stars, rating details
+[agent-269] <a label="209 ratings" group="ECCOMens Biom 2.2 Sneaker — Price, product page₹9,599₹9,59 — 4.4 out of 5 stars, rating details"> 209 ratings
+[agent-270] <a label="Price, product page" group="ECCOMens Biom 2.2 Sneaker — Price, product page₹9,599₹9,59 — 4.4 out of 5 stars, rating details"> ₹9,599₹9,599 M.R.P: ₹15,999₹15,999₹15,999
+[agent-271] <input type="submit" name="submit.addToCart"> name="submit.addToCart"
+[agent-272] <a group="Puma Men Club II Era Sneaker — Price, product page₹2,079₹2,07 — 4.2 out of 5 stars, rating details"> Men Club II Era Sneaker
+[agent-273] <a label="4.2 out of 5 stars, rating details" group="Puma Men Club II Era Sneaker — Price, product page₹2,079₹2,07 — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-274] <a label="3,733 ratings" group="Puma Men Club II Era Sneaker — Price, product page₹2,079₹2,07 — 4.2 out of 5 stars, rating details"> 3,733 ratings
+[agent-275] <a label="Price, product page" group="Puma Men Club II Era Sneaker — Price, product page₹2,079₹2,07 — 4.2 out of 5 stars, rating details"> ₹2,079₹2,079 M.R.P: ₹5,499₹5,499₹5,499
+[agent-276] <button label="Add to cart" group="Puma Men Club II Era Sneaker — Price, product page₹2,079₹2,07 — 4.2 out of 5 stars, rating details" id="a-autoid-41-announce"> Add to cart
+[agent-277] <a group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details"> Unisex-Adult Softride Frequence Street Running Shoe
+[agent-278] <a label="3.8 out of 5 stars, rating details" group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-279] <a label="157 ratings" group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details"> 157 ratings
+[agent-280] <a group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details"> Limited time deal
+[agent-281] <a label="Price, product page" group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details"> ₹2,799₹2,799 M.R.P: ₹6,999₹6,999₹6,999
+[agent-282] <button label="Add to cart" group="Puma Unisex-Adult Softride Frequence Street Running Shoe — Limited time dealPrice, produc — 3.8 out of 5 stars, rating details" id="a-autoid-42-announce"> Add to cart
+[agent-283] <a group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details"> Unisex-Adult X-ray 2 Square Res Sneaker
+[agent-284] <a label="3.8 out of 5 stars, rating details" group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-285] <a label="293 ratings" group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details"> 293 ratings
+[agent-286] <a group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details"> Sale Price Live
+[agent-287] <a label="Price, product page" group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details"> ₹2,619₹2,619 M.R.P: ₹7,999₹7,999₹7,999
+[agent-288] <button label="Add to cart" group="Puma Unisex-Adult X-ray 2 Square Res Sneaker — Sale Price LivePrice, product  — 3.8 out of 5 stars, rating details" id="a-autoid-43-announce"> Add to cart
+[agent-289] <a group="PUMA Mens Radcliff Sneaker — Price, product page₹1,800₹1,80 — 3.7 out of 5 stars, rating details"> Mens Radcliff Sneaker
+[agent-290] <a label="3.7 out of 5 stars, rating details" group="PUMA Mens Radcliff Sneaker — Price, product page₹1,800₹1,80 — 3.7 out of 5 stars, rating details" role="button"> 3.7 out of 5 stars, rating details
+[agent-291] <a label="902 ratings" group="PUMA Mens Radcliff Sneaker — Price, product page₹1,800₹1,80 — 3.7 out of 5 stars, rating details"> 902 ratings
+[agent-292] <a label="Price, product page" group="PUMA Mens Radcliff Sneaker — Price, product page₹1,800₹1,80 — 3.7 out of 5 stars, rating details"> ₹1,800₹1,800 M.R.P: ₹4,499₹4,499₹4,499
+[agent-293] <button label="Add to cart" group="PUMA Mens Radcliff Sneaker — Price, product page₹1,800₹1,80 — 3.7 out of 5 stars, rating details" id="a-autoid-44-announce"> Add to cart
+[agent-294] <a group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,150₹2,15 — 3.8 out of 5 stars, rating details"> Mens Cricket Square Cricket Shoe
+[agent-295] <a label="3.8 out of 5 stars, rating details" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,150₹2,15 — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-296] <a label="1,279 ratings" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,150₹2,15 — 3.8 out of 5 stars, rating details"> 1,279 ratings
+[agent-297] <a label="Price, product page" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,150₹2,15 — 3.8 out of 5 stars, rating details"> ₹2,150₹2,150 M.R.P: ₹4,999₹4,999₹4,999
+[agent-298] <button label="Add to cart" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,150₹2,15 — 3.8 out of 5 stars, rating details" id="a-autoid-45-announce"> Add to cart
+[agent-299] <a group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,249₹2,24 — 3.8 out of 5 stars, rating details"> Mens Cricket Square Cricket Shoe
+[agent-300] <a label="3.8 out of 5 stars, rating details" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,249₹2,24 — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-301] <a label="1,279 ratings" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,249₹2,24 — 3.8 out of 5 stars, rating details"> 1,279 ratings
+[agent-302] <a label="Price, product page" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,249₹2,24 — 3.8 out of 5 stars, rating details"> ₹2,249₹2,249 M.R.P: ₹4,999₹4,999₹4,999
+[agent-303] <button label="Add to cart" group="Puma Mens Cricket Square Cricket Shoe — Price, product page₹2,249₹2,24 — 3.8 out of 5 stars, rating details" id="a-autoid-46-announce"> Add to cart
+[agent-304] <a group="PUMA Mens Maximal Comfort - EVERGLIDE Range — Price, product page₹1,399₹1,39 — 4.0 out of 5 stars, rating details"> Mens Maximal Comfort - EVERGLIDE Range
+[agent-305] <a label="4.0 out of 5 stars, rating details" group="PUMA Mens Maximal Comfort - EVERGLIDE Range — Price, product page₹1,399₹1,39 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-306] <a label="3,706 ratings" group="PUMA Mens Maximal Comfort - EVERGLIDE Range — Price, product page₹1,399₹1,39 — 4.0 out of 5 stars, rating details"> 3,706 ratings
+[agent-307] <a label="Price, product page" group="PUMA Mens Maximal Comfort - EVERGLIDE Range — Price, product page₹1,399₹1,39 — 4.0 out of 5 stars, rating details"> ₹1,399₹1,399 M.R.P: ₹2,499₹2,499₹2,499
+[agent-308] <button label="Add to cart" group="PUMA Mens Maximal Comfort - EVERGLIDE Range — Price, product page₹1,399₹1,39 — 4.0 out of 5 stars, rating details" id="a-autoid-47-announce"> Add to cart
+[agent-309] <a group="Puma Men Melanite Sneaker — Price, product page₹1,563₹1,56 — 3.9 out of 5 stars, rating details"> Men Melanite Sneaker
+[agent-310] <a label="3.9 out of 5 stars, rating details" group="Puma Men Melanite Sneaker — Price, product page₹1,563₹1,56 — 3.9 out of 5 stars, rating details" role="button"> 3.9 out of 5 stars, rating details
+[agent-311] <a label="1,277 ratings" group="Puma Men Melanite Sneaker — Price, product page₹1,563₹1,56 — 3.9 out of 5 stars, rating details"> 1,277 ratings
+[agent-312] <a label="Price, product page" group="Puma Men Melanite Sneaker — Price, product page₹1,563₹1,56 — 3.9 out of 5 stars, rating details"> ₹1,563₹1,563 M.R.P: ₹4,499₹4,499₹4,499
+[agent-313] <button label="Add to cart" group="Puma Men Melanite Sneaker — Price, product page₹1,563₹1,56 — 3.9 out of 5 stars, rating details" id="a-autoid-48-announce"> Add to cart
+[agent-314] <a group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)"> Unisex-Adult Glidepacer Running Shoe
+[agent-315] <a label="4.0 out of 5 stars, rating details" group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)" role="button"> 4.0 out of 5 stars, rating details
+[agent-316] <a label="6 ratings" group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)"> 6 ratings
+[agent-317] <a group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)"> Sale Price Live
+[agent-318] <a label="Price, product page" group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)"> ₹4,949₹4,949 M.R.P: ₹8,999₹8,999₹8,999
+[agent-319] <button label="Add to cart" group="Puma Unisex-Adult Glidepacer Running Shoe — Sale Price LivePrice, product  — 4.0 out of 5 stars, rating details — (New Season)" id="a-autoid-49-announce"> Add to cart
+[agent-320] <a group="Puma Golf Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Bla — Price, product page₹31,008₹31, — 4.7 out of 5 stars, rating details"> Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Black, 7.5 Wide US
+[agent-321] <a label="4.7 out of 5 stars, rating details" group="Puma Golf Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Bla — Price, product page₹31,008₹31, — 4.7 out of 5 stars, rating details" role="button"> 4.7 out of 5 stars, rating details
+[agent-322] <a label="4 ratings" group="Puma Golf Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Bla — Price, product page₹31,008₹31, — 4.7 out of 5 stars, rating details"> 4 ratings
+[agent-323] <a label="Price, product page" group="Puma Golf Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Bla — Price, product page₹31,008₹31, — 4.7 out of 5 stars, rating details"> ₹31,008₹31,008
+[agent-324] <input type="submit" name="submit.addToCart"> name="submit.addToCart"
+[agent-325] <a group="PUMA Mens Suede XL Crush Preserves Sneakers Shoes Casual - Black — Price, product page₹33,412₹33,"> Mens Suede XL Crush Preserves Sneakers Shoes Casual - Black
+[agent-326] <a label="Price, product page" group="PUMA Mens Suede XL Crush Preserves Sneakers Shoes Casual - Black — Price, product page₹33,412₹33,"> ₹33,412₹33,412
+[agent-327] <input type="submit" name="submit.addToCart"> name="submit.addToCart"
+[agent-328] <a group="Puma Men Seawalk Sneaker — Price, product page₹1,389₹1,38 — 4.1 out of 5 stars, rating details"> Men Seawalk Sneaker
+[agent-329] <a label="4.1 out of 5 stars, rating details" group="Puma Men Seawalk Sneaker — Price, product page₹1,389₹1,38 — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-330] <a label="4,699 ratings" group="Puma Men Seawalk Sneaker — Price, product page₹1,389₹1,38 — 4.1 out of 5 stars, rating details"> 4,699 ratings
+[agent-331] <a label="Price, product page" group="Puma Men Seawalk Sneaker — Price, product page₹1,389₹1,38 — 4.1 out of 5 stars, rating details"> ₹1,389₹1,389 M.R.P: ₹3,999₹3,999₹3,999
+[agent-332] <button label="Add to cart" group="Puma Men Seawalk Sneaker — Price, product page₹1,389₹1,38 — 4.1 out of 5 stars, rating details" id="a-autoid-52-announce"> Add to cart
+[agent-333] <a group="Puma Men Future Rider Dispd Sneaker — Lowest price in 30 daysPrice,  — 4.0 out of 5 stars, rating details"> Men Future Rider Dispd Sneaker
+[agent-334] <a label="4.0 out of 5 stars, rating details" group="Puma Men Future Rider Dispd Sneaker — Lowest price in 30 daysPrice,  — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-335] <a label="288 ratings" group="Puma Men Future Rider Dispd Sneaker — Lowest price in 30 daysPrice,  — 4.0 out of 5 stars, rating details"> 288 ratings
+[agent-336] <a label="Price, product page" group="Puma Men Future Rider Dispd Sneaker — Lowest price in 30 daysPrice,  — 4.0 out of 5 stars, rating details"> ₹2,145₹2,145 M.R.P: ₹6,499₹6,499₹6,499
+[agent-337] <button label="Add to cart" group="Puma Men Future Rider Dispd Sneaker — Lowest price in 30 daysPrice,  — 4.0 out of 5 stars, rating details" id="a-autoid-53-announce"> Add to cart
+[agent-338] <a group="Puma | Softride Cushioned Comfort Shoes — Price, product page₹2,799₹2,79 — 4.0 out of 5 stars, rating details"> Softride Cushioned Comfort Shoes
+[agent-339] <a label="4.0 out of 5 stars, rating details" group="Puma | Softride Cushioned Comfort Shoes — Price, product page₹2,799₹2,79 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-340] <a label="84 ratings" group="Puma | Softride Cushioned Comfort Shoes — Price, product page₹2,799₹2,79 — 4.0 out of 5 stars, rating details"> 84 ratings
+[agent-341] <a label="Price, product page" group="Puma | Softride Cushioned Comfort Shoes — Price, product page₹2,799₹2,79 — 4.0 out of 5 stars, rating details"> ₹2,799₹2,799 M.R.P: ₹6,999₹6,999₹6,999
+[agent-342] <button label="Add to cart" group="Puma | Softride Cushioned Comfort Shoes — Price, product page₹2,799₹2,79 — 4.0 out of 5 stars, rating details" id="a-autoid-54-announce"> Add to cart
+[agent-343] <a group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,709₹1,70 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> Smashic Comfort Casual Sneakers
+[agent-344] <a label="4.0 out of 5 stars, rating details" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,709₹1,70 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)" role="button"> 4.0 out of 5 stars, rating details
+[agent-345] <a label="5,097 ratings" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,709₹1,70 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> 5,097 ratings
+[agent-346] <a label="Price, product page" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,709₹1,70 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)"> ₹1,709₹1,709 M.R.P: ₹4,499₹4,499₹4,499
+[agent-347] <button label="Add to cart" group="Puma | Smashic Comfort Casual Sneakers — Price, product page₹1,709₹1,70 — 4.0 out of 5 stars, rating details — (Best sellerin Men's Sneakers)" id="a-autoid-55-announce"> Add to cart
+[agent-348] <a group="PUMA Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers — Price, product page₹2,149₹2,14 — 4.1 out of 5 stars, rating details"> Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers
+[agent-349] <a label="4.1 out of 5 stars, rating details" group="PUMA Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers — Price, product page₹2,149₹2,14 — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-350] <a label="959 ratings" group="PUMA Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers — Price, product page₹2,149₹2,14 — 4.1 out of 5 stars, rating details"> 959 ratings
+[agent-351] <a label="Price, product page" group="PUMA Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers — Price, product page₹2,149₹2,14 — 4.1 out of 5 stars, rating details"> ₹2,149₹2,149 M.R.P: ₹7,999₹7,999₹7,999
+[agent-352] <button label="Add to cart" group="PUMA Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers — Price, product page₹2,149₹2,14 — 4.1 out of 5 stars, rating details" id="a-autoid-56-announce"> Add to cart
+[agent-353] <a group="Puma Unisex-Adult Court Curves Sneaker — Price, product page₹2,299₹2,29 — 4.1 out of 5 stars, rating details"> Unisex-Adult Court Curves Sneaker
+[agent-354] <a label="4.1 out of 5 stars, rating details" group="Puma Unisex-Adult Court Curves Sneaker — Price, product page₹2,299₹2,29 — 4.1 out of 5 stars, rating details" role="button"> 4.1 out of 5 stars, rating details
+[agent-355] <a label="1,013 ratings" group="Puma Unisex-Adult Court Curves Sneaker — Price, product page₹2,299₹2,29 — 4.1 out of 5 stars, rating details"> 1,013 ratings
+[agent-356] <a label="Price, product page" group="Puma Unisex-Adult Court Curves Sneaker — Price, product page₹2,299₹2,29 — 4.1 out of 5 stars, rating details"> ₹2,299₹2,299 M.R.P: ₹5,499₹5,499₹5,499
+[agent-357] <button label="Add to cart" group="Puma Unisex-Adult Court Curves Sneaker — Price, product page₹2,299₹2,29 — 4.1 out of 5 stars, rating details" id="a-autoid-57-announce"> Add to cart
+[agent-358] <a group="Puma Unisex-Adult 9-t Sneaker — Price, product page₹2,139₹2,13 — 4.2 out of 5 stars, rating details"> Unisex-Adult 9-t Sneaker
+[agent-359] <a label="4.2 out of 5 stars, rating details" group="Puma Unisex-Adult 9-t Sneaker — Price, product page₹2,139₹2,13 — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-360] <a label="110 ratings" group="Puma Unisex-Adult 9-t Sneaker — Price, product page₹2,139₹2,13 — 4.2 out of 5 stars, rating details"> 110 ratings
+[agent-361] <a label="Price, product page" group="Puma Unisex-Adult 9-t Sneaker — Price, product page₹2,139₹2,13 — 4.2 out of 5 stars, rating details"> ₹2,139₹2,139 M.R.P: ₹5,999₹5,999₹5,999
+[agent-362] <button label="Add to cart" group="Puma Unisex-Adult 9-t Sneaker — Price, product page₹2,139₹2,13 — 4.2 out of 5 stars, rating details" id="a-autoid-58-announce"> Add to cart
+[agent-363] <a group="Puma Unisex-Child Extrinsic Jr Sneaker — Price, product page₹1,569₹1,56 — (New Season)"> Unisex-Child Extrinsic Jr Sneaker
+[agent-364] <a label="Price, product page" group="Puma Unisex-Child Extrinsic Jr Sneaker — Price, product page₹1,569₹1,56 — (New Season)"> ₹1,569₹1,569 M.R.P: ₹4,499₹4,499₹4,499
+[agent-365] <button label="Add to cart" group="Puma Unisex-Child Extrinsic Jr Sneaker — Price, product page₹1,569₹1,56 — (New Season)" id="a-autoid-59-announce"> Add to cart
+[agent-366] <a group="Puma Unisex-Adult Softride Frequence Running Shoe — Price, product page₹7,199₹7,19 — 4.2 out of 5 stars, rating details"> Unisex-Adult Softride Frequence Running Shoe
+[agent-367] <a label="4.2 out of 5 stars, rating details" group="Puma Unisex-Adult Softride Frequence Running Shoe — Price, product page₹7,199₹7,19 — 4.2 out of 5 stars, rating details" role="button"> 4.2 out of 5 stars, rating details
+[agent-368] <a label="86 ratings" group="Puma Unisex-Adult Softride Frequence Running Shoe — Price, product page₹7,199₹7,19 — 4.2 out of 5 stars, rating details"> 86 ratings
+[agent-369] <a label="Price, product page" group="Puma Unisex-Adult Softride Frequence Running Shoe — Price, product page₹7,199₹7,19 — 4.2 out of 5 stars, rating details"> ₹7,199₹7,199 M.R.P: ₹7,999₹7,999₹7,999
+[agent-370] <button label="Add to cart" group="Puma Unisex-Adult Softride Frequence Running Shoe — Price, product page₹7,199₹7,19 — 4.2 out of 5 stars, rating details" id="a-autoid-60-announce"> Add to cart
+[agent-371] <a group="Puma Unisex-Adult Redeem Pro Racer Res Running Shoe — Price, product page₹2,599₹2,59 — 3.7 out of 5 stars, rating details"> Unisex-Adult Redeem Pro Racer Res Running Shoe
+[agent-372] <a label="3.7 out of 5 stars, rating details" group="Puma Unisex-Adult Redeem Pro Racer Res Running Shoe — Price, product page₹2,599₹2,59 — 3.7 out of 5 stars, rating details" role="button"> 3.7 out of 5 stars, rating details
+[agent-373] <a label="29 ratings" group="Puma Unisex-Adult Redeem Pro Racer Res Running Shoe — Price, product page₹2,599₹2,59 — 3.7 out of 5 stars, rating details"> 29 ratings
+[agent-374] <a label="Price, product page" group="Puma Unisex-Adult Redeem Pro Racer Res Running Shoe — Price, product page₹2,599₹2,59 — 3.7 out of 5 stars, rating details"> ₹2,599₹2,599 M.R.P: ₹7,499₹7,499₹7,499
+[agent-375] <button label="Add to cart" group="Puma Unisex-Adult Redeem Pro Racer Res Running Shoe — Price, product page₹2,599₹2,59 — 3.7 out of 5 stars, rating details" id="a-autoid-61-announce"> Add to cart
+[agent-376] <a group="Deviate Nitro 4 Puma White-Fresh Water — Price, product page₹16,999₹16, — 4.4 out of 5 stars, rating details"> Deviate Nitro 4 Puma White-Fresh Water
+[agent-377] <a label="4.4 out of 5 stars, rating details" group="Deviate Nitro 4 Puma White-Fresh Water — Price, product page₹16,999₹16, — 4.4 out of 5 stars, rating details" role="button"> 4.4 out of 5 stars, rating details
+[agent-378] <a label="33 ratings" group="Deviate Nitro 4 Puma White-Fresh Water — Price, product page₹16,999₹16, — 4.4 out of 5 stars, rating details"> 33 ratings
+[agent-379] <a label="Price, product page" group="Deviate Nitro 4 Puma White-Fresh Water — Price, product page₹16,999₹16, — 4.4 out of 5 stars, rating details"> ₹16,999₹16,999
+[agent-380] <button label="Add to cart" group="Deviate Nitro 4 Puma White-Fresh Water — Price, product page₹16,999₹16, — 4.4 out of 5 stars, rating details" id="a-autoid-62-announce"> Add to cart
+[agent-381] <a group="Puma Unisex Cliff Sneaker — Price, product page₹1,440₹1,44 — 3.8 out of 5 stars, rating details"> Unisex Cliff Sneaker
+[agent-382] <a label="3.8 out of 5 stars, rating details" group="Puma Unisex Cliff Sneaker — Price, product page₹1,440₹1,44 — 3.8 out of 5 stars, rating details" role="button"> 3.8 out of 5 stars, rating details
+[agent-383] <a label="558 ratings" group="Puma Unisex Cliff Sneaker — Price, product page₹1,440₹1,44 — 3.8 out of 5 stars, rating details"> 558 ratings
+[agent-384] <a label="Price, product page" group="Puma Unisex Cliff Sneaker — Price, product page₹1,440₹1,44 — 3.8 out of 5 stars, rating details"> ₹1,440₹1,440 M.R.P: ₹3,499₹3,499₹3,499
+[agent-385] <button label="Add to cart" group="Puma Unisex Cliff Sneaker — Price, product page₹1,440₹1,44 — 3.8 out of 5 stars, rating details" id="a-autoid-63-announce"> Add to cart
+[agent-386] <a group="Puma Mens Fusionpro Running Shoe — Price, product page₹3,199₹3,19 — 3.6 out of 5 stars, rating details"> Mens Fusionpro Running Shoe
+[agent-387] <a label="3.6 out of 5 stars, rating details" group="Puma Mens Fusionpro Running Shoe — Price, product page₹3,199₹3,19 — 3.6 out of 5 stars, rating details" role="button"> 3.6 out of 5 stars, rating details
+[agent-388] <a label="218 ratings" group="Puma Mens Fusionpro Running Shoe — Price, product page₹3,199₹3,19 — 3.6 out of 5 stars, rating details"> 218 ratings
+[agent-389] <a label="Price, product page" group="Puma Mens Fusionpro Running Shoe — Price, product page₹3,199₹3,19 — 3.6 out of 5 stars, rating details"> ₹3,199₹3,199 M.R.P: ₹7,999₹7,999₹7,999
+[agent-390] <button label="Add to cart" group="Puma Mens Fusionpro Running Shoe — Price, product page₹3,199₹3,19 — 3.6 out of 5 stars, rating details" id="a-autoid-64-announce"> Add to cart
+[agent-391] <a group="Puma Men Softride Gush Running Shoe — Price, product page₹2,319₹2,31 — 4.0 out of 5 stars, rating details"> Men Softride Gush Running Shoe
+[agent-392] <a label="4.0 out of 5 stars, rating details" group="Puma Men Softride Gush Running Shoe — Price, product page₹2,319₹2,31 — 4.0 out of 5 stars, rating details" role="button"> 4.0 out of 5 stars, rating details
+[agent-393] <a label="205 ratings" group="Puma Men Softride Gush Running Shoe — Price, product page₹2,319₹2,31 — 4.0 out of 5 stars, rating details"> 205 ratings
+[agent-394] <a label="Price, product page" group="Puma Men Softride Gush Running Shoe — Price, product page₹2,319₹2,31 — 4.0 out of 5 stars, rating details"> ₹2,319₹2,319 M.R.P: ₹5,499₹5,499₹5,499
+[agent-395] <button label="Add to cart" group="Puma Men Softride Gush Running Shoe — Price, product page₹2,319₹2,31 — 4.0 out of 5 stars, rating details" id="a-autoid-65-announce"> Add to cart
+[agent-396] <a group="Puma Men Cricket HighRun Cricket Shoe — Price, product page₹1,799₹1,79 — 4.0 out of 5 stars, rating details — (Previously viewed)"> Men Cricket HighRun Cricket Shoe
+[agent-397] <a label="4.0 out of 5 stars, rating details" group="Puma Men Cricket HighRun Cricket Shoe — Price, product page₹1,799₹1,79 — 4.0 out of 5 stars, rating details — (Previously viewed)" role="button"> 4.0 out of 5 stars, rating details
+[agent-398] <a label="550 ratings" group="Puma Men Cricket HighRun Cricket Shoe — Price, product page₹1,799₹1,79 — 4.0 out of 5 stars, rating details — (Previously viewed)"> 550 ratings
+[agent-399] <a label="Price, product page" group="Puma Men Cricket HighRun Cricket Shoe — Price, product page₹1,799₹1,79 — 4.0 out of 5 stars, rating details — (Previously viewed)"> ₹1,799₹1,799 M.R.P: ₹4,999₹4,999₹4,999
+[agent-400] <button label="Add to cart" group="Puma Men Cricket HighRun Cricket Shoe — Price, product page₹1,799₹1,79 — 4.0 out of 5 stars, rating details — (Previously viewed)" id="a-autoid-66-announce"> Add to cart
+
+--- PAGE TEXT ---
+Skip to
+Main content
+Results
+Keyboard shortcuts
+Search
+alt
++
+/
+Cart
+shift
++
+alt
++
+C
+Home
+shift
++
+alt
++
+H
+Orders
+shift
++
+alt
++
+O
+Show/Hide shortcuts
+shift
++
+alt
++
+Z
+To move between items, use your keyboard's up or down arrows.
+.in
+[ADDRESS REDACTED]
+Visakhapa..., [ADDRESS REDACTED]
+All
+All Categories
+Alexa Skills
+Amazon Devices
+Amazon Fashion
+Amazon Fresh
+Amazon Pharmacy
+Appliances
+Apps & Games
+Audible Audiobooks
+Baby
+Beauty
+Books
+Car & Motorbike
+Clothing & Accessories
+Collectibles
+Computers & Accessories
+Deals
+Electronics
+Furniture
+Garden & Outdoors
+Gift Cards
+Grocery & Gourmet Foods
+Health & Personal Care
+Home & Kitchen
+Industrial & Scientific
+Jewellery
+Kindle Store
+Luggage & Bags
+Luxury Beauty
+Movies & TV Shows
+MP3 Music
+Music
+Musical Instruments
+Office Products
+Pet Supplies
+Prime Video
+Shoes & Handbags
+Software
+Sports, Fitness & Outdoors
+Subscribe & Save
+Tools & Home Improvement
+Toys & Games
+Under ₹500
+Video Games
+Watches
+EN
+Hello, D.V.V.RAMANA
+Account & Lists
+Returns
+& Orders
+1
+Cart
+All
+Rufus
+Fresh
+Today's Deals
+Coupons
+Grocery & Gourmet Foods
+Mobiles
+Gift Cards
+Prime
+Gift Ideas
+Sell
+Buy Again
+Electronics
+Browsing History
+Amazon Pay
+Keep Shopping for
+Health, Household & Personal Care
+Customer Service
+AmazonBasics
+Flights
+Bestsellers
+New Releases
+Home Improvement
+Home & Kitchen
+Video Games
+Subscribe & Save
+Computers
+Books
+Kindle eBooks
+Fashion
+Car & Motorbike
+Baby
+Subtotal
+₹1, 365.00
+Go to Cart
+₹1, 365.00
+Quantity is 1
+1
+1
+[ADDRESS REDACTED], 000 results for "Puma shoes"
+Sort by:
+Featured
+Price:, Low to High
+Price:, High to Low
+Avg., Customer Review
+Newest Arrivals
+Best Sellers
+Sort by:Featured
+Narrow your search
+Cricket
+Cricket
+Casual
+Casual
+Training
+Training
+Walking
+Walking
+Mens
+Mens
+Womens
+Womens
+Unisex
+Kids
+Adult
+Under 2000
+Under 3000
+Under 5000
+Next page
+Results
+Sponsored
+PUMA
+[ADDRESS REDACTED]
+4.1
+4.1 out of 5 stars
+(331)
+Limited time deal
+Price, product page
+₹2, 799
+₹2, 799
+M.R.P:, ₹6, 999
+₹6, 999
+₹6, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+New Season
+Sponsored
+Boldfit
+[ADDRESS REDACTED]
+Price, product page
+₹1, 599
+₹1, 599
+M.R.P:, ₹4, 199
+₹4, 199
+₹4, 199 (62% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+Sponsored
+BLISS BALANCE
+Stylish Sneakers Shoe Lace Up Streetwear Casual Shoes Comfortable Lightweight Anti-Slip Sole for Men & Boys Perfect College Parties Outings & Durable for All-Day Use BB158
+5.0
+5.0 out of 5 stars
+(2)
+Price, product page
+₹1, 675
+₹1, 675
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (63% off)
+You pay ₹1, 641.50 with coupon (limited sizes/colours)
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+PUMA
+[ADDRESS REDACTED]
+4.0
+4.0 out of 5 stars
+(1.4K)
+Limited time deal
+Price, product page
+₹2, 399
+₹2, 399
+M.R.P:, ₹5, 999
+₹5, 999
+₹5, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+Sports Shoes with Crystal Cushion Technology Lightweight Shoes Training Cricket, Gym, Comfortable Extra Max Cusion with Memory Foam Insole Running Shoes for Men HF146
+4.1
+4.1 out of 5 stars
+(74)
+Limited time deal
+Price, product page
+₹1, 815
+₹1, 815
+M.R.P:, ₹3, 699
+₹3, 699
+₹3, 699 (51% off)
+You pay ₹1, 778.70 with coupon (limited sizes/colours)
+FREE delivery Thu, 8 Oct
+Add to cart
+Amazon's Choice
+PUMA
+Unisex-Adult Skyrocket Lite Trail Running Shoe
+4.4
+4.4 out of 5 stars
+(296)
+Price, product page
+₹2, 415
+₹2, 415
+M.R.P:, ₹6, 999
+₹6, 999
+₹6, 999 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+PUMA
+Unisex-Adult Skyrocket Lite Running Shoe
+4.3
+4.3 out of 5 stars
+(1.4K)
+100+ bought in past month
+Price, product page
+₹2, 619
+₹2, 619
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (48% off)
+You pay ₹2, 357.10 with coupon (limited sizes/colours)
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+PUMA
+Unisex-Adult Skyrocket Lite 2 Running Shoe
+4.4
+4.4 out of 5 stars
+(550)
+Limited time deal
+Price, product page
+₹3, 499
+₹3, 499
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (30% off)
+You pay ₹3, 149.10 with coupon (limited sizes/colours)
+FREE delivery Fri, 9 Oct
+Add to cart
+PUMA
+Unisex-Adult Skyrocket Lite 2 Alt Running Shoe
+4.1
+4.1 out of 5 stars
+(64)
+Lowest price in 30 days
+Price, product page
+₹1, 815
+₹1, 815
+M.R.P:, ₹5, 499
+₹5, 499
+₹5, 499 (67% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 13 Oct
+Add to cart
+PUMA
+Unisex-Adult Skyrocket Lite Engineeredres Running Shoe
+4.6
+4.6 out of 5 stars
+(6)
+Price, product page
+₹2, 050
+₹2, 050
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (59% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+Sponsored
+Campus
+Men's TRASKO Running Shoes
+4.2
+4.2 out of 5 stars
+(284)
+100+ bought in past month
+Price, product page
+₹1, 549
+₹1, 549
+M.R.P:, ₹3, 799
+₹3, 799
+₹3, 799 (59% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+Reebok
+Men's - Baseliner Shoe - High Performance Sports - Tennis Shoe with Superior Traction.
+4.0
+4.0 out of 5 stars
+(771)
+100+ bought in past month
+Price, product page
+₹2, 299
+₹2, 299
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (43% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+Sponsored
+Reebok
+Men's Running Shoe - JETBLAST Quest - Sports Shoe - Ideal for Running & Gym
+3.6
+3.6 out of 5 stars
+(45)
+50+ bought in past month
+Price, product page
+₹1, 799
+₹1, 799
+M.R.P:, ₹3, 599
+₹3, 599
+₹3, 599 (50% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+Reebok
+Men's Running Shoes EVA Cushioned Breathable Mesh Sports Shoes for Men | Lightweight Gym Shoe for Men | Running, Jogging, Walking & Gym | Stride Runner
+3.7
+3.7 out of 5 stars
+(7.4K)
+50+ bought in past month
+Price, product page
+₹1, 449
+₹1, 449
+M.R.P:, ₹2, 099
+₹2, 099
+₹2, 099 (31% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+Reebok
+Men's Training Shoes Cushioned Midsole Flexible Rubber Outsole Gym Shoes for Men | Workout Shoe | Gym, [ADDRESS REDACTED]
+3.9
+3.9 out of 5 stars
+(3.2K)
+100+ bought in past month
+Price, product page
+₹1, 399
+₹1, 399
+M.R.P:, ₹2, 599
+₹2, 599
+₹2, 599 (46% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Fri, 9 Oct
+Add to cart
+PUMA
+Mens Dazzler Sneaker
+3.8
+3.8 out of 5 stars
+(10K)
+700+ bought in past month
+Price, product page
+₹1, 549
+₹1, 549
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (61% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Mens Galaxis Pro Running Shoe
+4.1
+4.1 out of 5 stars
+(968)
+Sale Price Live
+Price, product page
+₹2, 799
+₹2, 799
+M.R.P:, ₹6, 999
+₹6, 999
+₹6, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Men Snatch V2 Sneaker
+4.0
+4.0 out of 5 stars
+(4.2K)
+100+ bought in past month
+Sale Price Live
+Price, product page
+₹1, 299
+₹1, 299
+M.R.P:, ₹4, 299
+₹4, 299
+₹4, 299 (70% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex Adult Disperse XT 2 Walking Shoe
+4.0
+4.0 out of 5 stars
+(976)
+Price, product page
+₹2, 055
+₹2, 055
+M.R.P:, ₹5, 999
+₹5, 999
+₹5, 999 (66% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Men Seawalk Sneaker
+4.1
+4.1 out of 5 stars
+(4.6K)
+50+ bought in past month
+Limited time deal
+Price, product page
+₹1, 624
+₹1, 624
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (59% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Sun, 11 Oct
+Add to cart
+Sponsored
+Boldfit
+Cricket Shoes for Men & Boys Sports Shoes for Lightweight Cricket Sports Shoes, Ergonomic Fit Sports Shoes Cricket Match Shoes for Practise
+4.0
+4.0 out of 5 stars
+(1.1K)
+100+ bought in past month
+Price, product page
+₹859
+₹859
+M.R.P:, ₹2, 999
+₹2, 999
+₹2, 999 (71% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Sponsored
+Boldfit
+Running Shoes for Men Sports Shoes for Man Anti Slip Sports Shoes for Men with Soft Sole Extra Grip Men Shoes for Running, Jogging Regular Gym Shoes for Men, [ADDRESS REDACTED]
+3.6
+3.6 out of 5 stars
+(743)
+50+ bought in past month
+Price, product page
+₹1, 199
+₹1, 199
+M.R.P:, ₹2, 999
+₹2, 999
+₹2, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Men Foam Stride Running Shoe
+3.7
+3.7 out of 5 stars
+(985)
+Price, product page
+₹1, 699
+₹1, 699
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (62% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+PUMA
+Unisex-Adult Conduct Pro Running Shoe
+3.9
+3.9 out of 5 stars
+(38)
+Limited time deal
+Price, product page
+₹3, 198
+₹3, 198
+M.R.P:, ₹7, 999
+₹7, 999
+₹7, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex-Adult Rushx Running Shoe
+3.6
+3.6 out of 5 stars
+(46)
+Price, product page
+₹2, 783
+₹2, 783
+M.R.P:, ₹7, 499
+₹7, 499
+₹7, 499 (63% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+PUMA
+Unisex-Adult FTR Wave Running Shoe
+3.9
+3.9 out of 5 stars
+(98)
+Price, product page
+₹2, 499
+₹2, 499
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (50% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Sun, 11 Oct
+Add to cart
+PUMA
+Mens Flexjet Lite Move Running Shoe
+3.4
+3.4 out of 5 stars
+(26)
+Price, product page
+₹1, 847
+₹1, 847
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (54% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+Best seller
+PUMA
+Smashic Comfort Casual Sneakers
+4.0
+4.0 out of 5 stars
+(5K)
+400+ bought in past month
+Price, product page
+₹1, 569
+₹1, 569
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Men Ultimate Ease Walking Shoe
+3.9
+3.9 out of 5 stars
+(4.5K)
+100+ bought in past month
+Price, product page
+₹1, 599
+₹1, 599
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex-Adult Skyvolt Sneaker
+4.0
+4.0 out of 5 stars
+(641)
+Price, product page
+₹2, 099
+₹2, 099
+M.R.P:, ₹5, 499
+₹5, 499
+₹5, 499 (62% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex-Adult R78 Lightwind Sneaker
+4.3
+4.3 out of 5 stars
+(61)
+Price, product page
+₹2, 346
+₹2, 346
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (53% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+Highly rated
+Sponsored| Based on star rating and number of customer ratings
+Campus
+Men's TRASKO Running Shoes
+4.2
+4.2 out of 5 stars
+(284)
+100+ bought in past month
+Price, product page
+₹1, 549
+₹1, 549
+M.R.P:, ₹3, 799
+₹3, 799
+₹3, 799 (59% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+
+OFF LIMITS
+Gladiator Explorex Basketball Boots for Men, [ADDRESS REDACTED]
+4.0
+4.0 out of 5 stars
+(318)
+Price, product page
+₹1, 798
+₹1, 798
+M.R.P:, ₹7, 999
+₹7, 999
+₹7, 999 (78% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Sun, 11 Oct
+Add to cart
+
+Boldfit
+Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light Weight Shoe for Men Sports Anti Slip Gym Shoe for Man, Airframe
+4.2
+4.2 out of 5 stars
+(223)
+100+ bought in past month
+Limited time deal
+Price, product page
+₹1, 499
+₹1, 499
+M.R.P:, ₹3, 499
+₹3, 499
+₹3, 499 (57% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+
+ASIAN
+Men's Wonder Sports Running, Walking & Gym Shoes with Casual Sneaker Lightweight Lace-Up Shoes for Men's Delta-20
+4.0
+4.0 out of 5 stars
+(7K)
+100+ bought in past month
+Price, product page
+₹849
+₹849
+M.R.P:, ₹1, 299
+₹1, 299
+₹1, 299 (35% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+
+ECCO
+Mens Biom 2.2 Sneaker
+4.4
+4.4 out of 5 stars
+(209)
+Price, product page
+₹9, 599
+₹9, 599
+M.R.P:, ₹15, 999
+₹15, 999
+₹15, 999 (40% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Only 1 left in stock.
+Add to cart
+More results
+PUMA
+Men Club II Era Sneaker
+4.2
+4.2 out of 5 stars
+(3.7K)
+Price, product page
+₹2, 079
+₹2, 079
+M.R.P:, ₹5, 499
+₹5, 499
+₹5, 499 (62% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+[ADDRESS REDACTED]
+3.8
+3.8 out of 5 stars
+(157)
+Limited time deal
+Price, product page
+₹2, 799
+₹2, 799
+M.R.P:, ₹6, 999
+₹6, 999
+₹6, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+PUMA
+Unisex-Adult X-ray 2 Square Res Sneaker
+3.8
+3.8 out of 5 stars
+(293)
+Sale Price Live
+Price, product page
+₹2, 619
+₹2, 619
+M.R.P:, ₹7, 999
+₹7, 999
+₹7, 999 (67% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Mens Radcliff Sneaker
+3.7
+3.7 out of 5 stars
+(902)
+50+ bought in past month
+Price, product page
+₹1, 800
+₹1, 800
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Mens Cricket Square Cricket Shoe
+3.8
+3.8 out of 5 stars
+(1.2K)
+Price, product page
+₹2, 150
+₹2, 150
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (57% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Mens Cricket Square Cricket Shoe
+3.8
+3.8 out of 5 stars
+(1.2K)
+Price, product page
+₹2, 249
+₹2, 249
+M.R.P:, ₹4, 999
+₹4, 999
+₹4, 999 (55% off)
+You pay ₹2, 024 with coupon (limited sizes/colours)
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Mens Maximal Comfort - EVERGLIDE Range
+4.0
+4.0 out of 5 stars
+(3.7K)
+50+ bought in past month
+Price, product page
+₹1, 399
+₹1, 399
+M.R.P:, ₹2, 499
+₹2, 499
+₹2, 499 (44% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+PUMA
+Men Melanite Sneaker
+3.9
+3.9 out of 5 stars
+(1.2K)
+200+ bought in past month
+Price, product page
+₹1, 563
+₹1, 563
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Mon, 5 Oct
+Add to cart
+New Season
+PUMA
+Unisex-Adult Glidepacer Running Shoe
+4.0
+4.0 out of 5 stars
+(6)
+Sale Price Live
+Price, product page
+₹4, 949
+₹4, 949
+M.R.P:, ₹8, 999
+₹8, 999
+₹8, 999 (45% off)
+You pay ₹4, 454.10 with coupon (limited sizes/colours)
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA Golf
+Men's Ignite Pwradapt Caged Golf Shoe, Puma Black-Puma Silver-Puma Black, 7.5 Wide US
+4.7
+4.7 out of 5 stars
+(4)
+Price, product page
+₹31, 008
+₹31, 008
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery 12 - 14 Oct
+Add to cart
+PUMA
+Mens Suede XL Crush Preserves Sneakers Shoes Casual - Black
+Price, product page
+₹33, 412
+₹33, 412
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery 12 - 14 Oct
+Add to cart
+PUMA
+Men Seawalk Sneaker
+4.1
+4.1 out of 5 stars
+(4.6K)
+Price, product page
+₹1, 389
+₹1, 389
+M.R.P:, ₹3, 999
+₹3, 999
+₹3, 999 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Men Future Rider Dispd Sneaker
+4.0
+4.0 out of 5 stars
+(288)
+Lowest price in 30 days
+Price, product page
+₹2, 145
+₹2, 145
+M.R.P:, ₹6, 499
+₹6, 499
+₹6, 499 (67% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Softride Cushioned Comfort Shoes
+4.0
+4.0 out of 5 stars
+(84)
+Price, product page
+₹2, 799
+₹2, 799
+M.R.P:, ₹6, 999
+₹6, 999
+₹6, 999 (60% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+Best seller
+PUMA
+Smashic Comfort Casual Sneakers
+4.0
+4.0 out of 5 stars
+(5K)
+200+ bought in past month
+Price, product page
+₹1, 709
+₹1, 709
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (62% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex Adult Smash V2 L Perf Ponderosa Leather Sneakers
+4.1
+4.1 out of 5 stars
+(959)
+Price, product page
+₹2, 149
+₹2, 149
+M.R.P:, ₹7, 999
+₹7, 999
+₹7, 999 (73% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+[ADDRESS REDACTED]
+4.1
+4.1 out of 5 stars
+(1K)
+100+ bought in past month
+Price, product page
+₹2, 299
+₹2, 299
+M.R.P:, ₹5, 499
+₹5, 499
+₹5, 499 (58% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex-Adult 9-t Sneaker
+4.2
+4.2 out of 5 stars
+(110)
+Price, product page
+₹2, 139
+₹2, 139
+M.R.P:, ₹5, 999
+₹5, 999
+₹5, 999 (64% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Wed, 7 Oct
+Add to cart
+New Season
+PUMA
+Unisex-Child Extrinsic Jr Sneaker
+Price, product page
+₹1, 569
+₹1, 569
+M.R.P:, ₹4, 499
+₹4, 499
+₹4, 499 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+PUMA
+Unisex-Adult Softride Frequence Running Shoe
+4.2
+4.2 out of 5 stars
+(86)
+Price, product page
+₹7, 199
+₹7, 199
+M.R.P:, ₹7, 999
+₹7, 999
+₹7, 999 (10% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Tue, 6 Oct
+Or Prime members get FREE delivery Sun, 4 Oct
+Add to cart
+PUMA
+Unisex-Adult Redeem Pro Racer Res Running Shoe
+3.7
+3.7 out of 5 stars
+(29)
+Price, product page
+₹2, 599
+₹2, 599
+M.R.P:, ₹7, 499
+₹7, 499
+₹7, 499 (65% off)
+Up to 5% back with Amazon Pay ICICI card
+Up to 5% back with Amazon Pay ICI...
+FREE delivery Thu, 8 Oct
+Add to cart
+Deviate Nitro 4 Puma White-Fresh Water
+4.4
+4.4 out of 5 stars
+(33)
+Price, product page
+₹16, 999
+₹16, 999
+Up to 5% back with Amazon Pay ICICI car
+
+redaction_legend:
+[]

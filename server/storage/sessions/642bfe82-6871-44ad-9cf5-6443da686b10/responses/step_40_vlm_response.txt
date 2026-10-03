@@ -1,0 +1,27 @@
+{
+  "thought": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe meets all criteria with price ₹2,050 and rating 4.6.",
+  "action": "done",
+  "scratchpad": {
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "rating": "> 4.2",
+      "price": "<= 2500"
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Puma Mens Galaxis Pro Running Shoe",
+        "price": 3289,
+        "rating": 4.1,
+        "reason": "Price > 2500 and rating < 4.2"
+      }
+    ]
+  }
+}

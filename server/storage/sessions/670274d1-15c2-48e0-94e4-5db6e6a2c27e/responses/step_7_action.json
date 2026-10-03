@@ -1,0 +1,10 @@
+{
+  "thought": "Done claim rejected — all 4 answer fields are filled but no submit click was observed (click Submit / Finish and confirm) Continuing verification.",
+  "action": "wait",
+  "scratchpad": {
+    "verificationDirective": "Missing evidence: all 4 answer fields are filled but no submit click was observed (click Submit / Finish and confirm) (attempt 3/5)."
+  },
+  "summary": "",
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

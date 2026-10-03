@@ -1,0 +1,23 @@
+{
+  "thought": "Search Amazon main bar for Puma shoes under 2500.",
+  "action": "type",
+  "id": "agent-10",
+  "value": "Puma shoes\n",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2",
+      "target": "Amazon.in",
+      "constraints": "price <= 2500, rating > 4.2",
+      "successLooksLike": "Product listing with Puma shoe, price <= 2500, rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "minRating": 4.2
+    },
+    "candidates": [],
+    "rejectedCandidates": []
+  },
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

@@ -1,8 +1,10 @@
 /**
  * copy-assets.mjs — Copies static ML assets from public/ to the WXT build output.
  *
- * WXT does NOT automatically copy public/ subdirectories to .output/chrome-mv3/,
- * so this script runs as a postbuild hook to ensure model files are present.
+ * WXT sets `build.copyPublicDir = false` in this project, so public/ is NOT
+ * copied automatically — this script is the only thing that puts model and
+ * runtime files into the build output. Every directory under public/ that
+ * needs to ship must be listed in ASSET_DIRS.
  *
  * Run automatically via: npm run build (postbuild hook)
  */
@@ -17,7 +19,12 @@ const PUBLIC_DIR = join(ROOT, 'public');
 const OUTPUT_DIR = join(ROOT, '.output', 'chrome-mv3');
 
 /** Directories to copy from public/ to build output */
-const ASSET_DIRS = ['mediapipe', 'onnx'];
+const ASSET_DIRS = ['mediapipe', 'onnx', 'ort'];
+
+/** Heavy or unneeded files to exclude from the production bundle (currently none) */
+const EXCLUDED_FILES = new Set([
+  // ui_detector.onnx is now lightweight (403 KB) and included for clean ORT initialization
+]);
 
 async function fileExists(path) {
   try {
@@ -32,6 +39,10 @@ async function copyDir(srcDir, destDir) {
   const entries = await readdir(srcDir, { withFileTypes: true });
   let copied = 0;
   for (const entry of entries) {
+    if (EXCLUDED_FILES.has(entry.name)) {
+      console.log(`  [excluded] ${entry.name} (stripped from bundle)`);
+      continue;
+    }
     const srcPath = join(srcDir, entry.name);
     const destPath = join(destDir, entry.name);
     if (entry.isDirectory()) {

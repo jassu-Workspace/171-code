@@ -1,0 +1,8 @@
+{
+  "step": 1,
+  "timestamp": "2026-10-02T14:50:18.793Z",
+  "byteSize": 17897,
+  "isMasked": true,
+  "model": "ag/gemini-3.8-flash",
+  "hasRawOriginal": false
+}

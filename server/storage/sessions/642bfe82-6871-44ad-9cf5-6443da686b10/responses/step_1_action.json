@@ -1,0 +1,23 @@
+{
+  "thought": "Search query for Puma shoes under 2500 rating 4 on Google.",
+  "action": "type",
+  "id": "agent-8",
+  "value": "Puma shoes under 2500 rating 4\n",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2",
+      "target": "Puma shoes",
+      "constraints": "price <= 2500, rating > 4.2",
+      "successLooksLike": "Product listing with Puma name, price <= 2500, rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "minRating": 4.2
+    },
+    "candidates": [],
+    "rejectedCandidates": []
+  },
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

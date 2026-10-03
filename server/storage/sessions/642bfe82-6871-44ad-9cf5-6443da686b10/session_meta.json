@@ -1,0 +1,237 @@
+{
+  "sessionId": "642bfe82-6871-44ad-9cf5-6443da686b10",
+  "createdAt": "2026-10-02T14:50:18.781Z",
+  "updatedAt": "2026-10-02T15:00:12.693Z",
+  "status": "active",
+  "task": "Find best Puma shoes under 2.5k with rating > 4.2",
+  "totalSteps": 40,
+  "subTasks": [
+    "agent-8",
+    "agent-8",
+    "agent-32",
+    "agent-11",
+    "agent-301",
+    "agent-6",
+    "agent-13",
+    "agent-164",
+    "agent-7",
+    "agent-10",
+    "agent-93",
+    "agent-13",
+    "agent-13",
+    "agent-7",
+    "agent-13",
+    "agent-103",
+    "agent-13",
+    "agent-102",
+    "agent-13",
+    "agent-170"
+  ],
+  "actions": [
+    {
+      "step": 1,
+      "action": "type",
+      "timestamp": "2026-10-02T14:50:18.805Z"
+    },
+    {
+      "step": 2,
+      "action": "type",
+      "timestamp": "2026-10-02T14:50:27.181Z"
+    },
+    {
+      "step": 3,
+      "action": "type",
+      "timestamp": "2026-10-02T14:50:34.496Z"
+    },
+    {
+      "step": 4,
+      "action": "click",
+      "timestamp": "2026-10-02T14:50:47.982Z"
+    },
+    {
+      "step": 5,
+      "action": "type",
+      "timestamp": "2026-10-02T14:51:08.532Z"
+    },
+    {
+      "step": 6,
+      "action": "click",
+      "timestamp": "2026-10-02T14:51:28.495Z"
+    },
+    {
+      "step": 7,
+      "action": "type",
+      "timestamp": "2026-10-02T14:51:54.387Z"
+    },
+    {
+      "step": 8,
+      "action": "click",
+      "timestamp": "2026-10-02T14:52:09.312Z"
+    },
+    {
+      "step": 9,
+      "action": "click",
+      "timestamp": "2026-10-02T14:52:54.741Z"
+    },
+    {
+      "step": 10,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:53:10.134Z"
+    },
+    {
+      "step": 11,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:53:25.300Z"
+    },
+    {
+      "step": 12,
+      "action": "click",
+      "timestamp": "2026-10-02T14:53:32.206Z"
+    },
+    {
+      "step": 13,
+      "action": "type",
+      "timestamp": "2026-10-02T14:53:41.586Z"
+    },
+    {
+      "step": 14,
+      "action": "click",
+      "timestamp": "2026-10-02T14:54:02.460Z"
+    },
+    {
+      "step": 15,
+      "action": "click",
+      "timestamp": "2026-10-02T14:54:18.602Z"
+    },
+    {
+      "step": 16,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:54:42.769Z"
+    },
+    {
+      "step": 17,
+      "action": "click",
+      "timestamp": "2026-10-02T14:54:45.269Z"
+    },
+    {
+      "step": 18,
+      "action": "click",
+      "timestamp": "2026-10-02T14:54:59.632Z"
+    },
+    {
+      "step": 19,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:55:20.703Z"
+    },
+    {
+      "step": 20,
+      "action": "click",
+      "timestamp": "2026-10-02T14:55:23.965Z"
+    },
+    {
+      "step": 21,
+      "action": "click",
+      "timestamp": "2026-10-02T14:55:48.409Z"
+    },
+    {
+      "step": 22,
+      "action": "click",
+      "timestamp": "2026-10-02T14:55:54.165Z"
+    },
+    {
+      "step": 23,
+      "action": "done",
+      "timestamp": "2026-10-02T14:56:22.960Z"
+    },
+    {
+      "step": 24,
+      "action": "click",
+      "timestamp": "2026-10-02T14:56:54.401Z"
+    },
+    {
+      "step": 25,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:57:08.711Z"
+    },
+    {
+      "step": 26,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:57:16.813Z"
+    },
+    {
+      "step": 27,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:57:25.639Z"
+    },
+    {
+      "step": 28,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:57:32.447Z"
+    },
+    {
+      "step": 29,
+      "action": "done",
+      "timestamp": "2026-10-02T14:57:54.890Z"
+    },
+    {
+      "step": 30,
+      "action": "click",
+      "timestamp": "2026-10-02T14:58:03.741Z"
+    },
+    {
+      "step": 31,
+      "action": "click",
+      "timestamp": "2026-10-02T14:58:26.718Z"
+    },
+    {
+      "step": 32,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:58:50.049Z"
+    },
+    {
+      "step": 33,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:58:57.797Z"
+    },
+    {
+      "step": 34,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:59:05.762Z"
+    },
+    {
+      "step": 35,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:59:12.071Z"
+    },
+    {
+      "step": 36,
+      "action": "done",
+      "timestamp": "2026-10-02T14:59:17.925Z"
+    },
+    {
+      "step": 37,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:59:29.783Z"
+    },
+    {
+      "step": 38,
+      "action": "wait",
+      "timestamp": "2026-10-02T14:59:59.136Z"
+    },
+    {
+      "step": 39,
+      "action": "wait",
+      "timestamp": "2026-10-02T15:00:05.767Z"
+    },
+    {
+      "step": 40,
+      "action": "wait",
+      "timestamp": "2026-10-02T15:00:12.693Z"
+    }
+  ],
+  "imageStats": {
+    "rawImagesCount": 0,
+    "maskedImagesCount": 6,
+    "vlmImagesCount": 6
+  }
+}

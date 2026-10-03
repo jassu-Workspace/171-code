@@ -3,7 +3,14 @@
  * No browser APIs — fully decoupled from production imports.
  */
 import { describe, it, expect } from 'vitest';
-import { ctcGreedyDecode, parseOcrDict } from '../../src/utils/ctc';
+import {
+  ctcGreedyDecode,
+  ctcBeamSearch,
+  editDistance,
+  dictionaryCorrect,
+  parseOcrDict,
+  ISRO_LEXICON,
+} from '../../src/utils/ctc';
 
 // Simple dict: index 0 = blank ('_'), 1='a', 2='b', 3='c'
 const DICT = ['_', 'a', 'b', 'c'];
@@ -100,3 +107,48 @@ describe('parseOcrDict', () => {
     expect(parsed).toEqual(['_', '0', ' ', '°']);
   });
 });
+
+describe('ctcBeamSearch', () => {
+  it('finds top candidates with beam width k=8', () => {
+    const logits = [
+      [0.1, 0.8, 0.1, 0.0], // 'a'
+      [0.1, 0.8, 0.1, 0.0], // repeat 'a'
+      [0.0, 0.1, 0.8, 0.1], // 'b'
+      [0.0, 0.0, 0.1, 0.9], // 'c'
+    ];
+    const res = ctcBeamSearch(logits, DICT, 8);
+    expect(res.text).toBe('abc');
+    expect(res.beams.length).toBeGreaterThan(0);
+    expect(res.confidence).toBeGreaterThan(0);
+  });
+
+  it('handles empty inputs gracefully', () => {
+    const res = ctcBeamSearch([], DICT);
+    expect(res.text).toBe('');
+    expect(res.beams).toEqual([]);
+  });
+});
+
+describe('editDistance & dictionaryCorrect', () => {
+  it('computes exact Levenshtein edit distance', () => {
+    expect(editDistance('Cartosat', 'Cartosat')).toBe(0);
+    expect(editDistance('Cartosat', 'Cartosat-3')).toBe(2);
+    expect(editDistance('Submit', 'Sbmit')).toBe(1);
+  });
+
+  it('snaps fuzzy OCR output to closest ISRO lexicon token', () => {
+    // Fuzzy OCR typo "Cartosat-e" -> "Cartosat-3"
+    const r1 = dictionaryCorrect('Cartosat-e', ISRO_LEXICON);
+    expect(r1.corrected).toBe(true);
+    expect(r1.text).toBe('Cartosat-3');
+
+    // Exact match "Submit" -> "Submit"
+    const r2 = dictionaryCorrect('submit', ISRO_LEXICON);
+    expect(r2.text).toBe('Submit');
+
+    // Unknown word beyond maxDist stays unchanged
+    const r3 = dictionaryCorrect('completely_unrelated_xyz', ISRO_LEXICON, 2);
+    expect(r3.corrected).toBe(false);
+  });
+});
+

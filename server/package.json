@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "npx tsx src/index.ts"
+    "start": "npx tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "vision-check": "tsx scripts/vision-check.ts",
+    "bench": "tsx scripts/bench-models.ts"
   },
   "keywords": [],
   "author": "",

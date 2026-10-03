@@ -1,0 +1,71 @@
+{
+  "sessionId": "c2062227-a61f-44ce-b8f0-5f4ad4588a84",
+  "createdAt": "2026-10-02T16:43:04.029Z",
+  "updatedAt": "2026-10-02T16:44:58.835Z",
+  "status": "active",
+  "task": "answer the question on the screen and hit submit button and then next button",
+  "totalSteps": 10,
+  "subTasks": [
+    "agent-37",
+    "agent-38",
+    "agent-39",
+    "agent-39"
+  ],
+  "actions": [
+    {
+      "step": 1,
+      "action": "type",
+      "timestamp": "2026-10-02T16:43:04.049Z"
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "timestamp": "2026-10-02T16:43:10.811Z"
+    },
+    {
+      "step": 3,
+      "action": "click",
+      "timestamp": "2026-10-02T16:43:18.362Z"
+    },
+    {
+      "step": 4,
+      "action": "click",
+      "timestamp": "2026-10-02T16:43:27.180Z"
+    },
+    {
+      "step": 5,
+      "action": "click",
+      "timestamp": "2026-10-02T16:43:38.599Z"
+    },
+    {
+      "step": 6,
+      "action": "click",
+      "timestamp": "2026-10-02T16:43:54.060Z"
+    },
+    {
+      "step": 7,
+      "action": "click",
+      "timestamp": "2026-10-02T16:44:11.874Z"
+    },
+    {
+      "step": 8,
+      "action": "click",
+      "timestamp": "2026-10-02T16:44:26.423Z"
+    },
+    {
+      "step": 9,
+      "action": "click",
+      "timestamp": "2026-10-02T16:44:40.046Z"
+    },
+    {
+      "step": 10,
+      "action": "click",
+      "timestamp": "2026-10-02T16:44:58.835Z"
+    }
+  ],
+  "imageStats": {
+    "rawImagesCount": 0,
+    "maskedImagesCount": 0,
+    "vlmImagesCount": 0
+  }
+}

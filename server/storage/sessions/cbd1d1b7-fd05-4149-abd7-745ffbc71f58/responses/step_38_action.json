@@ -1,0 +1,28 @@
+{
+  "thought": "Search input has 'Puma shoes'; click submit button agent-17 to load results.",
+  "action": "click",
+  "id": "agent-17",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 in amazon",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma | Price <= 2500 INR | Rating > 4.2",
+      "successLooksLike": "Product listing showing Puma shoe with price <= 2500 and rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "rating": 4.2
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6
+      }
+    ],
+    "rejectedCandidates": []
+  },
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

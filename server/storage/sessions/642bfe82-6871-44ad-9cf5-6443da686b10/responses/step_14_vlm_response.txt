@@ -1,0 +1,47 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Trail Running Shoe at ₹2,415 with 4.4 rating.",
+  "action": "click",
+  "id": "agent-93",
+  "selector": "[data-agent-id='agent-93']",
+  "value": "",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2",
+      "target": "https://www.amazon.in",
+      "constraints": "price <= 2500, rating > 4.2",
+      "successLooksLike": "Puma shoe listing with price <= 2500 and rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Trail Running Shoe",
+        "price": 2415,
+        "rating": 4.4,
+        "url": "agent-93"
+      },
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6,
+        "url": "agent-114"
+      },
+      {
+        "title": "Puma Unisex-Adult R78 Lightwind Sneaker",
+        "price": 2346,
+        "rating": 4.3,
+        "url": "agent-263"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Puma Mens Court Shatter Mid Sneaker",
+        "reason": "price 2799 > 2500, rating 4.1 <= 4.2"
+      }
+    ]
+  }
+}

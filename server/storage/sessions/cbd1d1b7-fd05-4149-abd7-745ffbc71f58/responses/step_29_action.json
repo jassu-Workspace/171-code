@@ -1,0 +1,57 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Trail Running Shoe at ₹2,415 with rating 4.4 (> 4.2) satisfying all criteria.",
+  "action": "done",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 on Amazon India",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma, Price <= 2500 INR, Rating > 4.2",
+      "successLooksLike": "Product card/page with Puma shoes <= ₹2,500 and rating > 4.2 recorded"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "minRating": 4.2,
+      "maxPrice": 2500
+    },
+    "candidates": [
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Trail Running Shoe",
+        "price": 2415,
+        "rating": 4.4,
+        "reviewsCount": 296,
+        "url": "https://www.amazon.in"
+      },
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite Running Shoe",
+        "price": 2499,
+        "rating": 4.3,
+        "reviewsCount": 1435
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Puma Unisex-Adult Extend Lite Trail Running Shoe",
+        "price": 2774,
+        "rating": 4.1,
+        "reason": "Price > 2500 and rating <= 4.2"
+      },
+      {
+        "title": "Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe",
+        "price": 2064,
+        "rating": 4.1,
+        "reason": "Rating <= 4.2"
+      },
+      {
+        "title": "Puma Mens Galaxis Pro Running Shoe",
+        "price": 3289,
+        "rating": 4.1,
+        "reason": "Price > 2500 and rating <= 4.2"
+      }
+    ]
+  },
+  "unverified": true,
+  "summary": "Task concluded without observed completion evidence (no matched product with price/rating recorded in scratchpad (keep exploring organic results)).",
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

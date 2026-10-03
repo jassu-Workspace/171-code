@@ -1,0 +1,8 @@
+{
+  "thought": "[Jev Pilot] Tactical click on element 17 (value=\"Go\") [conf: 0.73]",
+  "action": "click",
+  "id": "agent-17",
+  "selector": "[data-agent-id=\"agent-17\"]",
+  "taskMode": "shopping",
+  "domain": "SHOPPING_COMPARISON"
+}

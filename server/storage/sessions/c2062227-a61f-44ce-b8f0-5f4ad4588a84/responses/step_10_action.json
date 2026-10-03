@@ -1,0 +1,24 @@
+{
+  "thought": "Radio option selected; click submit button.",
+  "action": "click",
+  "id": "agent-40",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "answer the question on screen, submit, then next",
+      "target": "Submit button agent-40",
+      "constraints": "submit then next",
+      "successLooksLike": "Next question loaded"
+    },
+    "formFillGoal": "JavaScript Skill test question 4",
+    "formFill": {
+      "filledFields": [
+        "agent-39"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

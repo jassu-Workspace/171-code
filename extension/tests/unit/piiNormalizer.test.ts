@@ -56,6 +56,10 @@ describe('piiNormalizer — Defense-Grade PII Normalization & Quarantine Shield'
       expect(evaluateTextPII('Tel: +91 95413 55319').hasPII).toBe(true);
       expect(evaluateTextPII('Stamp: ISRO INTERNAL ONLY').hasPII).toBe(true);
       expect(evaluateTextPII('Coords: Lat: 13.08° N').hasPII).toBe(true);
+      expect(evaluateTextPII('Social Security: 123-45-6789').hasPII).toBe(true);
+      expect(evaluateTextPII('UK NHS Number: 485 777 3456').hasPII).toBe(true);
+      expect(evaluateTextPII('Canadian SIN: 046 454 286').hasPII).toBe(true);
+      expect(evaluateTextPII('IBAN: GB29NWBK60161331926819').hasPII).toBe(true);
     });
 
     it('detects corrupted/noisy OCR PII using normalization', () => {

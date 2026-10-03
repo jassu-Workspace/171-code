@@ -45,9 +45,11 @@ Write-ColorText "" Cyan
 Write-ColorText "  +----------------------------------------------------+" Cyan
 Write-ColorText "  |                                                    |" Cyan
 Write-ColorText "  |   SIH Zero-Trust AI Web Agent                      |" Cyan
-Write-ColorText "  |   Smart India Hackathon 2025                       |" Cyan
+Write-ColorText "  |   Smart India Hackathon 2026 - ISRO 26171          |" Cyan
 Write-ColorText "  |                                                    |" Cyan
-Write-ColorText "  |   Client Redaction + Server VLM + Local UI Vision  |" Cyan
+Write-ColorText "  |   20 Universal Web Archetype DOM Perception Engines|" Cyan
+Write-ColorText "  |   Jev System One Tactical Pilot + Gemini 3.8 Flash |" Cyan
+Write-ColorText "  |   Client Redaction + Sovereign OCR + UI Vision     |" Cyan
 Write-ColorText "  |                                                    |" Cyan
 Write-ColorText "  +----------------------------------------------------+" Cyan
 Write-ColorText "" Cyan
@@ -114,14 +116,19 @@ Write-ColorText "  +----------------------------------------------------+" Green
 Write-ColorText "  |                                                    |" Green
 Write-ColorText "  |   SIH Zero-Trust Agent is LIVE!                    |" Green
 Write-ColorText "  |                                                    |" Green
-Write-ColorText "  |   Server:  http://localhost:$ServerPort                    |" Green
-Write-ColorText "  |   Extension: $ExtensionDir/.output/chrome-mv3-dev   |" Green
+Write-ColorText "  |   Server:    http://localhost:$ServerPort                  |" Green
+Write-ColorText "  |   Extension: $ExtensionDir/.output/chrome-mv3-dev |" Green
 Write-ColorText "  |                                                    |" Green
 Write-ColorText "  |   Load the extension in Chrome:                   |" Green
 Write-ColorText "  |   1. Open chrome://extensions/                    |" Green
 Write-ColorText "  |   2. Enable Developer Mode                        |" Green
 Write-ColorText "  |   3. Click Load unpacked                          |" Green
 Write-ColorText "  |   4. Select the folder above                      |" Green
+Write-ColorText "  |                                                    |" Green
+Write-ColorText "  |   Perception Benchmarks & Testing:                 |" Green
+Write-ColorText "  |   • 102 DOM Tests: npx tsx extension/scripts/run_102_dom_benchmark.ts |" Green
+Write-ColorText "  |   • HTML Report:   server/storage/dom_benchmark_102_results.html    |" Green
+Write-ColorText "  |   • Unit Tests:    npm test (241 passing)          |" Green
 Write-ColorText "  |                                                    |" Green
 Write-ColorText "  |   Press Ctrl+C to stop all services.              |" Green
 Write-ColorText "  |                                                    |" Green

@@ -1,0 +1,265 @@
+Task: answer the question on the screen and hit submit button and then next button
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: answer the question on the screen and hit submit button and then next button
+Domain: FORM_FILL
+Success criteria: observable on-page evidence matching the domain (confirmation signal, matched item, extracted data, or pass verdict) — abstract completion claims do not count.
+Done evidence: the exact page signal from the success criteria, quoted in the final summary.
+
+Recent Actions Executed in this Session:
+- Step 1: type target: agent-37 value: "for (let i = 1; i <= 5; i++) {"
+
+Masked DOM:
+--- CODING CONTEXT (read the question HERE before writing any code) ---
+JavaScript Skill test
+29 Questions
+2 / 29 Attempted
+Print 108 using 9 and 12
+Coding
+Guess the Output
+MCQ
+Print Squares
+Coding
+Guess the Output
+MCQ
+Convert speed
+Coding
+Guess the output
+MCQ
+Print the length
+Coding
+Guess the output
+MCQ
+Guess the output
+MCQ
+Check odd number
+MCQ
+Print the minimum
+Coding
+Guess the output
+MCQ
+Prime Check
+Coding
+Vowel or Consonant
+Coding
+Identify the error
+Coding
+Identify the error
+Coding
+Whats Wrong
+Coding
+Guess the output
+MCQ
+Debug it !
+Coding
+Guess the output
+MCQ
+Product and Sum of digits
+Coding
+Guess the output
+MCQ
+Parity Difference
+Coding
+Number of iterations
+MCQ
+Square of numbers
+Coding
+Guess the output
+MCQ
+Precedence
+MCQ
+Armstrong Number
+Coding
+Sum of Multiples
+Coding
+Goto Summary Page
+
+Not Attempted
+
+Jaswanth Sri sai
+01Hrs
+26Min
+Prev
+3 / 29
+Next
+Statement
+
+Write a program to output the squares (using multiplication) of numbers from 1 to 5 on separate lines.
+
+[Note: Print the output in the same format as given below.]
+
+Sample 1:
+Input
+Output
+1 - 1  
+2 - 4  
+3 - 9  
+4 - 16  
+5 - 25  
+More Info
+Time limit1 secs
+Memory limit1.5 GB
+Source Limit50000 Bytes
+Did you like the problem?
+262 users found this helpful
+JavaScript
+​
+1
+2
+for (let i = 1; i <= 5; i++) { console.log(i + ' - ' + (i * i)); }// your code 
+    goes here
+Submit
+
+Next
+
+--- CURRENT EDITOR CONTENT (raw, do not treat as PII) ---
+1
+2
+for (let i = 1; i <= 5; i++) { console.log(i + ' - ' + (i * i)); }// your code 
+    goes here
+
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a> Print 108 using 9 and 12Coding
+[agent-2] <a> Guess the OutputMCQ
+[agent-3] <a> Print SquaresCoding
+[agent-4] <a> Guess the OutputMCQ
+[agent-5] <a> Convert speedCoding
+[agent-6] <a> Guess the outputMCQ
+[agent-7] <a> Print the lengthCoding
+[agent-8] <a> Guess the outputMCQ
+[agent-9] <a> Guess the outputMCQ
+[agent-10] <a> Check odd numberMCQ
+[agent-11] <a> Print the minimumCoding
+[agent-12] <a> Guess the outputMCQ
+[agent-13] <a> Prime CheckCoding
+[agent-14] <a> Vowel or ConsonantCoding
+[agent-15] <a> Identify the errorCoding
+[agent-16] <a> Identify the errorCoding
+[agent-17] <a> Whats WrongCoding
+[agent-18] <a> Guess the outputMCQ
+[agent-19] <a> Debug it !Coding
+[agent-20] <a> Guess the outputMCQ
+[agent-21] <a> Product and Sum of digitsCoding
+[agent-22] <a> Guess the outputMCQ
+[agent-23] <a> Parity Difference Coding
+[agent-24] <a> Number of iterationsMCQ
+[agent-25] <a> Square of numbersCoding
+[agent-26] <a> Guess the outputMCQ
+[agent-27] <a> PrecedenceMCQ
+[agent-28] <a> Armstrong NumberCoding
+[agent-29] <a> Sum of MultiplesCoding
+[agent-30] <button> Goto Summary Page
+[agent-31] <a> Prev
+[agent-32] <a> Next
+[agent-33] <button id="vertical-tab-panel-0" role="tab" aria-selected="true"> Statement
+[agent-34] <div> Write a program to output the squares (using multiplication) of numbers from 1 to 5 on separate lines. [Note: Print the output in the same f
+[agent-35] <div> Write a program to output the squares (using multiplication) of numbers from 1 to 5 on separate lines. [Note: Print the output in the same f
+[agent-36] <div label="JavaScript" id="language-select" role="combobox" aria-haspopup="listbox" aria-expanded="false"> JavaScript
+[agent-37] <div id="submit-ide-v2" data-type="code-editor"> [Code Editor: write full solution here] (Current: 12for (let i = 1; i <= 5; i++) { console.log(i + ' - ' + (i )
+[agent-38] <button id="submit_btn"> Submit
+[agent-39] <button> Next
+
+--- PAGE TEXT ---
+JavaScript Skill test
+29 Questions
+2 / 29 Attempted
+Print 108 using 9 and 12
+Coding
+Guess the Output
+MCQ
+Print Squares
+Coding
+Guess the Output
+MCQ
+Convert speed
+Coding
+Guess the output
+MCQ
+Print the length
+Coding
+Guess the output
+MCQ
+Guess the output
+MCQ
+Check odd number
+MCQ
+Print the minimum
+Coding
+Guess the output
+MCQ
+Prime Check
+Coding
+Vowel or Consonant
+Coding
+Identify the error
+Coding
+Identify the error
+Coding
+Whats Wrong
+Coding
+Guess the output
+MCQ
+Debug it !
+Coding
+Guess the output
+MCQ
+Product and Sum of digits
+Coding
+Guess the output
+MCQ
+Parity Difference
+Coding
+Number of iterations
+MCQ
+Square of numbers
+Coding
+Guess the output
+MCQ
+Precedence
+MCQ
+Armstrong Number
+Coding
+Sum of Multiples
+Coding
+Goto Summary Page
+
+Not Attempted
+
+Jaswanth Sri sai
+01Hrs
+26Min
+Prev
+3 / 29
+Next
+Statement
+
+Write a program to output the squares (using multiplication) of numbers from 1 to 5 on separate lines.
+
+[Note: Print the output in the same format as given below.]
+
+Sample 1:
+Input
+Output
+1 - 1  
+2 - 4  
+3 - 9  
+4 - 16  
+5 - 25  
+More Info
+Time limit1 secs
+Memory limit1.5 GB
+Source Limit50000 Bytes
+Did you like the problem?
+262 users found this helpful
+JavaScript
+​
+1
+2
+for (let i = 1; i <= 5; i++) { console.log(i + ' - ' + (i * i)); }// your code 
+    goes here
+Submit
+
+Next
+
+redaction_legend:
+[]

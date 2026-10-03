@@ -11,10 +11,11 @@
  * All model fetches use browser.runtime.getURL(...) — never remote CDNs.
  */
 import { browser } from 'wxt/browser';
-import * as ort from 'onnxruntime-web';
+import * as ort from 'onnxruntime-web/wasm';
 import { computeIoU, nms } from './nms';
 import { imageDataToNCHW } from './tensor';
 import { detectHardwareTier } from './hardwareTier';
+import { configureOrtRuntime } from './ortRuntime';
 
 const MODEL_URL = browser.runtime.getURL('/onnx/ui_detector.onnx');
 
@@ -66,7 +67,7 @@ async function getSession(): Promise<ort.InferenceSession | null> {
       }
       const buffer = await res.arrayBuffer();
       const profile = await detectHardwareTier();
-      ort.env.wasm.numThreads = profile.numThreads;
+      configureOrtRuntime();
       const newSession = await ort.InferenceSession.create(buffer, {
         executionProviders: profile.executionProviders,
         graphOptimizationLevel: 'all',
@@ -299,7 +300,7 @@ export async function checkModelAvailability(): Promise<boolean> {
     // Accept 200 (OK) or 206 (Partial Content) as success
     return res.ok || res.status === 206;
   } catch (error) {
-    console.error('[onnxEngine] Availability check failed:', error instanceof Error ? error.message : error);
+    console.info('[onnxEngine] UI detector model not bundled (graceful degradation to DOM perception active):', error instanceof Error ? error.message : error);
     return false;
   }
 }

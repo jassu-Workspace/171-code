@@ -1,0 +1,24 @@
+{
+  "thought": "Radio selected. Click submit button.",
+  "action": "click",
+  "id": "agent-40",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "answer the question on screen, submit, then next",
+      "target": "question 4/29",
+      "constraints": "submit then next",
+      "successLooksLike": "submitted answer and navigated to next question"
+    },
+    "formFillGoal": "Submit MCQ answer and click next",
+    "formFill": {
+      "filledFields": [
+        "agent-39"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

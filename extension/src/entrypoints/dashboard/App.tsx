@@ -59,6 +59,17 @@ interface ServerTelemetry {
     current: string;
     priority: string;
     model: string;
+    modelChain?: string[];
+    visionVerified?: boolean | null;
+    visionDetail?: string | null;
+  };
+  jevPilot?: {
+    enabled: boolean;
+    model: string;
+    fallbackModel?: string;
+    verified?: boolean | null;
+    detail?: string | null;
+    latencyMs?: number | null;
   };
 }
 
@@ -263,7 +274,6 @@ const App: React.FC = () => {
   const [hardwareProfile, setHardwareProfile] = useState<HardwareProfile>(getHardwareProfile());
   const [memory, setMemory] = useState<MemoryState>({ supported: true, used: 0, total: 0, limit: 0 });
   const [storageBytes, setStorageBytes] = useState<number>(0);
-  const [fps, setFps] = useState<number>(60);
   const [sessions, setSessions] = useState<any[]>([]);
   const [logs, setLogs] = useState<string[]>([
     '[SOVEREIGN COMMAND] Telemetry link initialized. Zero-Trust security protocols active. Waiting for agent events...',
@@ -437,26 +447,6 @@ const App: React.FC = () => {
     };
   }, []);
 
-  /* CPU/Load proxy via requestAnimationFrame */
-  useEffect(() => {
-    let raf = 0;
-    let frames = 0;
-    let windowStart = performance.now();
-
-    const loop = (now: number) => {
-      frames += 1;
-      if (now - windowStart >= 1000) {
-        const computed = Math.round((frames * 1000) / Math.max(now - windowStart, 1));
-        setFps(computed);
-        frames = 0;
-        windowStart = now;
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   const toggle = (id: string) => setOpenSection((prev) => (prev === id ? null : id));
 
   const filteredLogs = logFilter
@@ -566,14 +556,38 @@ const App: React.FC = () => {
             </div>
             <div className="text-xs font-mono text-royal-navy-500 dark:text-royal-navy-400 pt-1 flex justify-between">
               <span>Model:</span>
-              <span className="font-semibold text-royal-navy-800 dark:text-gray-200 truncate max-w-[150px]" title={serverTelemetry?.aiProvider?.model || 'gemini-2.5-flash'}>
-                {serverTelemetry?.aiProvider?.model || 'gemini-2.5-flash'}
+              <span
+                className={`font-semibold truncate max-w-[150px] ${
+                  serverTelemetry?.aiProvider?.visionVerified === false
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-royal-navy-800 dark:text-gray-200'
+                }`}
+                title={
+                  serverTelemetry?.aiProvider?.visionVerified === false
+                    ? `${serverTelemetry?.aiProvider?.model} cannot read images — agent is running DOM-only (${serverTelemetry?.aiProvider?.visionDetail})`
+                    : serverTelemetry?.aiProvider?.model || 'unknown'
+                }
+              >
+                {serverTelemetry?.aiProvider?.model || 'unknown'}
+                {serverTelemetry?.aiProvider?.visionVerified === false ? ' (no vision)' : ''}
               </span>
             </div>
             <div className="text-xs font-mono text-royal-navy-500 dark:text-royal-navy-400 flex justify-between">
               <span>Cloud Payload:</span>
               <span className="font-semibold text-royal-navy-800 dark:text-gray-200">{formatKB(telemetry.totalPayloadSent)}</span>
             </div>
+            {serverTelemetry?.jevPilot?.enabled && (
+              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 flex justify-between pt-1 border-t border-royal-navy-100 dark:border-royal-navy-800/60 mt-1">
+                <span className="flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Jev Pilot:
+                </span>
+                <span className="font-semibold truncate max-w-[130px]" title={serverTelemetry.jevPilot.model}>
+                  {serverTelemetry.jevPilot.model.replace('oc/', '')}
+                  {serverTelemetry.jevPilot.latencyMs ? ` (${serverTelemetry.jevPilot.latencyMs}ms)` : ''}
+                </span>
+              </div>
+            )}
           </LuxuryCardShell>
 
           {/* Card 2: Real Host Hardware & RAM */}
@@ -639,7 +653,7 @@ const App: React.FC = () => {
             icon="🗄️"
             badge={serverTelemetry ? `${serverTelemetry.storage.sessionsCount} Sessions` : 'Local Sandbox'}
             badgeColor="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700"
-            footer="storage/sessions/ • Strict Zero-Leak Enclave"
+            footer="server/storage/sessions/ • Strict Zero-Leak Enclave"
           >
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-2xl font-serif font-bold text-royal-navy dark:text-white">
@@ -889,7 +903,7 @@ const App: React.FC = () => {
               </h2>
             </div>
             <span className="text-[10px] font-mono text-royal-navy-500 dark:text-royal-navy-400">
-              Audit Logs • storage/sessions/
+              Audit Logs • server/storage/sessions/
             </span>
           </div>
 

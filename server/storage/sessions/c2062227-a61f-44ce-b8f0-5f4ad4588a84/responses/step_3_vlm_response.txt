@@ -1,0 +1,14 @@
+{
+  "thought": "Code submitted and queued. Click Next button agent-39 to complete instruction.",
+  "action": "click",
+  "id": "agent-39",
+  "scratchpad": {
+    "formFillGoal": "Answer question, hit submit, hit next",
+    "formFill": {
+      "filledFields": ["agent-37"],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": true
+  }
+}

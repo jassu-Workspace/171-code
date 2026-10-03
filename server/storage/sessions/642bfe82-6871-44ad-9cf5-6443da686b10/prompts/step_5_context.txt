@@ -1,0 +1,726 @@
+Task: Find best Puma shoes under 2.5k with rating > 4.2
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: Find Puma shoes under 2500 with rating above 4.2.
+Target: https://www.google.com
+Entities: Puma shoes
+Constraints: price <= 2500 | rating > 4.2
+Success criteria: Product listing displays Puma brand name | Price tag <= 2500 visible | Rating badge > 4.2 visible
+Plan:
+1. Click agent-8 textarea
+2. Type 'Puma shoes under 2500 rating 4' and submit query
+3. Navigate to Shopping tab or merchant link
+4. Set price filter maximum to 2500
+5. Sort or filter by customer rating 4 stars and above
+6. Select highest rated matching item
+Done evidence: Visible product listing showing Puma shoe priced under 2500 with rating exceeding 4.2.
+
+Recent Actions Executed in this Session:
+- Step 1: type target: agent-8 value: "Puma shoes under 2500 rating 4"
+- Step 2: type target: agent-8 value: "Puma shoes under 2500 rating 4" [NO PAGE CHANGE — pick a different element]
+- Step 3: click target: agent-32 value: ""
+
+Working Memory Scratchpad:
+{
+  "replanDirective": "Stutter: \"type\" on \"agent-8\" repeated 3x. Choose a different element, scroll the right panel into view first, or read the verdict panel before acting again.",
+  "explorationDirective": "CONTINUE EXPLORING: The top items on screen are sponsored ads or out of budget. Do NOT stop or declare saturation. Scroll down to inspect organic results or click sidebar filters (Price / Rating) to locate qualifying items."
+}
+
+Masked DOM:
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a id="nav-top"> (empty input)
+[agent-2] <a label="main content" id="nav-assist-skip-to-main-content"> Main content
+[agent-3] <a label="Search, alt, forward slash" id="nav-assist-search" role="link"> Search alt + /
+[agent-4] <a label="Cart, shift, alt, c" id="nav-assist-cart" role="link"> Cart shift + alt + C
+[agent-5] <a label="Home, shift, alt, h" id="nav-assist-home" role="link"> Home shift + alt + H
+[agent-6] <a label="Your orders, shift, alt, o" id="nav-assist-your-orders" role="link"> Orders shift + alt + O
+[agent-7] <button label="Show/hide shortcuts, shift, alt, z" id="nav-assist-show-shortcuts" role="button"> Show/Hide shortcuts shift + alt + Z
+[agent-8] <a label="Amazon.in" id="nav-logo-sprites"> .in
+[agent-9] <a id="nav-global-location-popover-link" role="button"> Deliver to D.V.V.R... Visakhapa... 530047‌
+[agent-10] <select type="select" id="searchDropdownBox" name="url" selected="Electronics"> [Select Dropdown - Current: "Electronics"] Available Options: [opt-1: "All Categories" (val: "search-alias=aps")], [opt-2: "Alexa Skills" (v
+[agent-11] <input type="text" id="twotabsearchtextbox" name="field-keywords" placeholder="Search Amazon.in"> (empty input, placeholder: "Search Amazon.in")
+[agent-12] <input type="submit" id="nav-search-submit-button"> value="Go"
+[agent-13] <a label="Choose a language for shopping in Amazon India. Th"> Choose a language for shopping in Amazon India. The current selection is English (EN).
+[agent-14] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-15] <a> Hello, D.V.V.RAMANA Account & Lists
+[agent-16] <button label="Expand Account and Lists"> Expand Account and Lists
+[agent-17] <a id="nav-orders"> Returns & Orders
+[agent-18] <a label="1 item in cart" id="nav-cart"> 1 Cart
+[agent-19] <a label="Open All Categories Menu" id="nav-hamburger-menu" role="button" aria-expanded="false"> Open All Categories Menu
+[agent-20] <button label="Open Rufus panel" id="nav-rufus-disco" role="button"> Open Rufus panel
+[agent-21] <a> Fresh
+[agent-22] <a> Today's Deals
+[agent-23] <a> Coupons
+[agent-24] <a> Grocery & Gourmet Foods
+[agent-25] <a> Mobiles
+[agent-26] <a> Gift Cards
+[agent-27] <a> Prime
+[agent-28] <button label="Prime Details" aria-expanded="false"> Prime Details
+[agent-29] <a> Gift Ideas
+[agent-30] <a> Sell
+[agent-31] <a> Buy Again
+[agent-32] <a> Electronics
+[agent-33] <a> Browsing History
+[agent-34] <button label="Browsing History Details" aria-expanded="false"> Browsing History Details
+[agent-35] <a> Amazon Pay
+[agent-36] <a> Keep Shopping for
+[agent-37] <a> Health, Household & Personal Care
+[agent-38] <a> Customer Service
+[agent-39] <a> AmazonBasics
+[agent-40] <a> Flights
+[agent-41] <a> Bestsellers
+[agent-42] <a> New Releases
+[agent-43] <a> Home Improvement
+[agent-44] <a> Home & Kitchen
+[agent-45] <a> Video Games
+[agent-46] <a> Subscribe & Save
+[agent-47] <a> Computers
+[agent-48] <a> Books
+[agent-49] <a> Kindle eBooks
+[agent-50] <a> Fashion
+[agent-51] <a> Car & Motorbike
+[agent-52] <a> Baby
+[agent-53] <a label="Jan26_Event"> Jan26_Event
+[agent-55] <a> Mobiles & Accessories
+[agent-56] <button label="Mobiles & Accessories, You are currently on a drop" aria-haspopup="true" aria-expanded="false"> Mobiles & Accessories, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-57] <a> Laptops & Accessories
+[agent-58] <button label="Laptops & Accessories, You are currently on a drop" aria-haspopup="true" aria-expanded="false"> Laptops & Accessories, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-59] <a> TV & Home Entertainment
+[agent-60] <button label="TV & Home Entertainment, You are currently on a dr" aria-haspopup="true" aria-expanded="false"> TV & Home Entertainment, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-61] <a> Audio
+[agent-62] <button label="Audio, You are currently on a drop-down. To open t" aria-haspopup="true" aria-expanded="false"> Audio, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-63] <a> Cameras
+[agent-64] <button label="Cameras, You are currently on a drop-down. To open" aria-haspopup="true" aria-expanded="false"> Cameras, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-65] <a> Computer Peripherals
+[agent-66] <button label="Computer Peripherals, You are currently on a drop-" aria-haspopup="true" aria-expanded="false"> Computer Peripherals, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-67] <a> Smart Technology
+[agent-68] <button label="Smart Technology, You are currently on a drop-down" aria-haspopup="true" aria-expanded="false"> Smart Technology, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-69] <a> Musical Instruments
+[agent-70] <button label="Musical Instruments, You are currently on a drop-d" aria-haspopup="true" aria-expanded="false"> Musical Instruments, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-71] <a> Office & Stationery
+[agent-72] <button label="Office & Stationery, You are currently on a drop-d" aria-haspopup="true" aria-expanded="false"> Office & Stationery, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-73] <a id="a-autoid-0-announce"> Go to Cart
+[agent-74] <a group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> (empty input)
+[agent-75] <button label="Delete Nt-Star Ikea Elegant/Extra Look And Safe Fo" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Delete Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And Back: Polypropylene Plastic.)
+[agent-76] <button label="Increase quantity by one, Quantity is 1, Nt-Star I" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Increase quantity by one, Quantity is 1, Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And B
+[agent-77] <a label="1"> (empty input)
+[agent-78] <a label="2"> (empty input)
+[agent-79] <a> Accessories
+[agent-80] <a> Cameras & Photography
+[agent-81] <a> Car & Vehicle Electronics
+[agent-82] <a> Computers & Accessories
+[agent-83] <a> GPS & Accessories
+[agent-84] <a> Home Audio
+[agent-85] <a> Home Theater, TV & Video
+[agent-86] <a> Mobiles & Accessories
+[agent-87] <a> Portable Media Players
+[agent-88] <a> Tablets
+[agent-89] <a> Telephones & Accessories
+[agent-90] <a> Warranties
+[agent-91] <a> eBook Readers & Accessories
+[agent-92] <a> Wearable Technology
+[agent-93] <a> General Purpose Batteries & Battery Chargers
+[agent-94] <a> Headphones, Earbuds & Accessories
+[agent-95] <a> Power Accessories
+[agent-96] <a> Prime Eligible .aok-offscreen-text { font-size: 0; }
+[agent-97] <input type="checkbox" id="apb-browse-refinements-checkbox_0"> (empty input)
+[agent-98] <a> Samsung .aok-offscreen-text { font-size: 0; } Samsung
+[agent-99] <input type="checkbox" id="apb-browse-refinements-checkbox_1"> (empty input)
+[agent-100] <a> Apple .aok-offscreen-text { font-size: 0; } Apple
+[agent-101] <input type="checkbox" id="apb-browse-refinements-checkbox_2"> (empty input)
+[agent-102] <a> OnePlus .aok-offscreen-text { font-size: 0; } OnePlus
+[agent-103] <input type="checkbox" id="apb-browse-refinements-checkbox_3"> (empty input)
+[agent-104] <a> boAt .aok-offscreen-text { font-size: 0; } boAt
+[agent-105] <input type="checkbox" id="apb-browse-refinements-checkbox_4"> (empty input)
+[agent-106] <a> Portronics .aok-offscreen-text { font-size: 0; } Portronics
+[agent-107] <input type="checkbox" id="apb-browse-refinements-checkbox_5"> (empty input)
+[agent-108] <a> Redmi .aok-offscreen-text { font-size: 0; } Redmi
+[agent-109] <input type="checkbox" id="apb-browse-refinements-checkbox_6"> (empty input)
+[agent-110] <a> Nokia .aok-offscreen-text { font-size: 0; } Nokia
+[agent-111] <input type="checkbox" id="apb-browse-refinements-checkbox_7"> (empty input)
+[agent-112] <a> Motorola .aok-offscreen-text { font-size: 0; } Motorola
+[agent-113] <input type="checkbox" id="apb-browse-refinements-checkbox_8"> (empty input)
+[agent-114] <a> Sony .aok-offscreen-text { font-size: 0; } Sony
+[agent-115] <input type="checkbox" id="apb-browse-refinements-checkbox_9"> (empty input)
+[agent-116] <a> ZEBRONICS .aok-offscreen-text { font-size: 0; } ZEBRONICS
+[agent-117] <input type="checkbox" id="apb-browse-refinements-checkbox_10"> (empty input)
+[agent-118] <a> 4 Stars & Up & Up
+[agent-119] <a> New .aok-offscreen-text { font-size: 0; } New
+[agent-120] <input type="checkbox" id="apb-browse-refinements-checkbox_12"> (empty input)
+[agent-121] <a> Under ₹1,000
+[agent-122] <a> ₹1,000 - ₹5,000
+[agent-123] <a> ₹5,000 - ₹10,000
+[agent-124] <a> ₹10,000 - ₹20,000
+[agent-125] <a> Over ₹20,000
+[agent-126] <a> All Discounts
+[agent-127] <a> Buy More, Save More
+[agent-128] <a> Coupons
+[agent-129] <a> Today's Deals
+[agent-130] <a> Made for Amazon .aok-offscreen-text { font-size: 0; } Made for Amazon
+[agent-131] <input type="checkbox" id="apb-browse-refinements-checkbox_22"> (empty input)
+[agent-132] <a> Customizable .aok-offscreen-text { font-size: 0; } Customizable
+[agent-133] <input type="checkbox" id="apb-browse-refinements-checkbox_23"> (empty input)
+[agent-134] <a> Top Brands .aok-offscreen-text { font-size: 0; } Top Brands
+[agent-135] <input type="checkbox" id="apb-browse-refinements-checkbox_24"> (empty input)
+[agent-136] <a> Clicktech Retail Private Ltd .aok-offscreen-text { font-size: 0; } Clicktech Retail Private Ltd
+[agent-137] <input type="checkbox" id="apb-browse-refinements-checkbox_25"> (empty input)
+[agent-138] <a> Cocoblu Retail .aok-offscreen-text { font-size: 0; } Cocoblu Retail
+[agent-139] <input type="checkbox" id="apb-browse-refinements-checkbox_26"> (empty input)
+[agent-140] <a> YATWIN direct store .aok-offscreen-text { font-size: 0; } YATWIN direct store
+[agent-141] <input type="checkbox" id="apb-browse-refinements-checkbox_27"> (empty input)
+[agent-142] <a> VEERSARA PRIVATE LIMITED .aok-offscreen-text { font-size: 0; } VEERSARA PRIVATE LIMITED
+[agent-143] <input type="checkbox" id="apb-browse-refinements-checkbox_28"> (empty input)
+[agent-144] <a> Pikkme .aok-offscreen-text { font-size: 0; } Pikkme
+[agent-145] <input type="checkbox" id="apb-browse-refinements-checkbox_29"> (empty input)
+[agent-146] <a> TheGiftKart .aok-offscreen-text { font-size: 0; } TheGiftKart
+[agent-147] <input type="checkbox" id="apb-browse-refinements-checkbox_30"> (empty input)
+[agent-148] <a> Clicktech Business .aok-offscreen-text { font-size: 0; } Clicktech Business
+[agent-149] <input type="checkbox" id="apb-browse-refinements-checkbox_31"> (empty input)
+[agent-150] <a> 10% Off or more
+[agent-151] <a> 25% Off or more
+[agent-152] <a> 35% Off or more
+[agent-153] <a> 50% Off or more
+[agent-154] <a> 60% Off or more
+[agent-155] <a> 70% Off or more
+[agent-156] <a> Include Out of Stock .aok-offscreen-text { font-size: 0; } Include Out of Stock
+[agent-157] <input type="checkbox" id="apb-browse-refinements-checkbox_38"> (empty input)
+[agent-158] <a> Eligible for Pay On Delivery .aok-offscreen-text { font-size: 0; } Eligible for Pay On Delivery
+[agent-159] <input type="checkbox" id="apb-browse-refinements-checkbox_39"> (empty input)
+[agent-160] <a> Last 30 days
+[agent-161] <a> Last 90 days
+[agent-162] <a> India .aok-offscreen-text { font-size: 0; } India
+[agent-163] <input type="checkbox" id="apb-browse-refinements-checkbox_42"> (empty input)
+[agent-164] <a> China .aok-offscreen-text { font-size: 0; } China
+[agent-165] <input type="checkbox" id="apb-browse-refinements-checkbox_43"> (empty input)
+[agent-166] <a> United States .aok-offscreen-text { font-size: 0; } United States
+[agent-167] <input type="checkbox" id="apb-browse-refinements-checkbox_44"> (empty input)
+[agent-168] <a> Hong Kong .aok-offscreen-text { font-size: 0; } Hong Kong
+[agent-169] <input type="checkbox" id="apb-browse-refinements-checkbox_45"> (empty input)
+[agent-170] <a> South Korea .aok-offscreen-text { font-size: 0; } South Korea
+[agent-171] <input type="checkbox" id="apb-browse-refinements-checkbox_46"> (empty input)
+[agent-172] <a> Taiwan .aok-offscreen-text { font-size: 0; } Taiwan
+[agent-173] <input type="checkbox" id="apb-browse-refinements-checkbox_47"> (empty input)
+[agent-174] <a> Japan .aok-offscreen-text { font-size: 0; } Japan
+[agent-175] <input type="checkbox" id="apb-browse-refinements-checkbox_48"> (empty input)
+[agent-176] <a> Vietnam .aok-offscreen-text { font-size: 0; } Vietnam
+[agent-177] <input type="checkbox" id="apb-browse-refinements-checkbox_49"> (empty input)
+[agent-178] <a> Malaysia .aok-offscreen-text { font-size: 0; } Malaysia
+[agent-179] <input type="checkbox" id="apb-browse-refinements-checkbox_50"> (empty input)
+[agent-180] <a> Germany .aok-offscreen-text { font-size: 0; } Germany
+[agent-181] <input type="checkbox" id="apb-browse-refinements-checkbox_51"> (empty input)
+[agent-182] <a> Indonesia .aok-offscreen-text { font-size: 0; } Indonesia
+[agent-183] <input type="checkbox" id="apb-browse-refinements-checkbox_52"> (empty input)
+[agent-184] <a> France .aok-offscreen-text { font-size: 0; } France
+[agent-185] <input type="checkbox" id="apb-browse-refinements-checkbox_53"> (empty input)
+[agent-186] <a> Thailand .aok-offscreen-text { font-size: 0; } Thailand
+[agent-187] <input type="checkbox" id="apb-browse-refinements-checkbox_54"> (empty input)
+[agent-188] <a> Philippines .aok-offscreen-text { font-size: 0; } Philippines
+[agent-189] <input type="checkbox" id="apb-browse-refinements-checkbox_55"> (empty input)
+[agent-190] <a> Switzerland .aok-offscreen-text { font-size: 0; } Switzerland
+[agent-191] <input type="checkbox" id="apb-browse-refinements-checkbox_56"> (empty input)
+[agent-192] <a> Singapore .aok-offscreen-text { font-size: 0; } Singapore
+[agent-193] <input type="checkbox" id="apb-browse-refinements-checkbox_57"> (empty input)
+[agent-194] <a> United Kingdom .aok-offscreen-text { font-size: 0; } United Kingdom
+[agent-195] <input type="checkbox" id="apb-browse-refinements-checkbox_58"> (empty input)
+[agent-196] <a> Myanmar .aok-offscreen-text { font-size: 0; } Myanmar
+[agent-197] <input type="checkbox" id="apb-browse-refinements-checkbox_59"> (empty input)
+[agent-198] <a> British Indian Ocean Territory .aok-offscreen-text { font-size: 0; } British Indian Ocean Territory
+[agent-199] <input type="checkbox" id="apb-browse-refinements-checkbox_60"> (empty input)
+[agent-200] <a> Italy .aok-offscreen-text { font-size: 0; } Italy
+[agent-201] <input type="checkbox" id="apb-browse-refinements-checkbox_61"> (empty input)
+[agent-202] <a> Austria .aok-offscreen-text { font-size: 0; } Austria
+[agent-203] <input type="checkbox" id="apb-browse-refinements-checkbox_62"> (empty input)
+[agent-204] <a> Australia .aok-offscreen-text { font-size: 0; } Australia
+[agent-205] <input type="checkbox" id="apb-browse-refinements-checkbox_63"> (empty input)
+[agent-206] <a> Romania .aok-offscreen-text { font-size: 0; } Romania
+[agent-207] <input type="checkbox" id="apb-browse-refinements-checkbox_64"> (empty input)
+[agent-208] <a> Bangladesh .aok-offscreen-text { font-size: 0; } Bangladesh
+[agent-209] <input type="checkbox" id="apb-browse-refinements-checkbox_65"> (empty input)
+[agent-210] <a> Belgium .aok-offscreen-text { font-size: 0; } Belgium
+[agent-211] <input type="checkbox" id="apb-browse-refinements-checkbox_66"> (empty input)
+[agent-212] <a> Honduras .aok-offscreen-text { font-size: 0; } Honduras
+[agent-213] <input type="checkbox" id="apb-browse-refinements-checkbox_67"> (empty input)
+[agent-214] <a> Denmark .aok-offscreen-text { font-size: 0; } Denmark
+[agent-215] <input type="checkbox" id="apb-browse-refinements-checkbox_68"> (empty input)
+[agent-216] <a> Mexico .aok-offscreen-text { font-size: 0; } Mexico
+[agent-217] <input type="checkbox" id="apb-browse-refinements-checkbox_69"> (empty input)
+[agent-218] <a> Spain .aok-offscreen-text { font-size: 0; } Spain
+[agent-219] <input type="checkbox" id="apb-browse-refinements-checkbox_70"> (empty input)
+[agent-220] <a label="1"> (empty input)
+[agent-222] <a label="PC_Laptops"> Laptop
+[agent-223] <a label="Gaming laptop"> Gaming Laptop
+[agent-224] <a label="PC_Tablets"> Tablet
+[agent-225] <a label="CE_Camera"> PC Accessories
+[agent-226] <a label="PC_Monitors"> Office Products
+[agent-227] <a label="OP"> Monitors
+[agent-228] <a label="PC_Storage"> Storage Devices
+[agent-229] <a label="MI"> Musical Instruments
+[agent-230] <a label="PC_Networking"> Networking
+[agent-231] <a label="Game zone"> Smartchoice
+[agent-232] <a label="CE_Headphones"> Headphones
+[agent-233] <a label="CE_Speakers"> Home Audio
+[agent-234] <a label="PC_Wearables"> Smartwatches
+[agent-235] <a label="PC_PC Accessories"> Cameras
+[agent-236] <a label="PC_Printers and Ink"> Printers
+[agent-237] <a label="PC_Desktops"> Components
+[agent-238] <a label="PC_Components"> Desktops
+[agent-239] <a label="VG"> Video Games
+[agent-240] <a label="SF"> Software
+[agent-241] <a label="Smartchoice"> Gaming Zone
+[agent-251] <a label="1"> (empty input)
+[agent-252] <a label="1"> (empty input)
+[agent-253] <a label="2"> (empty input)
+[agent-254] <a label="3"> (empty input)
+[agent-255] <a label="4"> (empty input)
+[agent-256] <a label="5"> (empty input)
+[agent-257] <a label="6"> (empty input)
+[agent-258] <a label="7"> (empty input)
+[agent-259] <a label="8"> (empty input)
+[agent-260] <a label="9"> (empty input)
+[agent-261] <a label="1"> (empty input)
+[agent-272] <button label="Back to top" id="navBackToTop"> Back to top
+[agent-273] <a> About Amazon
+[agent-274] <a> Careers
+[agent-275] <a> Press Releases
+[agent-276] <a> Amazon Science
+[agent-277] <a> Facebook
+[agent-278] <a> Twitter
+[agent-279] <a> Instagram
+[agent-280] <a> Sell on Amazon
+[agent-281] <a> Sell under Amazon Accelerator
+[agent-282] <a> Protect and Build Your Brand
+[agent-283] <a> Amazon Global Selling
+[agent-284] <a> Supply to Amazon
+[agent-285] <a> Become an Affiliate
+[agent-286] <a> Fulfilment by Amazon
+[agent-287] <a> Advertise Your Products
+[agent-288] <a> Amazon Pay on Merchants
+[agent-289] <a> Your Account
+[agent-290] <a> Returns Centre
+[agent-291] <a> Recalls and Product Safety Alerts
+[agent-292] <a> 100% Purchase Protection
+[agent-293] <a> Amazon App Download
+[agent-294] <a> Customer Service
+[agent-295] <a label="Amazon India Home"> (empty input)
+[agent-296] <a label="Choose a language for shopping. Current selection "> Choose a language for shopping. Current selection is English.
+[agent-297] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-298] <a label="Choose a country/region for shopping. The current " id="icp-touch-link-country" role="button"> Choose a country/region for shopping. The current selection is India.
+[agent-299] <a group="AbeBooks"> AbeBooksBooks, art& collectibles
+[agent-300] <a group="Amazon Web Services"> Amazon Web ServicesScalable CloudComputing Services
+[agent-301] <a group="Audible"> AudibleDownloadAudio Books
+[agent-302] <a group="IMDb"> IMDbMovies, TV& Celebrities
+[agent-303] <a group="Shopbop"> ShopbopDesignerFashion Brands
+[agent-304] <a group="Amazon Business"> Amazon BusinessEverything ForYour Business
+[agent-305] <a group="Amazon Music"> Amazon MusicStream millions of songs
+[agent-306] <a> Conditions of Use & Sale
+[agent-307] <a> Privacy Notice
+[agent-308] <a> Interest-Based Ads
+
+--- PAGE TEXT ---
+Skip to
+Main content
+Keyboard shortcuts
+Search
+alt
++
+/
+Cart
+shift
++
+alt
++
+C
+Home
+shift
++
+alt
++
+H
+Orders
+shift
++
+alt
++
+O
+Show/Hide shortcuts
+shift
++
+alt
++
+Z
+To move between items, use your keyboard's up or down arrows.
+.in
+[ADDRESS REDACTED]
+Visakhapa..., [ADDRESS REDACTED]
+Electronics
+All Categories
+Alexa Skills
+Amazon Devices
+Amazon Fashion
+Amazon Fresh
+Amazon Pharmacy
+Appliances
+Apps & Games
+Audible Audiobooks
+Baby
+Beauty
+Books
+Car & Motorbike
+Clothing & Accessories
+Collectibles
+Computers & Accessories
+Deals
+Electronics
+Furniture
+Garden & Outdoors
+Gift Cards
+Grocery & Gourmet Foods
+Health & Personal Care
+Home & Kitchen
+Industrial & Scientific
+Jewellery
+Kindle Store
+Luggage & Bags
+Luxury Beauty
+Movies & TV Shows
+MP3 Music
+Music
+Musical Instruments
+Office Products
+Pet Supplies
+Prime Video
+Shoes & Handbags
+Software
+Sports, Fitness & Outdoors
+Subscribe & Save
+Tools & Home Improvement
+Toys & Games
+Under ₹500
+Video Games
+Watches
+EN
+Hello, D.V.V.RAMANA
+Account & Lists
+Returns
+& Orders
+1
+Cart
+All
+Rufus
+Fresh
+Today's Deals
+Coupons
+Grocery & Gourmet Foods
+Mobiles
+Gift Cards
+Prime
+Gift Ideas
+Sell
+Buy Again
+Electronics
+Browsing History
+Amazon Pay
+Keep Shopping for
+Health, Household & Personal Care
+Customer Service
+AmazonBasics
+Flights
+Bestsellers
+New Releases
+Home Improvement
+Home & Kitchen
+Video Games
+Subscribe & Save
+Computers
+Books
+Kindle eBooks
+Fashion
+Car & Motorbike
+Baby
+Mobiles & Accessories
+Laptops & Accessories
+TV & Home Entertainment
+Audio
+Cameras
+Computer Peripherals
+Smart Technology
+Musical Instruments
+Office & Stationery
+Subtotal
+₹1, 365.00
+Go to Cart
+₹1, 365.00
+Quantity is 1
+1
+1
+Previous page
+Next page
+
+
+
+Category
+Electronics
+Accessories
+Cameras & Photography
+Car & Vehicle Electronics
+Computers & Accessories
+GPS & Accessories
+Home Audio
+Home Theater, TV & Video
+Mobiles & Accessories
+Portable Media Players
+Tablets
+Telephones & Accessories
+Warranties
+eBook Readers & Accessories
+Wearable Technology
+General Purpose Batteries & Battery Chargers
+Headphones, Earbuds & Accessories
+Power Accessories
+Amazon Prime
+Prime Eligible
+Brands
+Samsung
+Samsung
+Apple
+Apple
+OnePlus
+OnePlus
+boAt
+boAt
+Portronics
+Portronics
+Redmi
+Redmi
+Nokia
+Nokia
+Motorola
+Motorola
+Sony
+Sony
+ZEBRONICS
+ZEBRONICS
+Customer Reviews
+4 Stars & Up
+& Up
+Item Condition
+New
+New
+Price
+Under ₹1, 000
+₹1, 000 - ₹5, 000
+₹5, 000 - ₹10, 000
+₹10, 000 - ₹20, 000
+Over ₹20, 000
+Deals & Discounts
+All Discounts
+Buy More, Save More
+Coupons
+Today's Deals
+Made for Amazon Brands
+Made for Amazon
+Made for Amazon
+Customizable Products
+Customizable
+Customizable
+Top Brands in Electronics
+Top Brands
+Top Brands
+Seller
+Clicktech Retail Private Ltd
+Clicktech Retail Private Ltd
+Cocoblu Retail
+Cocoblu Retail
+YATWIN direct store
+YATWIN direct store
+VEERSARA PRIVATE LIMITED
+VEERSARA PRIVATE LIMITED
+Pikkme
+Pikkme
+TheGiftKart
+TheGiftKart
+Clicktech Business
+Clicktech Business
+Discount
+10% Off or more
+25% Off or more
+35% Off or more
+50% Off or more
+60% Off or more
+70% Off or more
+Availability
+Include Out of Stock
+Include Out of Stock
+Pay On Delivery
+Eligible for Pay On Delivery
+Eligible for Pay On Delivery
+New Arrivals
+Last 30 days
+Last 90 days
+Country of Origin
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+China
+China
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Hong Kong
+Hong Kong
+South Korea
+South Korea
+Taiwan
+Taiwan
+Japan
+Japan
+Vietnam
+Vietnam
+Malaysia
+Malaysia
+Germany
+Germany
+Indonesia
+Indonesia
+France
+France
+Thailand
+Thailand
+Philippines
+Philippines
+Switzerland
+Switzerland
+Singapore
+Singapore
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Myanmar
+Myanmar
+British Indian Ocean Territory
+British Indian Ocean Territory
+Italy
+Italy
+Austria
+Austria
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Romania
+Romania
+Bangladesh
+Bangladesh
+Belgium
+Belgium
+Honduras
+Honduras
+Denmark
+Denmark
+Mexico
+Mexico
+Spain
+Spain
+[ADDRESS REDACTED]
+Laptop
+
+Gaming Laptop
+
+Tablet
+
+PC Accessories
+
+Office Products
+
+Monitors
+
+Storage Devices
+
+Musical Instruments
+
+Networking
+
+Smartchoice
+Headphones
+
+Home Audio
+
+Smartwatches
+
+Cameras
+
+Printers
+
+Components
+
+Desktops
+
+Video Games
+
+Software
+
+[ADDRESS REDACTED]
+
+
+
+
+
+
+
+
+
+Back to top
+Get to Know Us
+About Amazon
+Careers
+Press Releases
+Amazon Science
+
+Connect with Us
+Facebook
+Twitter
+Instagram
+
+Make Money with Us
+Sell on Amazon
+Sell under Amazon Accelerator
+Protect and Build Your Brand
+Amazon Global Selling
+Supply to Amazon
+Become an Affiliate
+Fulfilment by Amazon
+Advertise Your Products
+Amazon Pay on Merchants
+
+Let Us Help You
+Your Account
+Returns Centre
+Recalls and Product Safety Alerts
+100% Purchase Protection
+Amazon App Download
+Customer Service
+
+[ADDRESS REDACTED]
+AbeBooks
+Books, art
+& collectibles
+Amazon Web Services
+Scalable Cloud
+Computing Services
+Audible
+Download
+Audio Books
+IMDb
+Movies, TV
+& Celebrities
+Shopbop
+Designer
+Fashion Brands
+Amazon Business
+Everything For
+Your Business
+Amazon Music
+Stream millions of songs
+
+Conditions of Use & Sale
+Privacy Notice
+Interest-Based Ads
+[ADDRESS REDACTED], Amazon.com, Inc., or its affiliates
+
+redaction_legend:
+[{"id":"R1","type":"card","bbox":[204.40332761133152,33.06579581748901,159.961052906162,20.992171148406413]}]

@@ -1,0 +1,25 @@
+{
+  "thought": "Counter advanced to 2 / 29 with response saved toast visible; completion criteria satisfied.",
+  "action": "done",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer JS question, submit, next",
+      "target": "JavaScript Skill test",
+      "constraints": "console.log(9 * 12);",
+      "successLooksLike": "2 / 29"
+    },
+    "formFillGoal": "JS Skill Test question 1 submitted",
+    "formFill": {
+      "filledFields": [
+        "agent-37"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": true
+  },
+  "unverified": true,
+  "summary": "Task concluded without observed completion evidence (no answer fields observed and no typed-then-submitted evidence (fill each answer field, then submit)).",
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

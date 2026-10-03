@@ -1,0 +1,23 @@
+{
+  "thought": "String plus number concatenates to 55.5688, select agent-39.",
+  "action": "click",
+  "id": "agent-39",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer question, hit submit, hit next",
+      "target": "MCQ option 55.5688",
+      "constraints": "submit then next",
+      "successLooksLike": "Next question loaded"
+    },
+    "formFill": {
+      "filledFields": [
+        "agent-39"
+      ],
+      "totalFields": 1,
+      "submitted": false
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

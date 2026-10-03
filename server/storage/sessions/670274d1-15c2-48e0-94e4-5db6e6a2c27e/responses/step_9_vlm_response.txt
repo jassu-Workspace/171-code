@@ -1,0 +1,20 @@
+{
+  "thought": "Question 2 output is 'codechef is awesome'. Select radio agent-36.",
+  "action": "click",
+  "id": "agent-36",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer question on screen, submit, click next",
+      "target": "Question 2 MCQ",
+      "constraints": "Select correct radio, click submit, click next",
+      "successLooksLike": "Question advances to 3 / 29"
+    },
+    "formFillGoal": "JavaScript Skill test Q2",
+    "formFill": {
+      "filledFields": ["agent-36"],
+      "totalFields": 1,
+      "submitted": false
+    },
+    "isComplete": false
+  }
+}

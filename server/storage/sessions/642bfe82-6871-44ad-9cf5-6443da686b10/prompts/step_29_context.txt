@@ -1,0 +1,1151 @@
+Task: Find best Puma shoes under 2.5k with rating > 4.2
+
+ENHANCED BRIEF (ground truth — reason from this, not the raw one-liner):
+Goal: Find Puma shoes under 2500 with rating above 4.2.
+Target: https://www.google.com
+Entities: Puma shoes
+Constraints: price <= 2500 | rating > 4.2
+Success criteria: Product listing displays Puma brand name | Price tag <= 2500 visible | Rating badge > 4.2 visible
+Plan:
+1. Click agent-8 textarea
+2. Type 'Puma shoes under 2500 rating 4' and submit query
+3. Navigate to Shopping tab or merchant link
+4. Set price filter maximum to 2500
+5. Sort or filter by customer rating 4 stars and above
+6. Select highest rated matching item
+Done evidence: Visible product listing showing Puma shoe priced under 2500 with rating exceeding 4.2.
+
+VERIFICATION DIRECTIVE (your previous "done" was REJECTED — no completion evidence was observed):
+Missing evidence: no matched product with price/rating recorded in scratchpad (keep exploring organic results) (attempt 4/5).
+Do NOT claim done again until the required evidence is visible on the page.
+
+Recent Actions Executed in this Session:
+- Step 1: click target: agent-7 value: ""
+- Step 2: wait  value: ""
+- Step 3: click target: agent-13 value: ""
+- Step 4: click target: agent-103 value: ""
+- Step 5: click target: agent-13 value: ""
+- Step 6: click target: agent-102 value: ""
+- Step 7: wait  value: ""
+- Step 8: wait  value: ""
+
+Working Memory Scratchpad:
+{
+  "replanDirective": "Stutter: \"wait\" on \"page\" repeated 3x. Choose a different element, scroll the right panel into view first, or read the verdict panel before acting again.",
+  "explorationDirective": "CONTINUE EXPLORING: The top items on screen are sponsored ads or out of budget. Do NOT stop or declare saturation. Scroll down to inspect organic results or click sidebar filters (Price / Rating) to locate qualifying items.",
+  "verificationDirective": "Previous 'done' rejected: Apply price filter under 2500, rating filter > 4.2, select best matching shoe.. Suggested next step: Submit search or apply price and rating filters to locate eligible Puma shoes."
+}
+
+Masked DOM:
+--- INTERACTIVE ELEMENTS (Target these with "id" or "selector": "[data-agent-id='id']") ---
+[agent-1] <a id="nav-top"> (empty input)
+[agent-2] <a label="main content" id="nav-assist-skip-to-main-content"> Main content
+[agent-3] <a label="About this item" id="nav-assist-skip-to-about-this-item-facts-expander"> About this item
+[agent-4] <a label="Skip to buying options" id="nav-assist-skip-to-buying-options"> Buying options
+[agent-5] <a label="Reviews" id="nav-assist-skip-to-reviews"> Reviews
+[agent-6] <a label="Search, alt, forward slash" id="nav-assist-search" role="link"> Search alt + /
+[agent-7] <a label="Cart, shift, alt, c" id="nav-assist-cart" role="link"> Cart shift + alt + C
+[agent-8] <a label="Home, shift, alt, h" id="nav-assist-home" role="link"> Home shift + alt + H
+[agent-9] <a label="Your orders, shift, alt, o" id="nav-assist-your-orders" role="link"> Orders shift + alt + O
+[agent-10] <button label="Add to cart, shift, alt, K" id="nav-assist-add-to-cart" role="button"> Add to cart shift + alt + K
+[agent-11] <button label="Show/hide shortcuts, shift, alt, z" id="nav-assist-show-shortcuts" role="button"> Show/Hide shortcuts shift + alt + Z
+[agent-12] <a label="Amazon.in" id="nav-logo-sprites"> .in
+[agent-13] <a id="nav-global-location-popover-link" role="button"> Deliver to D.V.V.R... Visakhapa... 530047‌
+[agent-14] <select type="select" id="searchDropdownBox" name="url" selected="All Categories"> [Select Dropdown - Current: "All Categories"] Available Options: [opt-1: "All Categories" (val: "search-alias=aps")], [opt-2: "Alexa Skills"
+[agent-15] <input type="text" id="twotabsearchtextbox" name="field-keywords" placeholder="Search Amazon.in"> value="Puma shoes"
+[agent-16] <input type="submit" id="nav-search-submit-button"> value="Go"
+[agent-17] <a label="Choose a language for shopping in Amazon India. Th"> Choose a language for shopping in Amazon India. The current selection is English (EN).
+[agent-18] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-19] <a> Hello, D.V.V.RAMANA Account & Lists
+[agent-20] <button label="Expand Account and Lists"> Expand Account and Lists
+[agent-21] <a id="nav-orders"> Returns & Orders
+[agent-22] <a label="1 item in cart" id="nav-cart"> 1 Cart
+[agent-23] <a label="Open All Categories Menu" id="nav-hamburger-menu" role="button" aria-expanded="false"> Open All Categories Menu
+[agent-24] <button label="Open Rufus panel" id="nav-rufus-disco" role="button"> Open Rufus panel
+[agent-25] <a> Fresh
+[agent-26] <a> Today's Deals
+[agent-27] <a> Coupons
+[agent-28] <a> Grocery & Gourmet Foods
+[agent-29] <a> Mobiles
+[agent-30] <a> Gift Cards
+[agent-31] <a> Prime
+[agent-32] <button label="Prime Details" aria-expanded="false"> Prime Details
+[agent-33] <a> Gift Ideas
+[agent-34] <a> Sell
+[agent-35] <a> Buy Again
+[agent-36] <a> Electronics
+[agent-37] <a> Browsing History
+[agent-38] <button label="Browsing History Details" aria-expanded="false"> Browsing History Details
+[agent-39] <a> Amazon Pay
+[agent-40] <a> Keep Shopping for
+[agent-41] <a> Health, Household & Personal Care
+[agent-42] <a> Customer Service
+[agent-43] <a> AmazonBasics
+[agent-44] <a> Flights
+[agent-45] <a> Bestsellers
+[agent-46] <a> New Releases
+[agent-47] <a> Home Improvement
+[agent-48] <a> Home & Kitchen
+[agent-49] <a> Video Games
+[agent-50] <a> Subscribe & Save
+[agent-51] <a> Computers
+[agent-52] <a> Books
+[agent-53] <a> Kindle eBooks
+[agent-54] <a> Fashion
+[agent-55] <a> Car & Motorbike
+[agent-56] <a> Baby
+[agent-57] <a label="Jan26_Event"> Jan26_Event
+[agent-59] <a> Women
+[agent-60] <button label="Women, You are currently on a drop-down. To open t" aria-haspopup="true" aria-expanded="false"> Women, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-61] <a> Men
+[agent-62] <button label="Men, You are currently on a drop-down. To open thi" aria-haspopup="true" aria-expanded="false"> Men, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-63] <a> Kids
+[agent-64] <button label="Kids, You are currently on a drop-down. To open th" aria-haspopup="true" aria-expanded="false"> Kids, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-65] <a> Bags & Luggage
+[agent-66] <button label="Bags & Luggage, You are currently on a drop-down. " aria-haspopup="true" aria-expanded="false"> Bags & Luggage, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-67] <a> Sportswear
+[agent-68] <button label="Sportswear, You are currently on a drop-down. To o" aria-haspopup="true" aria-expanded="false"> Sportswear, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-69] <a> Sales & Deals
+[agent-70] <button label="Sales & Deals, You are currently on a drop-down. T" aria-haspopup="true" aria-expanded="false"> Sales & Deals, You are currently on a drop-down. To open this drop-down, Press Enter.
+[agent-71] <a> Go to Cart
+[agent-72] <a group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> (empty input)
+[agent-73] <button label="Delete Nt-Star Ikea Elegant/Extra Look And Safe Fo" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Delete Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And Back: Polypropylene Plastic.)
+[agent-74] <button label="Increase quantity by one, Quantity is 1, Nt-Star I" group="Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized — ₹1,365.00"> Increase quantity by one, Quantity is 1, Nt-Star Ikea Elegant/Extra Look And Safe Folding Chair (Black, Frame: Galvanized Steel , Seat And B
+[agent-75] <a id="pqv-trigger" role="button"> Product summary presents key product information
+[agent-76] <a> Shoes & Handbags
+[agent-77] <a> Shoes
+[agent-78] <a> Men's Shoes
+[agent-79] <a> Sports & Outdoor Shoes
+[agent-80] <a> Running Shoes
+[agent-81] <div role="button"> (empty input)
+[agent-82] <a label="Share" role="button" aria-haspopup="true"> Share
+[agent-83] <div role="button"> (empty input)
+[agent-84] <button id="a-autoid-0-announce" role="radio"> (empty input)
+[agent-85] <button id="a-autoid-1-announce" role="radio"> (empty input)
+[agent-86] <button id="a-autoid-2-announce" role="radio"> (empty input)
+[agent-87] <button id="a-autoid-3-announce" role="radio"> (empty input)
+[agent-88] <button id="a-autoid-4-announce" role="radio"> (empty input)
+[agent-89] <button id="a-autoid-5-announce" role="radio"> (empty input)
+[agent-90] <button id="a-autoid-6-announce" role="radio"> (empty input)
+[agent-91] <div id="imgTagWrapperId" role="button"> (empty input)
+[agent-92] <button> Are these true to size?
+[agent-93] <button> Is this suitable for trail running?
+[agent-94] <button> What is the cushioning level?
+[agent-95] <button> Ask something else
+[agent-96] <a id="bylineInfo"> Visit the PUMA Store
+[agent-97] <a role="button"> 4.4 4.4 out of 5 stars
+[agent-98] <a id="acrCustomerReviewLink"> (296)
+[agent-99] <a id="askATFLink"> Search this page
+[agent-100] <input type="submit"> (empty input)
+[agent-101] <a id="trigger_emioptions" role="button"> EMI options
+[agent-102] <a> Save up to 4% with business pricing and GST input tax credit. Sign up for a free Amazon Business account
+[agent-103] <div label="<span class="smx-save-extra">Buy for </span><span " role="button"> Buy for ₹2,415 + cashback Buy for ₹2,415 + cashback <img alt="" src="https://m.media-amazon.com/imag
+[agent-104] <div label="<span class="smx-save-extra">Buy for </span><span " role="button"> Buy for ₹2,365 Buy for ₹2,365 <img alt="" src="https://m.media-amazon.com/images/G/31/a2i-convert/sm
+[agent-105] <a id="a-autoid-9" role="button"> Next page
+[agent-106] <div label="<b> See all offers & discounts</b>" role="button"> <img alt="" src="https://m.media-amazon.com/images/G/31/a2i-convert/smx/icons/lowRes/2x/Extra_Savings.png" height="25px" width="25px"/> 
+[agent-107] <a role="button"> 10 days Return & Exchange
+[agent-108] <a role="button"> Pay on Delivery
+[agent-109] <a role="button"> Free Delivery
+[agent-110] <a id="a-autoid-11" role="button"> Next page
+[agent-111] <input type="submit" name="4"> name="4"
+[agent-112] <span id="cx-carousel-expander" role="button" aria-expanded="false"> See 1 options with no featured offers
+[agent-113] <div label="See 5 options with no featured offers" id="cx-expander" aria-expanded="false"> See 1 options with no featured offers
+[agent-114] <select type="select" id="native_dropdown_selected_size_name" name="dropdown_selected_size_name" selected="5 UK"> [Select Dropdown - Current: "5 UK"] Available Options: [opt-1: "Select" (val: "-1")], [opt-2: "3 UK" (val: "0,B0DS3L2RV9")], [opt-3: "3.5 UK
+[agent-115] <a role="button"> Size Chart
+[agent-116] <a role="button" aria-expanded="true"> Top highlights
+[agent-117] <a role="button" aria-expanded="false"> Style
+[agent-118] <a role="button" aria-expanded="false"> Features & Specs
+[agent-119] <a id="a-autoid-12-announce"> See all product specifications
+[agent-120] <a> Report an issue with this product
+[agent-121] <a> Sign in/Create a free business account
+[agent-122] <input type="submit"> (empty input)
+[agent-123] <a label="Details about delivery costs and shipping methods"> Details about delivery costs and shipping methods
+[agent-124] <a label="Deliver to D.V.V.R... - Visakha... 530047‌" id="contextualIngressPtLink" role="button"> Deliver to D.V.V.R... - Visakha... 530047‌
+[agent-125] <select type="select" id="quantity" name="quantity" selected="1"> [Select Dropdown - Current: "1"] Available Options: [opt-1: "1" (val: "1")], [opt-2: "2" (val: "2")], [opt-3: "3" (val: "3")], [opt-4: "4" (
+[agent-126] <input type="submit" id="add-to-cart-button" name="submit.add-to-cart"> value="Add to cart"
+[agent-127] <input type="submit" id="buy-now-button" name="submit.buy-now"> name="submit.buy-now"
+[agent-128] <a role="button"> Cocoblu Retail
+[agent-129] <a role="button"> Available at checkout Available at checkout This item is a gift. Change
+[agent-130] <a role="button"> Secure transaction
+[agent-131] <a id="a-autoid-15-announce"> Create a free account
+[agent-132] <a label="Best Sellers Rank:"> See Top 100 in Shoes & Handbags
+[agent-133] <a> Men's Running Shoes
+[agent-134] <a role="button"> 4.4 4.4 out of 5 stars
+[agent-135] <a id="acrCustomerReviewLink"> (296)
+[agent-136] <input type="text" id="dpx-rex-nile-search-text-input" name="dpx-rex-nile-search-text-input" placeholder="Ask Rufus or search reviews and Q&A"> (empty input, placeholder: "Ask Rufus or search reviews and Q&A")
+[agent-137] <button id="dpx-rex-nile-submit-button-announce"> (empty input)
+[agent-138] <input type="submit"> value="Is this suitable for trail running?"
+[agent-139] <input type="submit"> value="How much does it weigh?"
+[agent-140] <input type="submit"> value="What is the cushioning level?"
+[agent-141] <input type="submit"> value="Are these true to size?"
+[agent-142] <input type="submit"> value="Is the upper made from recycled materials?"
+[agent-143] <a label="Not interested in specific items" role="button"> Not interested in specific items
+[agent-144] <a role="link"> Puma Unisex-Adult Extend Lite Trail Running Shoe
+[agent-145] <a label="4.1 out of 5 stars, 272 ratings"> 4.1 out of 5 stars, 272 ratings
+[agent-146] <a role="link"> ₹2,774.00₹2,774.00-₹3,374.00₹3,374.00
+[agent-147] <a role="link"> Puma Unisex-Adult Skyrocket Lite Running Shoe
+[agent-148] <a label="4.3 out of 5 stars, 1,435 ratings"> 4.3 out of 5 stars, 1,435 ratings
+[agent-149] <a role="link"> ₹2,499.00₹2,499.00-₹3,499.00₹3,499.00
+[agent-150] <a role="link"> Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe
+[agent-151] <a label="4.1 out of 5 stars, 64 ratings"> 4.1 out of 5 stars, 64 ratings
+[agent-152] <a role="link"> ₹2,064.00₹2,064.00
+[agent-153] <a role="link"> Puma Mens Galaxis Pro Running Shoe
+[agent-154] <a label="4.1 out of 5 stars, 968 ratings"> 4.1 out of 5 stars, 968 ratings
+[agent-155] <a role="link"> ₹3,289.00₹3,289.00
+[agent-156] <a role="link"> Puma Unisex-Adult Flexfocus Lite Modern Running Shoe
+[agent-157] <a label="4.0 out of 5 stars, 428 ratings"> 4.0 out of 5 stars, 428 ratings
+[agent-158] <a role="link"> ₹3,134.00₹3,134.00
+[agent-159] <a role="link"> Puma Unisex-Adult Skyrocket Lite 2 Running Shoe
+[agent-160] <a label="4.4 out of 5 stars, 550 ratings"> 4.4 out of 5 stars, 550 ratings
+[agent-161] <a role="link"> ₹2,799.00₹2,799.00-₹3,999.00₹3,999.00
+[agent-162] <a label="Back to top jump link" role="navigation"> Top
+[agent-163] <a label="From the brand widget jump link" role="navigation"> From the Brand
+[agent-164] <a label="Questions widget jump link" role="navigation"> Questions
+[agent-165] <a label="Customer reviews widget jump link" role="navigation"> Reviews
+[agent-166] <a label="Similar widget jump link" role="navigation"> Similar
+[agent-167] <a label="Back to top Image jump link" role="navigation"> Back to top Image jump link
+[agent-168] <a label="Back to top title jump link" role="navigation"> Puma Unisex-Adult Skyrocket Lite Trail Running Shoe
+[agent-169] <a id="sp_detail2-prime_theme_for_non_prime_members_feedbackMessage"> Sponsored
+[agent-170] <a group="ASIAN Powerplay-29 Men's Running Shoes | Fire-Pattern Design with HexaFlow TPU S — .apex-savings-percent {font-we — 4.1 out of 5 stars 323 ratings — (-52%)" id="sp_detail2-prime_theme_for_non_prime_members_B0FKHB2F7S_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-171] <a label="4.1 out of 5 stars 323 ratings" group="ASIAN Powerplay-29 Men's Running Shoes | Fire-Pattern Design with HexaFlow TPU S — .apex-savings-percent {font-we — 4.1 out of 5 stars 323 ratings — (-52%)"> 323
+[agent-172] <a group="ASIAN Powerplay-29 Men's Running Shoes | Fire-Pattern Design with HexaFlow TPU S — .apex-savings-percent {font-we — 4.1 out of 5 stars 323 ratings — (-52%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-52%₹1,199.00₹1,199.00M.R.P: ₹2,4
+[agent-173] <a group="ASIAN Powerplay-29 Men's Running Shoes | Fire-Pattern Design with HexaFlow TPU S — .apex-savings-percent {font-we — 4.1 out of 5 stars 323 ratings — (-52%)"> FREE delivery Wed, 7 Oct
+[agent-174] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)" id="sp_detail2-prime_theme_for_non_prime_members_B0GDFN39XV_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-175] <a label="4.2 out of 5 stars 223 ratings" group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> 223
+[agent-176] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> Limited time deal
+[agent-177] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-57%₹1,499.00₹1,499.00M.R.P: ₹3,4
+[agent-178] <a group="BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light W — .apex-savings-percent {font-we — 4.2 out of 5 stars 223 ratings — (-57%)"> FREE delivery Wed, 7 Oct
+[agent-179] <a group="ASIAN Hypercushion Carbon-07 Men’s Running Shoes for Sports & Training with Ener — .apex-savings-percent {font-we — 4.0 out of 5 stars 238 ratings — (-53%)" id="sp_detail2-prime_theme_for_non_prime_members_B0GKW18TMJ_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-180] <a label="4.0 out of 5 stars 238 ratings" group="ASIAN Hypercushion Carbon-07 Men’s Running Shoes for Sports & Training with Ener — .apex-savings-percent {font-we — 4.0 out of 5 stars 238 ratings — (-53%)"> 238
+[agent-181] <a group="ASIAN Hypercushion Carbon-07 Men’s Running Shoes for Sports & Training with Ener — .apex-savings-percent {font-we — 4.0 out of 5 stars 238 ratings — (-53%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-53%₹1,899.00₹1,899.00M.R.P: ₹3,9
+[agent-182] <a group="ASIAN Hypercushion Carbon-07 Men’s Running Shoes for Sports & Training with Ener — .apex-savings-percent {font-we — 4.0 out of 5 stars 238 ratings — (-53%)"> FREE delivery Tue, 6 Oct
+[agent-183] <a group="Blue Leather by Centrino Genuine Leather Men’s Sneakers | Leather Made Cushioned — .apex-savings-percent {font-we — 4.8 out of 5 stars 7 ratings — (-36%)" id="sp_detail2-prime_theme_for_non_prime_members_B0GLGF8JZ9_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-184] <a label="4.8 out of 5 stars 7 ratings" group="Blue Leather by Centrino Genuine Leather Men’s Sneakers | Leather Made Cushioned — .apex-savings-percent {font-we — 4.8 out of 5 stars 7 ratings — (-36%)"> 7
+[agent-185] <a group="Blue Leather by Centrino Genuine Leather Men’s Sneakers | Leather Made Cushioned — .apex-savings-percent {font-we — 4.8 out of 5 stars 7 ratings — (-36%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-36%₹1,598.00₹1,598.00M.R.P: ₹2,4
+[agent-186] <a group="Blue Leather by Centrino Genuine Leather Men’s Sneakers | Leather Made Cushioned — .apex-savings-percent {font-we — 4.8 out of 5 stars 7 ratings — (-36%)"> FREE delivery 5 - 9 Oct
+[agent-187] <a group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)" id="sp_detail2-prime_theme_for_non_prime_members_B092K8G5Q8_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-188] <a label="4.1 out of 5 stars 2,233 ratings" group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)"> 2,233
+[agent-189] <a group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)"> Amazon's Choice
+[agent-190] <a group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)"> Limited time deal
+[agent-191] <a group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-50%₹1,487.00₹1,487.00M.R.P: ₹2,9
+[agent-192] <a group="Bacca Bucci Men Lace Up Running Shoes — .apex-savings-percent {font-we — 4.1 out of 5 stars 2,233 ratings — (-50%)"> FREE delivery Sun, 4 Oct
+[agent-193] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00" id="sp_detail2-prime_theme_for_non_prime_members_B0GPVBCSS5_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-194] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00"> ₹7,999.00₹7,999.00
+[agent-195] <a group="Puma Womens Maxima Pro WNS Running Shoe — ₹7,999.00₹7,999.00"> FREE delivery Tue, 6 Oct
+[agent-196] <a group="Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weigh — .apex-savings-percent {font-we — 3.7 out of 5 stars 1,301 ratings — (-57%)" id="sp_detail2-prime_theme_for_non_prime_members_B0DGXH5TQG_title"> .atc-faceout-container.sp_atc { position: absolute; bottom: 0; right: 0; width: auto; } form#spAddTo
+[agent-197] <a label="3.7 out of 5 stars 1,301 ratings" group="Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weigh — .apex-savings-percent {font-we — 3.7 out of 5 stars 1,301 ratings — (-57%)"> 1,301
+[agent-198] <a group="Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weigh — .apex-savings-percent {font-we — 3.7 out of 5 stars 1,301 ratings — (-57%)"> Limited time deal
+[agent-199] <a group="Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weigh — .apex-savings-percent {font-we — 3.7 out of 5 stars 1,301 ratings — (-57%)"> .apex-savings-percent {font-weight: 300; color: #cc0c39; } .apex-savings-percent-light {font-weight: 300; }-57%₹1,299.00₹1,299.00M.R.P: ₹2,9
+[agent-200] <a group="Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weigh — .apex-savings-percent {font-we — 3.7 out of 5 stars 1,301 ratings — (-57%)"> FREE delivery Tue, 6 Oct
+[agent-201] <span label="Leave feedback on Sponsored ad" role="button"> Leave feedback on Sponsored ad
+[agent-202] <button id="a-autoid-36-announce"> (empty input)
+[agent-203] <a label="Sponsored ad from adidas. Shop adidas."> Sponsored ad from adidas. Shop adidas.
+[agent-207] <a label="Shop adidas"> Shop adidas
+[agent-208] <a label="Sponsored ad from ASIAN. Shop ASIAN."> Sponsored ad from ASIAN. Shop ASIAN.
+[agent-212] <a label="Shop ASIAN"> Shop ASIAN
+[agent-213] <a label="Sponsored ad from bacca bucci. "Comfort Meets Perf"> Sponsored ad from bacca bucci. "Comfort Meets Performance." Shop bacca bucci.
+[agent-216] <a label="Comfort Meets Performance"> Comfort Meets Performance
+[agent-217] <a label="Shop bacca bucci"> Shop bacca bucci
+[agent-218] <a label="Sponsored ad from DOCTOR EXTRA SOFT. Shop DOCTOR E"> Sponsored ad from DOCTOR EXTRA SOFT. Shop DOCTOR EXTRA SOFT.
+[agent-222] <a label="Shop DOCTOR EXTRA SOFT"> Shop DOCTOR EXTRA SOFT
+[agent-223] <a label="Sponsored ad from Liberty. "Built for Playtime." S"> Sponsored ad from Liberty. "Built for Playtime." Shop Liberty.
+[agent-226] <a label="Built for Playtime"> Built for Playtime
+[agent-227] <a label="Shop Liberty"> Shop Liberty
+[agent-228] <button id="a-autoid-37-announce"> (empty input)
+[agent-229] <a label="65 percent of reviews have 5 stars"> 5 star4 star3 star2 star1 star5 star65%22%7%0%6%65%
+[agent-230] <a label="22 percent of reviews have 4 stars"> 5 star4 star3 star2 star1 star4 star65%22%7%0%6%22%
+[agent-231] <a label="7 percent of reviews have 3 stars"> 5 star4 star3 star2 star1 star3 star65%22%7%0%6%7%
+[agent-232] <a label="6 percent of reviews have 1 stars"> 5 star4 star3 star2 star1 star1 star65%22%7%0%6%6%
+[agent-233] <a role="button" aria-expanded="false"> How are ratings calculated?
+[agent-234] <div label="Positive aspect, quality, 31 mentions" role="tab" aria-selected="false"> Positive aspect, quality, 31 mentions
+[agent-235] <button role="button"> Quality(31)
+[agent-236] <div label="Positive aspect, comfort, 20 mentions" role="tab" aria-selected="false"> Positive aspect, comfort, 20 mentions
+[agent-237] <button role="button"> Comfort(20)
+[agent-238] <div label="Positive aspect, appearance, 7 mentions" role="tab" aria-selected="false"> Positive aspect, appearance, 7 mentions
+[agent-239] <button role="button"> Appearance(7)
+[agent-240] <div label="Positive aspect, weight, 7 mentions" role="tab" aria-selected="false"> Positive aspect, weight, 7 mentions
+[agent-241] <button role="button"> Weight(7)
+[agent-242] <div label="Positive aspect, cushioning, 5 mentions" role="tab" aria-selected="false"> Positive aspect, cushioning, 5 mentions
+[agent-243] <button role="button"> Cushioning(5)
+[agent-244] <div label="Mixed aspect, fit, 10 mentions" role="tab" aria-selected="false"> Mixed aspect, fit, 10 mentions
+[agent-245] <button role="button"> Fit(10)
+[agent-246] <a group="Five star — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>mahendra bagal
+[agent-247] <a group="Five star — 5 out of 5 stars"> Five star
+[agent-248] <a group="Five star — 5 out of 5 stars"> Size: 8 UKColour: Black-Cool Dark Gray
+[agent-249] <a group="Five star — 5 out of 5 stars"> Verified Purchase
+[agent-250] <input type="submit"> (empty input)
+[agent-251] <a label="Report Review" role="button"> Report Review
+[agent-252] <a group="Awesome — 4 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>Parveen Dahiya
+[agent-253] <a group="Awesome — 4 out of 5 stars"> Awesome
+[agent-254] <a group="Awesome — 4 out of 5 stars"> Size: 9 UKColour: Black-Heat Fire
+[agent-255] <a group="Awesome — 4 out of 5 stars"> Verified Purchase
+[agent-256] <input type="submit"> (empty input)
+[agent-257] <a label="Report Review" role="button"> Report Review
+[agent-258] <a group="Puma — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>LW
+[agent-259] <a group="Puma — 5 out of 5 stars"> Puma
+[agent-260] <a group="Puma — 5 out of 5 stars"> Size: 8 UKColour: Black-Cool Dark Gray
+[agent-261] <a group="Puma — 5 out of 5 stars"> Verified Purchase
+[agent-262] <input type="submit"> (empty input)
+[agent-263] <a label="Report Review" role="button"> Report Review
+[agent-264] <a group="Top quality and extremely comfortable — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/07e1227d-ee2d-463f-9ade-9b63d996cd9c._CR0%2C0%2C500%2C500_SX460_SX48_.jp
+[agent-265] <a group="Top quality and extremely comfortable — 5 out of 5 stars"> Top quality and extremely comfortable
+[agent-266] <a group="Top quality and extremely comfortable — 5 out of 5 stars"> Size: 7 UKColour: Navy-For All Time Red-Alpine Snow
+[agent-267] <a group="Top quality and extremely comfortable — 5 out of 5 stars"> Verified Purchase
+[agent-268] <button group="Top quality and extremely comfortable — 5 out of 5 stars"> (empty input)
+[agent-269] <button group="Top quality and extremely comfortable — 5 out of 5 stars"> (empty input)
+[agent-270] <button group="Top quality and extremely comfortable — 5 out of 5 stars"> (empty input)
+[agent-271] <button group="Top quality and extremely comfortable — 5 out of 5 stars"> (empty input)
+[agent-272] <input type="submit"> (empty input)
+[agent-273] <a label="Report Review" role="button"> Report Review
+[agent-274] <a group="Nice pair of shoes. — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>Chetan
+[agent-275] <a group="Nice pair of shoes. — 5 out of 5 stars"> Nice pair of shoes.
+[agent-276] <a group="Nice pair of shoes. — 5 out of 5 stars"> Size: 10 UKColour: Black-Cool Dark Gray
+[agent-277] <a group="Nice pair of shoes. — 5 out of 5 stars"> Verified Purchase
+[agent-278] <input type="submit"> (empty input)
+[agent-279] <a label="Report Review" role="button"> Report Review
+[agent-280] <a group="Review — 4 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>Keerthi Siriki
+[agent-281] <a group="Review — 4 out of 5 stars"> Review
+[agent-282] <a group="Review — 4 out of 5 stars"> Size: 8 UKColour: Black-Cool Dark Gray
+[agent-283] <a group="Review — 4 out of 5 stars"> Verified Purchase
+[agent-284] <input type="submit"> (empty input)
+[agent-285] <a label="Report Review" role="button"> Report Review
+[agent-286] <a group="Value of money — 5 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/default._SX48_.png"/>Jay patel
+[agent-287] <a group="Value of money — 5 out of 5 stars"> Value of money
+[agent-288] <a group="Value of money — 5 out of 5 stars"> Size: 9 UKColour: Black-Cool Dark Gray-Apple Spritz
+[agent-289] <a group="Value of money — 5 out of 5 stars"> Verified Purchase
+[agent-290] <button group="Value of money — 5 out of 5 stars"> (empty input)
+[agent-291] <button group="Value of money — 5 out of 5 stars"> (empty input)
+[agent-292] <input type="submit"> (empty input)
+[agent-293] <a label="Report Review" role="button"> Report Review
+[agent-294] <a group="Size issue — 3 out of 5 stars"> <img src="https://m.media-amazon.com/images/S/amazon-avatars-global/073a0e30-00de-455a-9201-cdb8f6e6844b._CR0%2C0%2C499%2C499_SX460_SX48_.jp
+[agent-295] <a group="Size issue — 3 out of 5 stars"> Size issue
+[agent-296] <a group="Size issue — 3 out of 5 stars"> Size: 9 UKColour: Black-Heat Fire
+[agent-297] <a group="Size issue — 3 out of 5 stars"> Verified Purchase
+[agent-298] <input type="submit"> (empty input)
+[agent-299] <a label="Report Review" role="button"> Report Review
+[agent-300] <a id="cm_cr_top_reviews_to_arp_button"> See more reviews
+[agent-301] <input type="submit"> (empty input)
+[agent-302] <a group="Confortable et léger — 5 out of 5 stars"> Size: 5 UKColour: Alpine Snow-Gold
+[agent-303] <a group="Confortable et léger — 5 out of 5 stars"> Verified Purchase
+[agent-304] <a label="Report Review" role="button"> Report Review
+[agent-305] <a group="Confortable et léger — 5 out of 5 stars"> Translate review to English
+[agent-306] <a group="Sehr schöner Schuh zum günstigen Angebot — 5 out of 5 stars"> Size: 8 UKColour: Black-Heat Fire
+[agent-307] <a group="Sehr schöner Schuh zum günstigen Angebot — 5 out of 5 stars"> Verified Purchase
+[agent-308] <a group="Sehr schöner Schuh zum günstigen Angebot — 5 out of 5 stars" role="button"> Read moreRead less
+[agent-309] <a label="Report Review" role="button"> Report Review
+[agent-310] <a group="Sehr schöner Schuh zum günstigen Angebot — 5 out of 5 stars"> Translate review to English
+[agent-311] <a group="Gayet güzel — 5 out of 5 stars"> Size: 9 UKColour: Black-Cool Dark Gray
+[agent-312] <a group="Gayet güzel — 5 out of 5 stars"> Verified Purchase
+[agent-313] <a label="Report Review" role="button"> Report Review
+[agent-314] <a group="Gayet güzel — 5 out of 5 stars"> Translate review to English
+[agent-315] <a group="Good and comfortable product. — 5 out of 5 stars"> Size: 9 UK Men/ 8.5 UK WomenColour: Dusky Gray Speed Blue
+[agent-316] <a group="Good and comfortable product. — 5 out of 5 stars"> Verified Purchase
+[agent-317] <a label="Report Review" role="button"> Report Review
+[agent-318] <a group="Kaliteli ürün — 5 out of 5 stars"> Size: 7.5 UKColour: Black-Cool Dark Gray
+[agent-319] <a group="Kaliteli ürün — 5 out of 5 stars"> Verified Purchase
+[agent-320] <a label="Report Review" role="button"> Report Review
+[agent-321] <a group="Kaliteli ürün — 5 out of 5 stars"> Translate review to English
+[agent-322] <a id="cm_cr_top_reviews_to_arp_button"> See more reviews
+[agent-323] <button label="Back to top" id="navBackToTop"> Back to top
+[agent-324] <a> About Amazon
+[agent-325] <a> Careers
+[agent-326] <a> Press Releases
+[agent-327] <a> Amazon Science
+[agent-328] <a> Facebook
+[agent-329] <a> Twitter
+[agent-330] <a> Instagram
+[agent-331] <a> Sell on Amazon
+[agent-332] <a> Sell under Amazon Accelerator
+[agent-333] <a> Protect and Build Your Brand
+[agent-334] <a> Amazon Global Selling
+[agent-335] <a> Supply to Amazon
+[agent-336] <a> Become an Affiliate
+[agent-337] <a> Fulfilment by Amazon
+[agent-338] <a> Advertise Your Products
+[agent-339] <a> Amazon Pay on Merchants
+[agent-340] <a> Your Account
+[agent-341] <a> Returns Centre
+[agent-342] <a> Recalls and Product Safety Alerts
+[agent-343] <a> 100% Purchase Protection
+[agent-344] <a> Amazon App Download
+[agent-345] <a> Customer Service
+[agent-346] <a label="Amazon India Home"> (empty input)
+[agent-347] <a label="Choose a language for shopping. Current selection "> Choose a language for shopping. Current selection is English.
+[agent-348] <button label="Expand to Change Language or Country"> Expand to Change Language or Country
+[agent-349] <a label="Choose a country/region for shopping. The current " id="icp-touch-link-country" role="button"> Choose a country/region for shopping. The current selection is India.
+[agent-350] <a group="AbeBooks"> AbeBooksBooks, art& collectibles
+[agent-351] <a group="Amazon Web Services"> Amazon Web ServicesScalable CloudComputing Services
+[agent-352] <a group="Audible"> AudibleDownloadAudio Books
+[agent-353] <a group="IMDb"> IMDbMovies, TV& Celebrities
+[agent-354] <a group="Shopbop"> ShopbopDesignerFashion Brands
+[agent-355] <a group="Amazon Business"> Amazon BusinessEverything ForYour Business
+[agent-356] <a group="Amazon Music"> Amazon MusicStream millions of songs
+[agent-357] <a> Conditions of Use & Sale
+[agent-358] <a> Privacy Notice
+[agent-359] <a> Interest-Based Ads
+
+--- PAGE TEXT ---
+Skip to
+Main content
+About this item
+Buying options
+Reviews
+Keyboard shortcuts
+Search
+alt
++
+/
+Cart
+shift
++
+alt
++
+C
+Home
+shift
++
+alt
++
+H
+Orders
+shift
++
+alt
++
+O
+Add to cart
+shift
++
+alt
++
+K
+Show/Hide shortcuts
+shift
++
+alt
++
+Z
+To move between items, use your keyboard's up or down arrows.
+.in
+[ADDRESS REDACTED]
+Visakhapa..., [ADDRESS REDACTED]
+All
+All Categories
+Alexa Skills
+Amazon Devices
+Amazon Fashion
+Amazon Fresh
+Amazon Pharmacy
+Appliances
+Apps & Games
+Audible Audiobooks
+Baby
+Beauty
+Books
+Car & Motorbike
+Clothing & Accessories
+Collectibles
+Computers & Accessories
+Deals
+Electronics
+Furniture
+Garden & Outdoors
+Gift Cards
+Grocery & Gourmet Foods
+Health & Personal Care
+Home & Kitchen
+Industrial & Scientific
+Jewellery
+Kindle Store
+Luggage & Bags
+Luxury Beauty
+Movies & TV Shows
+MP3 Music
+Music
+Musical Instruments
+Office Products
+Pet Supplies
+Prime Video
+Shoes & Handbags
+Software
+Sports, Fitness & Outdoors
+Subscribe & Save
+Tools & Home Improvement
+Toys & Games
+Under ₹500
+Video Games
+Watches
+EN
+Hello, D.V.V.RAMANA
+Account & Lists
+Returns
+& Orders
+1
+Cart
+All
+Rufus
+Fresh
+Today's Deals
+Coupons
+Grocery & Gourmet Foods
+Mobiles
+Gift Cards
+Prime
+Gift Ideas
+Sell
+Buy Again
+Electronics
+Browsing History
+Amazon Pay
+Keep Shopping for
+Health, Household & Personal Care
+Customer Service
+AmazonBasics
+Flights
+Bestsellers
+New Releases
+Home Improvement
+Home & Kitchen
+Video Games
+Subscribe & Save
+Computers
+Books
+Kindle eBooks
+Fashion
+Car & Motorbike
+Baby
+Women
+Men
+Kids
+Bags & Luggage
+Sportswear
+Sales & Deals
+Subtotal
+₹1, 365.00
+Go to Cart
+₹1, 365.00
+Quantity is 1
+1
+1
+Product summary presents key product information
+Keyboard shortcut  shift + alt + D
+Shoes & Handbags
+›
+Shoes
+›
+Men's Shoes
+›
+Sports & Outdoor Shoes
+›
+Running Shoes
+Product Images and Videos (AI-Generated Alt Text)
+Ask Rufus
+Are these true to size?
+
+Is this suitable for trail running?
+
+What is the cushioning level?
+
+Ask something else
+Visit the PUMA Store
+Puma Unisex-Adult Skyrocket Lite Trail Running Shoe
+4.4
+4.4 out of 5 stars
+(296) | Search this page
+₹2, 415.00 with 65 percent savings
+-65%
+₹2, 415
+Price history
+M.R.P.:, ₹6, 999.00
+M.R.P.:
+₹6, 999
+₹6, 999
+Fulfilled
+Inclusive of all taxes
+EMI starts at ₹85., No Cost EMI available EMI options
+Save up to 4% with business pricing and GST input tax credit., Sign up for a free Amazon Business account
+Offers
+Buy for ₹2, 415 + cashback
+Buy for ₹2, 415 + cashback
+Amazon Pay ICICI Bank Credit Card
+₹72
+Buy for ₹2, 365
+Buy for ₹2, 365
+SBI Credit Card
+-₹50
+Next page
+See all offers & discounts
+10 days Return & Exchange
+Pay on Delivery
+Free Delivery
+Next page
+Colour:, Black-Pure Pink-Apple Spritz
+₹2, 415.00 with 65 percent savings
+₹2, 415.00
+₹6, 999.00
+₹6, 999.00
+See 1 options with no featured offers
+Size:
+Select
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Size Chart
+Product details
+Top highlights
+Closure type
+Lace-Up
+Heel type
+Flat
+Water resistance level
+Not Water Resistant
+Style
+Sneaker
+Outer material
+Textile
+Country of Origin
+Vietnam
+About this item
+Style Name :, Running Shoe
+Model Name :, Skyrocket Lite Trail
+Brand Color :, Black-Pure Pink-Apple Spritz
+Material :, Textile
+Activity :, Running
+Additional Information
+Manufacturer
+[ADDRESS REDACTED], Puma
+Packer
+[ADDRESS REDACTED], 496, [ADDRESS REDACTED], Mahadevapura, [ADDRESS REDACTED]
+Importer
+[ADDRESS REDACTED], 496, [ADDRESS REDACTED], Mahadevapura, [ADDRESS REDACTED]
+Item Weight
+700 g
+Item Dimensions LxWxH
+25.5 x 19.5 x 8 Centimeters
+Net Quantity
+1 Count
+Generic Name
+Running Shoe
+See more
+About this item
+Style
+Features & Specs
+See all product specifications
+Report an issue with this product
+Are you a business? Get GST invoice and bulk discounts
+
+Sign in/Create a free business account
+
+Note:
+The order quantity is limited to 3 units per customer.
+
+Please note that orders which exceed the quantity limit will be auto-canceled., This is applicable across sellers.
+
+₹2, 415.00
+₹2, 415
+.
+00
+Price history
+Fulfilled
+FREE delivery Wednesday, 7 October., Details
+[ADDRESS REDACTED], - Visakha..., [ADDRESS REDACTED]
+Only 4 left in stock.
+
+Quantity:
+1
+2
+3
+4
+Quantity:1
+Add to cart
+Buy Now
+Ships from
+Amazon
+Sold by
+Cocoblu Retail
+Gift options
+Available at checkout
+Payment
+Secure transaction
+Add to Wish List
+
+Save up to 4% on this product with business pricing and GST input tax credit
+Create a free account
+
+Top Brand
+
+PUMA
+
+84% positive ratings from 100K+ customers
+
+100K+ recent orders from this brand
+
+12+ years on Amazon
+
+Product details
+Product Dimensions ‏ :, ‎ 25.5 x 19.5 x 8 cm;, 700 g
+Date First Available ‏ :, ‎ 13 August 2026
+Manufacturer ‏ :, ‎ Puma
+ASIN ‏ :, ‎ B0F63SZ423
+Item model number ‏ :, [ADDRESS REDACTED]
+Country of Origin ‏ :, ‎ Vietnam
+Department ‏ :, ‎ unisex-adult
+Manufacturer ‏ :, [ADDRESS REDACTED], Puma
+Packer ‏ :, [ADDRESS REDACTED], 496, [ADDRESS REDACTED], Mahadevapura, [ADDRESS REDACTED]
+Importer ‏ :, [ADDRESS REDACTED], 496, [ADDRESS REDACTED], Mahadevapura, [ADDRESS REDACTED]
+Item Weight ‏ :, ‎ 700 g
+Item Dimensions LxWxH ‏ :, ‎ 25.5 x 19.5 x 8 Centimeters
+Net Quantity ‏ :, ‎ 1 Count
+Generic Name ‏ :, ‎ Running Shoe
+Best Sellers Rank:, #1, 293 in Shoes & Handbags (See Top 100 in Shoes & Handbags)
+#105 in Men's Running Shoes
+Customer Reviews:, 4.4
+4.4 out of 5 stars
+(296)
+Product description
+
+PRODUCT STORY :, Meet the Skyrocket Lite Trail running shoes, a new model made for your everyday adventures., We've packed these shoes with foam compounds for ultra-lightweight comfort alongside a durable ProTread outsole., You can do it all in the Skyrocket Lite Trail shoes., FEATURES & BENEFITS :, The upper of the shoes is made with at least 30% recycled materials, DETAILS :, Performance fit, Heel type:, Flat, Cushioning level:, Medium, Closure:, Laces, PUMA branding details.
+
+
+Rufus AI
+Looking for specific info?
+Is this suitable for trail running?
+How much does it weigh?
+What is the cushioning level?
+Are these true to size?
+Is the upper made from recycled materials?
+Customers who viewed this item also viewed
+Puma Unisex-Adult Extend Lite Trail Running Shoe
+4.1 out of 5 stars
+272
+₹2, 774.00
+₹2, 774
+.
+00-
+₹3, 374.00
+₹3, 374
+.
+00
+Puma Unisex-Adult Skyrocket Lite Running Shoe
+4.3 out of 5 stars
+1, 435
+₹2, 499.00
+₹2, 499
+.
+00-
+₹3, 499.00
+₹3, 499
+.
+00
+Puma Unisex-Adult Skyrocket Lite 2 Alt Running Shoe
+4.1 out of 5 stars
+64
+₹2, 064.00
+₹2, 064
+.
+00
+Puma Mens Galaxis Pro Running Shoe
+4.1 out of 5 stars
+968
+₹3, 289.00
+₹3, 289
+.
+00
+Puma Unisex-Adult Flexfocus Lite Modern Running Shoe
+4.0 out of 5 stars
+428
+₹3, 134.00
+₹3, 134
+.
+00
+Puma Unisex-Adult Skyrocket Lite 2 Running Shoe
+4.4 out of 5 stars
+550
+₹2, 799.00
+₹2, 799
+.
+00-
+₹3, 999.00
+₹3, 999
+.
+00
+Top
+From the Brand
+Questions
+Reviews
+Similar
+Puma Unisex-Adult Skyrocket Lite Trail Running Shoe
+Related products with free delivery on eligible orders
+Sponsored
+ASIAN Powerplay-29 Men's Running Shoes | Fire-Pattern Design with HexaFlow TPU Sole...
+323
+-52%
+₹1, 199.00
+₹1, 199
+.
+00
+
+M.R.P:, ₹2, 499.00
+M.R.P:
+null
+₹2, 499.00
+FREE delivery Wed, 7 Oct
+
+BoldFit Running Shoes for Man Soft EVA Sole Sports Shoes for Men Running Light Weig...
+223
+Limited time deal
+-57%
+₹1, 499.00
+₹1, 499
+.
+00
+
+M.R.P:, ₹3, 499.00
+M.R.P:
+null
+₹3, 499.00
+FREE delivery Wed, 7 Oct
+
+ASIAN Hypercushion Carbon-07 Men’s Running Shoes for Sports & Training with…
+238
+-53%
+₹1, 899.00
+₹1, 899
+.
+00
+
+M.R.P:, ₹3, 999.00
+M.R.P:
+null
+₹3, 999.00
+FREE delivery Tue, 6 Oct
+
+Blue Leather by Centrino Genuine Leather Men’s Sneakers | Leather Made Cushioned In...
+7
+-36%
+₹1, 598.00
+₹1, 598
+.
+00
+
+M.R.P:, ₹2, 499.00
+M.R.P:
+null
+₹2, 499.00
+FREE delivery 5 - 9 Oct
+
+Bacca Bucci Men Lace Up Running Shoes
+2, 233
+Amazon's Choice
+Limited time deal
+-50%
+₹1, 487.00
+₹1, 487
+.
+00
+
+M.R.P:, ₹2, 999.00
+M.R.P:
+null
+₹2, 999.00
+FREE delivery Sun, 4 Oct
+
+Puma Womens Maxima Pro WNS Running Shoe
+₹7, 999.00
+₹7, 999
+.
+00
+FREE delivery Tue, 6 Oct
+
+Boldfit Running Shoes for Man Soft Sole Sports Shoes for Men Running Light Weight S...
+1, 301
+Limited time deal
+-57%
+₹1, 299.00
+₹1, 299
+.
+00
+
+M.R.P:, ₹2, 999.00
+M.R.P:
+null
+₹2, 999.00
+FREE delivery Tue, 6 Oct
+Brands in this category on Amazon
+Sponsored
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Comfort Meets Performance
+[ADDRESS REDACTED]
+[ADDRESS REDACTED]
+Built for Playtime
+[ADDRESS REDACTED]
+Customer reviews
+4.4 out of 5 stars
+4.4 out of 5
+296 global ratings
+5 star
+65%
+4 star
+22%
+3 star
+7%
+2 star
+0%
+1 star
+6%
+How are ratings calculated?
+Customers say
+Customers find these running shoes to be of top quality, comfortable, and lightweight, with nice cushioning and good looks., The fit receives mixed feedback, with some customers finding them perfect while others report sizing issues.
+AI Generated from the text of customer reviews
+Generated from the text of customer reviews
+Select to learn more
+Quality(31)
+Comfort(20)
+Appearance(7)
+Weight(7)
+Cushioning(5)
+Fit(10)
+[ADDRESS REDACTED]
+mahendra bagal
+5 out of 5 stars
+Five star
+[ADDRESS REDACTED]
+Size:, 8 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+Perfect fitting, good comfort, very good meterial
+
+Helpful
+Report
+Parveen Dahiya
+4 out of 5 stars
+Awesome
+[ADDRESS REDACTED]
+Size:, 9 UKColour:, Black-Heat Fire
+Verified Purchase
+
+Light, comfortable and genuine quality.
+
+Helpful
+Report
+LW
+5 out of 5 stars
+Puma
+[ADDRESS REDACTED]
+Size:, 8 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+Overall good., Length was ok., Perfect fit., But width little tight., Light weight., Good grip soles even on glazed tiles or marble floors.
+
+Helpful
+Report
+Kumar vikash
+5 out of 5 stars
+Top quality and extremely comfortable
+[ADDRESS REDACTED]
+Size:, 7 UKColour:, Navy-For All Time Red-Alpine Snow
+Verified Purchase
+
+"Super comfortable and stylish shoes! Puma never disappoints with quality., Highly recommended!
+
+Helpful
+Report
+Chetan
+5 out of 5 stars
+Nice pair of shoes.
+[ADDRESS REDACTED]
+Size:, 10 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+Good quality., Great looks and comfort., Works good for school
+
+Helpful
+Report
+Keerthi Siriki
+4 out of 5 stars
+Review
+[ADDRESS REDACTED]
+Size:, 8 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+They are claimed as unisex but they look more like men's shoes..., But they are good, comfortable
+
+Helpful
+Report
+Jay patel
+5 out of 5 stars
+Value of money
+[ADDRESS REDACTED]
+Size:, 9 UKColour:, Black-Cool Dark Gray-Apple Spritz
+Verified Purchase
+
+Best built quility and very classy appearance, fitting is and grip is also good., This shoes is Worth buying
+
+Helpful
+Report
+Sugato Maity
+3 out of 5 stars
+Size issue
+[ADDRESS REDACTED]
+Size:, 9 UKColour:, Black-Heat Fire
+Verified Purchase
+
+Comfortable..and looks great but i think the shoe is thight for its size..., I always wear size 9.., but in this shoe my fingers are feeling cramped
+
+Helpful
+Report
+See more reviews
+Top reviews from other countries
+Translate all reviews to English
+Gabriella Caraciolo
+5 out of 5 stars
+Confortable et léger
+Reviewed in Belgium on 15 November 2025
+Size:, 5 UKColour:, Alpine Snow-Gold
+Verified Purchase
+
+Chaussure avec une base antidérapante, légère et confortable ! J'ai aimé.
+
+Report
+Translate review to English
+Papillon
+5 out of 5 stars
+Sehr schöner Schuh zum günstigen Angebot
+Reviewed in Germany on 4 July 2025
+Size:, 8 UKColour:, Black-Heat Fire
+Verified Purchase
+
+Ich war schon langsam am verzweifeln auf der Suche nach einem geeigneten Sneaker der sowohl beim Sport als auch im Alltag eine gute Figur macht.
+
+Leider war der Name nicht Program.Den owohl es alles Markenschuhe von Puma und Adidas sein sollten war die Performance unterirdisch und der Marke nicht würdig., ( Habe drei verschiedene Paare ausprobiert die teilweise sogar teurer waren als dieser Schuh ).
+
+Ganz anders bei diesem Schuh., Die Haptik stimmte sofort, keine harte Sohle oder Fußbett
+
+sonder aus geschäumten Material .das auf den ersten Blick überzeugt., Der Eindruck setzte sich bei der Anprobe vort., Es gab sofort einen Wohlfühlfaktor der auch nach längeren Spaziergängen , Laufenund der Arbeit gleich blieb.
+
+Mir ist unverständlich wie es bei Schuhen der selben Marke so große Qualitätsunterschiede gebeb kann, es sei den es handelt sich um Plagiate., ( wogegen Amazon bzw der Hersteller
+
+schnell reagieren sollte ).
+
+Werde mir im Angebot und wenn noch verfügbar weitere Schuhe in anderen Farben kaufen.
+
+Read more
+Report
+Translate review to English
+İbrahim
+5 out of 5 stars
+Gayet güzel
+Reviewed in Turkey on 5 May 2026
+Size:, 9 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+Gayet güzel
+
+Report
+Translate review to English
+Kawshalya Perera
+5 out of 5 stars
+Good and comfortable product.
+[ADDRESS REDACTED]
+Size:, [ADDRESS REDACTED], Dusky Gray Speed Blue
+Verified Purchase
+
+Good product and comfortable
+
+Report
+Veli Demir
+5 out of 5 stars
+Kaliteli ürün
+Reviewed in Turkey on 14 April 2026
+Size:, 7.5 UKColour:, Black-Cool Dark Gray
+Verified Purchase
+
+Güzel ürün ama kalıbı biraz dar durumunuza göre yarım veya bir numara büyüğünü alırsanız daha rahat edersiniz
+
+Report
+Translate review to English
+See more reviews
+Back to top
+Get to Know Us
+About Amazon
+Careers
+Press Releases
+Amazon Science
+
+Connect with Us
+Facebook
+Twitter
+Instagram
+
+Make Money with Us
+Sell on Amazon
+Sell under Amazon Accelerator
+Protect and Build Your Brand
+Amazon Global Selling
+Supply to Amazon
+Become an Affiliate
+Fulfilment by Amazon
+Advertise Your Products
+Amazon Pay on Merchants
+
+Let Us Help You
+Your Account
+Returns Centre
+Recalls and Product Safety Alerts
+100% Purchase Protection
+Amazon App Download
+Customer Service
+
+[ADDRESS REDACTED]
+AbeBooks
+Books, art
+& collectibles
+Amazon Web Services
+Scalable Cloud
+Computing Services
+Audible
+Download
+Audio Books
+IMDb
+Movies, TV
+& Celebrities
+Shopbop
+Designer
+Fashion Brands
+Amazon Business
+Everything For
+Your Business
+Amazon Music
+Stream millions of songs
+
+Conditions of Use & Sale
+Privacy Notice
+Interest-Based Ads
+[ADDRESS REDACTED], Amazon.com, Inc., or its affiliates
+­
+­
+
+redaction_legend:
+[]

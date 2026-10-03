@@ -39,7 +39,11 @@ export const ADDRESS_PATTERNS: Record<AddressComponent, RegExp> = {
   house_number:
     /\b(?:flat|plot|door|house|h\.?\s?no|d\.?\s?no|apt|apartment|room|shop|suite|unit)\b\.?\s*(?:no\.?)?\s*[\w*]+(?:[-/][\w*]+)*|(?<![\w/-])\d{1,4}[-/]\d{1,4}(?:[-/][\w*]+)?(?![\w-])/i,
   street:
-    /\b(?:street|st|road|rd|lane|ln|avenue|ave|marg|colony|nagar|layout|sector|cross|block|phase|extension|society|apartments?|towers?|enclave|vihar|puram|pally|chowk|circle|galli|bazaar|drive|dr|blvd|boulevard|way|court|ct)\b/i,
+    // "dr" is the Drive abbreviation, but it collides with the honorific
+    // "Dr." and made the address masker swallow the name that followed it.
+    // Requiring no trailing period keeps the honorific intact; a trailing "Dr."
+    // at the end of a street line may be missed, which is the safer error.
+    /\b(?:street|st|road|rd|lane|ln|avenue|ave|marg|colony|nagar|layout|sector|cross|block|phase|extension|society|apartments?|towers?|enclave|vihar|puram|pally|chowk|circle|galli|bazaar|drive|dr\b(?!\.)|blvd|boulevard|way|court|ct)\b/i,
   locality:
     /\b(?:area|locality|village|mandal|taluk|tehsil|district|dist|post|po|ward|zone)\b/i,
   landmark:
@@ -276,9 +280,77 @@ function maskPin(part: string): string {
   return part.replace(/(?<!\d)[1-9]\d{5}(?!\d)|\b\d{5}(?:-\d{4})?\b/g, '******');
 }
 
+/** True when a text segment looks like part of a postal address. */
+function isAddressClause(part: string): boolean {
+  return (
+    ADDRESS_PATTERNS.house_number.test(part) ||
+    ADDRESS_PATTERNS.street.test(part) ||
+    ADDRESS_PATTERNS.city.test(part) ||
+    ADDRESS_PATTERNS.state.test(part) ||
+    ADDRESS_PATTERNS.pin.test(part) ||
+    ADDRESS_PATTERNS.locality.test(part) ||
+    ADDRESS_PATTERNS.landmark.test(part) ||
+    ADDRESS_PATTERNS.country.test(part) ||
+    ADDRESS_PATTERNS.address_keyword.test(part)
+  );
+}
+
+/**
+ * Split into segments on comma boundaries and after sentence terminators, so an
+ * address clause cannot swallow the innocent sentence that follows it.
+ */
+function splitAddressSegments(text: string): string[] {
+  return text
+    .split(/,\s*/)
+    .flatMap((clause) => clause.split(/(?<=[.;:])\s+/))
+    .filter((segment) => segment.length > 0);
+}
+
+/**
+ * Mask the contiguous run of address segments in a single line.
+ * Lines are processed independently so that a non-address line sitting next to
+ * an address (a coordinate readout above a delivery address, say) is not
+ * absorbed into the address run and lost.
+ */
+function maskAddressLine(line: string): string {
+  const segments = splitAddressSegments(line);
+  const out: string[] = [];
+  let inAddressRun = false;
+
+  for (const segment of segments) {
+    if (isAddressClause(segment)) {
+      if (!inAddressRun) {
+        out.push(ADDRESS_REDACTED);
+        inAddressRun = true;
+      }
+      continue;
+    }
+    inAddressRun = false;
+    out.push(segment);
+  }
+
+  return out
+    .join(', ')
+    .replace(/(,\s*){2,}/g, ', ')
+    .replace(/^\s*,\s*|\s*,\s*$/g, '')
+    .trim();
+}
+
 export function maskAddress(text: string, mode: AddressMaskMode = 'full'): string {
   if (!text) return text;
-  if (mode === 'full') return ADDRESS_REDACTED;
+
+  if (mode === 'full') {
+    // Mask only the address runs, never the caller's whole string. Returning a
+    // bare placeholder would discard everything, and the caller passes whole
+    // page text: one address in a footer would reduce the masked DOM to a single
+    // token and leave the agent with no page structure at all.
+    const masked = text
+      .split('\n')
+      .map((line) => maskAddressLine(line))
+      .join('\n')
+      .trim();
+    return masked || ADDRESS_REDACTED;
+  }
 
   const parts = text.split(',').map((p) => p.trim()).filter(Boolean);
   const out: string[] = [];

@@ -1,0 +1,21 @@
+{
+  "thought": "Submit search form using Google Search button.",
+  "action": "click",
+  "id": "agent-32",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find Puma shoes under 2500 with rating above 4.2",
+      "target": "https://www.google.com",
+      "constraints": "price <= 2500, rating > 4.2",
+      "successLooksLike": "Puma shoe listing with visible price <= 2500 and rating > 4.2"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [],
+    "rejectedCandidates": []
+  }
+}

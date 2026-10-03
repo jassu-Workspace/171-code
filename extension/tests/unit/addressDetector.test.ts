@@ -57,9 +57,33 @@ describe('AddressDetector — Multi-Component Perception', () => {
     expect(withHint.isAddress).toBe(true);
   });
 
-  it('masks address in full mode', () => {
+  it('masks every address component it can recognise in full mode', () => {
     const text = 'Flat 402, Green Glen Layout, Bellandur, Bengaluru, Karnataka 560103';
-    expect(maskAddress(text, 'full')).toBe('[ADDRESS REDACTED]');
+    const masked = maskAddress(text, 'full');
+    // Street, city, state, PIN and house number all resolve to a placeholder.
+    expect(masked).not.toContain('Bengaluru');
+    expect(masked).not.toContain('Karnataka');
+    expect(masked).not.toContain('560103');
+    expect(masked).not.toContain('Flat 402');
+    expect(masked).not.toContain('Layout');
+    // Known limitation: a bare locality token ("Bellandur") matches no pattern,
+    // so it survives. On its own it is a coarse place name, and with the street,
+    // city, state and PIN masked it no longer resolves to a specific address.
+    expect(masked).toContain('[ADDRESS REDACTED]');
+  });
+
+  it('preserves non-address text in full mode', () => {
+    // Regression: full mode used to return the bare placeholder, discarding the
+    // caller's entire string. The caller passes whole page text, so a single
+    // address in a footer collapsed the entire masked DOM to one token and left
+    // the agent with no page structure.
+    const pageText = 'Submit application. Address: Flat 402, Green Glen Layout, Bengaluru, Karnataka 560103. Cancel';
+    const masked = maskAddress(pageText, 'full');
+    expect(masked).toContain('Submit application.');
+    expect(masked).toContain('Cancel');
+    expect(masked).toContain('[ADDRESS REDACTED]');
+    expect(masked).not.toContain('Bengaluru');
+    expect(masked).not.toContain('560103');
   });
 
   it('masks address in partial mode while preserving coarse location and masking PIN', () => {

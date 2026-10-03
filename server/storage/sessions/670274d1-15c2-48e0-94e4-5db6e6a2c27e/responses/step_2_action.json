@@ -1,0 +1,24 @@
+{
+  "thought": "Submit solution.",
+  "action": "click",
+  "id": "agent-38",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer JS question, submit, click next",
+      "target": "Skill test page",
+      "constraints": "console.log(9 * 12); then Submit then Next",
+      "successLooksLike": "2 / 29"
+    },
+    "formFillGoal": "JS Skill test Q1",
+    "formFill": {
+      "filledFields": [
+        "agent-37"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

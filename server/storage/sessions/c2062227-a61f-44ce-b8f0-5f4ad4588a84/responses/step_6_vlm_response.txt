@@ -1,0 +1,20 @@
+{
+  "thought": "Submit chosen MCQ answer.",
+  "action": "click",
+  "id": "agent-40",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "answer the question on screen, hit submit, then hit next",
+      "target": "Submit question 4",
+      "constraints": "Click submit then next",
+      "successLooksLike": "Next question loaded or question status updated"
+    },
+    "formFillGoal": "JavaScript Skill test question 4",
+    "formFill": {
+      "filledFields": ["agent-39"],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  }
+}

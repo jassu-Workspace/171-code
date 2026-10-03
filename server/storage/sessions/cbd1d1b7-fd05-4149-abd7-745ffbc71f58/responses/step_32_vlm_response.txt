@@ -1,0 +1,45 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Trail Running Shoe (₹2,415, rating 4.4) and Skyrocket Lite Engineeredres Running Shoe (₹2,050, rating 4.6), both meeting Puma <= 2500 INR and > 4.2 rating.",
+  "action": "done",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 in amazon",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma | Price <= 2500 | Rating > 4.2",
+      "successLooksLike": "Puma shoe items visible with price <= 2500 and rating text >= 4.3"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "maxPrice": 2500,
+      "minRating": 4.2
+    },
+    "candidates": [
+      {
+        "name": "Puma Unisex-Adult Skyrocket Lite Trail Running Shoe",
+        "price": 2415,
+        "rating": 4.4,
+        "reviews": 296
+      },
+      {
+        "name": "Puma Unisex-Adult Skyrocket Lite Engineeredres Running Shoe",
+        "price": 2050,
+        "rating": 4.6,
+        "reviews": 6
+      },
+      {
+        "name": "Puma Unisex-Adult R78 Lightwind Sneaker",
+        "price": 2346,
+        "rating": 4.3,
+        "reviews": 61
+      },
+      {
+        "name": "Puma Cyclonite Pro Wns",
+        "price": 2499,
+        "rating": 4.3,
+        "reviews": 112
+      }
+    ],
+    "rejectedCandidates": []
+  }
+}

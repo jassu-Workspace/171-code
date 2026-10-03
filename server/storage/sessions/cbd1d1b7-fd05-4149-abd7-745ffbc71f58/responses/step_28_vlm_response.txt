@@ -1,0 +1,28 @@
+{
+  "thought": "Found Puma Unisex-Adult Skyrocket Lite Trail Running Shoe with price ₹2,415 and rating 4.4.",
+  "action": "done",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Find best Puma shoes under 2.5k with rating > 4.2 in amazon",
+      "target": "https://www.amazon.in",
+      "constraints": "Brand: Puma, Price <= 2500 INR, Rating > 4.2",
+      "successLooksLike": "Matched Puma shoe with price <= 2500 and rating > 4.2 recorded in scratchpad"
+    },
+    "currentBudget": 2500,
+    "requiredSpecs": {
+      "brand": "Puma",
+      "minRating": 4.2,
+      "maxPrice": 2500
+    },
+    "candidates": [
+      {
+        "name": "Puma Unisex-Adult Skyrocket Lite Trail Running Shoe",
+        "price": 2415,
+        "rating": 4.4,
+        "reviewCount": 296,
+        "url": "https://www.amazon.in/dp/B0F63SZ423"
+      }
+    ],
+    "rejectedCandidates": []
+  }
+}

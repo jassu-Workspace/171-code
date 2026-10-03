@@ -4,6 +4,14 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   modules: [],
+  // WXT omits `getURL` from the `browser.runtime` type and only exposes it for
+  // paths registered here. The ORT wasm binary ships under public/ort/ and the
+  // engines load it with `browser.runtime.getURL`, so it must be listed.
+  hooks: {
+    'prepare:publicPaths': (_wxt, paths) => {
+      paths.push('ort/ort-wasm-simd-threaded.wasm');
+    },
+  },
   dev: {
     port: 3300,
     open: false,
@@ -29,7 +37,7 @@ export default defineConfig({
     name: 'Zero-Trust AI Web Agent',
     description: 'A zero-trust AI web agent that masks PII and executes actions locally',
     version: '1.0.0',
-    permissions: ['activeTab', 'scripting', 'storage', 'sidePanel', 'tabs'],
+    permissions: ['activeTab', 'scripting', 'storage', 'sidePanel', 'tabs', 'debugger', 'webNavigation'],
     host_permissions: ['<all_urls>'],
     side_panel: {
       default_path: 'sidepanel.html',

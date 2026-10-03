@@ -1,0 +1,25 @@
+{
+  "thought": "Question answered. Click Submit button.",
+  "action": "click",
+  "id": "agent-40",
+  "selector": "#submit_btn",
+  "scratchpad": {
+    "taskSpec": {
+      "goal": "Answer question on screen, submit, then next",
+      "target": "MCQ option 55.5688, Submit button, Next button",
+      "constraints": "Hit submit then next",
+      "successLooksLike": "Next question loaded or question status updated"
+    },
+    "formFillGoal": "JavaScript Skill test - Q4",
+    "formFill": {
+      "filledFields": [
+        "agent-39"
+      ],
+      "totalFields": 1,
+      "submitted": true
+    },
+    "isComplete": false
+  },
+  "taskMode": "formfill",
+  "domain": "FORM_FILL"
+}

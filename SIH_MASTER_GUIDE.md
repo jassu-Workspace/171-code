@@ -35,36 +35,36 @@ The system follows a **Zero-Trust split-brain** architecture:
 +-------------------------------------------------------+
 |                  CLIENT (Browser)                     |
 |                                                       |
-|  +--------------+  +--------------+  +--------------+ |
-|  |  DOM Masker  |  | Face Detect  |  |     OCR      | |
-|  |  (Regex PII) |  | (MediaPipe)  |  | (Tesseract)  | |
-|  +------+-------+  +------+-------+  +------+-------+ |
-|         |                 |                 |         |
-|         +-----------------+-----------------+         |
-|                           v                           |
-|              +------------------------+               |
-|              |   Redaction Legend     |               |
-|--------------+------------------------+---------------|
-|              |  (R1, R2, ... Rn)      |               |
-|              +-----------+------------+               |
-|                          |                            |
-|  +-----------------------+-------------------------+  |
-|  |        Local UI Vision (WebGPU/ONNX)             |  |
-|  |        YOLOv8n - button/element detection        |  |
-|  +-----------------------+-------------------------+  |
-|                          |                            |
-|         +----------------+-----------------+          |
-|         v                                  v          |
-|  +--------------+                  +--------------+   |
-|  | Masked DOM   |                  | Masked Image |   |
-|  | (text only)  |                  | (redacted)   |   |
-|  +--------------+                  +--------------+   |
-|                          |                            |
-+--------------------------+----------------------------+
-                           |
-                           |  POST /api/step
-                           |  { task, maskedDom, redactedImage, redaction_legend }
-                           v
+|  +-------------------+  +--------------+  +---------+ |
+|  | 20-Archetype DOM  |  | Face Detect  |  | ONNX OCR| |
+|  | Perception Engine |  | (MediaPipe)  |  | (PPv4)  | |
+|  +---------+---------+  +------+-------+  +----+----+ |
+|            |                   |               |      |
+|            +-------------------+---------------+      |
+|                                v                      |
+|                  +------------------------+           |
+|                  |   Redaction Legend     |           |
+|------------------+------------------------+-----------|
+|                  |  (R1, R2, ... Rn)      |           |
+|                  +-----------+------------+           |
+|                              |                        |
+|      +-----------------------+---------------------+  |
+|      |        Local UI Vision (WebGPU/ONNX)        |  |
+|      |        YOLOv8n - button/element detection   |  |
+|      +-----------------------+---------------------+  |
+|                              |                        |
+|             +----------------+-----------------+      |
+|             v                                  v      |
+|      +--------------+                  +--------------+
+|      | Masked DOM   |                  | Masked Image |
+|      | (20 Cat PII) |                  | (redacted)   |
+|      +--------------+                  +--------------+
+|                              |                        |
++------------------------------+------------------------+
+                               |
+                               |  POST /api/step
+                               |  { task, maskedDom, redactedImage, redaction_legend }
+                               v
 +-------------------------------------------------------+
 |                  SERVER (Hono)                         |
 |                                                       |
@@ -73,21 +73,36 @@ The system follows a **Zero-Trust split-brain** architecture:
 |  +-----------------------+-------------------------+  |
 |                          v                            |
 |  +-------------------------------------------------+  |
-|  |  VLM Router (9router / Claude / GPT)            |  |
-|  |  Receives: task + masked DOM + image + legend   |  |
-|  |  Returns: { action, selector, value }           |  |
+|  |  Zero-Trust Security & PII Firewall (0.16 µs)   |  |
 |  +-----------------------+-------------------------+  |
 |                          v                            |
 |  +-------------------------------------------------+  |
-|  |  JSON Response Parser                           |  |
+|  |  6-Gate Decision Cascade (2 µs heuristic arbiter) |
+|  +-----------+-------------------------+-----------+  |
+|              | (Passes all 6 gates)    | (Complex)    |
+|              v                         v              |
+|  +-----------------------+ +-----------------------+  |
+|  | Tier 2: Jev System One| | Tier 3: Gemini 3.8    |  |
+|  | Tactical Pilot (667ms)| | Flash (Zero-Thinking) |  |
+|  +-----------+-----------+ +-----------+-----------+  |
+|              |                         |              |
+|              +------------+------------+              |
+|                           v                           |
 |  +-------------------------------------------------+  |
-|                                                       |
+|  | Tier 4: Dynamic Completion Gate (Semantic Proof)|  |
+|  +-------------------------------------------------+  |
 +-------------------------------------------------------+
-```### 1.2 Key Principles
+```
+
+### 1.2 Key Principles
 
 | Principle | Implementation |
 |-----------|---------------|
 | **Zero-Trust** | Raw PII never leaves the client. Only masked data reaches the server. |
+| **20 Web Archetypes** | Deterministic categorized perception for ERP, GIS, SPAs, Shadow DOM, and complex web layouts. |
+| **Dual-Tier VLM** | Tactical discrete fast-DOM pilot (Jev System One) + upstream multimodal vision reasoning (Gemini 3.8 Flash). |
+| **Fail-Closed Verification** | Mathematical bounding-box enclosure proof blocks screenshot transmission on any leak. |
+| **Dynamic Completion** | Multimodal visual/textual semantic evidence verification replaces static loop limits. |
 | **Client-Side Redaction** | DOM masking, face blurring, OCR-based PII detection all run locally. |
 | **Redaction Legend** | Each blacked-out region gets an ID (R1, R2...) so the VLM understands context. |
 | **Local UI Vision** | YOLOv8n via WebGPU detects buttons/elements without sending screenshots to a third party. |
@@ -184,49 +199,53 @@ This starts the WXT dev server and outputs to `.output/chrome-mv3-dev/`.
 1. Click the extension icon to open the popup
 2. Enter a task (e.g., "Book a train ticket from Delhi to Mumbai")
 3. Click **Run Agent**
-4. Watch the logs as the agent scans the DOM, redacts PII, and executes actions### 2.3 Project Structure
+4. Watch the logs as the agent scans the DOM, redacts PII, and executes actions
+
+### 2.3 Project Structure
 
 ```
 sih-zero-trust-agent/
-+-- extension/                 # Chrome/Edge/Firefox extension
++-- extension/                 # Chrome/Edge/Firefox extension (MV3 Enclave)
 |   +-- src/
 |   |   +-- entrypoints/
 |   |   |   +-- background/    # Service worker (agentic loop + telemetryData / GET_TELEMETRY)
 |   |   |   +-- content/       # Content script (DOM masking, face detect, OCR)
 |   |   |   +-- popup/         # Popup UI (React + Open Mission Control button)
-|   |   |   +-- dashboard/     # Full-tab Mission Control (index.html, main.tsx, App.tsx, style.css → /dashboard.html)
+|   |   |   +-- dashboard/     # Full-tab Mission Control (index.html, main.tsx, App.tsx, style.css -> /dashboard.html)
 |   |   +-- utils/
 |   |   |   +-- sessionLogger.ts  # Client-side session storage
 |   |   +-- components/        # Shared React components
+|   +-- scripts/               # Benchmark runners (102 DOM, hybrid OCR, full screenshots)
+|   +-- tests/                 # Extension Vitest suites (241 tests)
 |   +-- .output/               # Build output (gitignored)
 |   +-- wxt.config.ts          # WXT configuration
 |   +-- package.json
 |   +-- tsconfig.json
-+-- server/                    # Hono server
++-- server/                    # Hono server (Zero-Trust Gateway & Verification Engine)
 |   +-- src/
 |   |   +-- index.ts           # Main server entry
 |   |   +-- logger.ts          # Server-side JSONL logger
+|   |   +-- sessionStorage.ts  # Cryptographic session storage
+|   +-- storage/               # Session logs, benchmark reports, and HTML visual audit
+|   |   +-- sessions/          # Per-session execution logs & screenshots
+|   |   +-- dom_benchmark_102_results.html # Visual verification dashboard
+|   |   +-- server_logs.jsonl  # Live telemetry log
+|   +-- tests/                 # Server test suite & scenario engine (70 tests)
+|   |   +-- setup/             # Deterministic scenario generators
+|   |   +-- data/              # 150 scenario payloads (scenarios.json)
+|   |   +-- unit/              # Geospatial ISRO & server unit tests
+|   |   +-- integration/       # Hono contract & chaos tests
+|   |   +-- security/          # PII leak quarantine tests
+|   |   +-- vitest.config.ts   # Server Vitest config
 |   +-- package.json
 |   +-- tsconfig.json
-+-- storage/                   # Session logs (gitignored)
-|   +-- .gitkeep
-|   +-- server_logs.jsonl
-+-- tests/                     # Test suite (decoupled; core never imports from here)
-|   +-- setup/
-|   |   +-- generateScenarios.ts  # Deterministic 150-scenario data engine (seeded PRNG → data/scenarios.json)
-|   |   +-- generateMocks.ts      # Legacy 150 mock generator → setup/fixtures/mock_scenarios_150.json
-|   |   +-- fixtures/             # Legacy fixture output (gitignored, rebuilt by pretest)
-|   +-- data/
-|   |   +-- scenarios.json     # 150 payloads: task, raw_pii×8, raw/masked DOM, legend (dom_input/human_face/pii_image), redacted+raw images
-|   +-- unit/                  # client.test.ts (regex/smart-wait/legend over 150) + legacy matchers
-|   +-- integration/           # serverContract.test.ts (Hono chaos matrix) + background-loop
-|   +-- security/              # piiLeak.test.ts (150×8 wire audit, redacted≠raw)
-|   +-- e2e/                   # E2E test stubs
-|   +-- package.json           # Own deps (vitest, jsdom, supertest, hono, tsx, jest-canvas-mock) + pretest hook
-|   +-- vitest.config.ts       # Headless threads pool, jsdom per-file, includes unit/integration/security/e2e
-+-- SIH_MASTER_GUIDE.md        # This file
-+-- s.ps1                      # PowerShell automator
-+-- README.md
++-- SIH_MASTER_GUIDE.md        # This master engineering guide
++-- s.ps1                      # Unified PowerShell orchestrator
++-- README.md                  # Project overview and quick start
++-- system architecture.md     # Architectural pillar specification
++-- ZERO_TRUST_AI_WEB_AGENT_SPECIFICATION.md # Deep technical whitepaper
++-- train_ocr_model.ipynb      # Sovereign OCR model notebook
++-- train_ui_detector.ipynb    # Local UI detector training notebook
 ```
 
 ---
@@ -236,7 +255,7 @@ sih-zero-trust-agent/
 ### 3.1 Quick Start
 
 ```bash
-cd tests
+cd server/tests
 npm install
 npm run test
 ```
@@ -245,15 +264,15 @@ npm run test
 
 ### 3.2 Generating Scenarios (Data Engine + Legacy Mocks)
 
-Two generators live in `tests/setup/` (both `node:*`-only, deterministic; core never imports them):
+Two generators live in `server/tests/setup/` (both `node:*`-only, deterministic; core never imports them):
 
 ```bash
-cd tests
+cd server/tests
 npm run generate-scenarios   # tsx setup/generateScenarios.ts → tests/data/scenarios.json (150)
 npm run generate-mocks-tsx   # tsx setup/generateMocks.ts → tests/setup/fixtures/mock_scenarios_150.json (150)
 ```
 
-`tests/data/scenarios.json` is the brutal audit dataset. Each of the 150 entries holds `task`, 8 mutated raw secrets (`raw_pii_list`: Aadhaar spaced/compact, PAN, card spaced/compact, email, phone10, `+91` formatted), messy `mock_raw_dom`, fully scrubbed `mock_masked_dom`, `mock_redaction_legend` (always `R1 dom_input` / `R2 human_face` / `R3 pii_image` with valid `[x,y,w,h]`), plus `mock_image_base64` (redacted, headerless) vs `mock_raw_image_base64` (never equal).
+`server/tests/data/scenarios.json` is the brutal audit dataset. Each of the 150 entries holds `task`, 8 mutated raw secrets (`raw_pii_list`: Aadhaar spaced/compact, PAN, card spaced/compact, email, phone10, `+91` formatted), messy `mock_raw_dom`, fully scrubbed `mock_masked_dom`, `mock_redaction_legend` (always `R1 dom_input` / `R2 human_face` / `R3 pii_image` with valid `[x,y,w,h]`), plus `mock_image_base64` (redacted, headerless) vs `mock_raw_image_base64` (never equal).
 
 The legacy `mock_scenarios_150.json` keeps the original daily-life templates across categories:
 
@@ -299,7 +318,32 @@ npm run coverage
 
 # Watch mode (auto-re-run on file changes)
 npm run test:watch
-```---
+```
+
+### 3.5 20-Archetype DOM Perception Benchmark (102 Scenarios)
+
+The project includes an empirical benchmark evaluating the 20 Universal Web Archetype perception algorithms across 102 synthetic and live portal structures:
+
+```bash
+# Execute 102 DOM benchmark scenarios:
+npx tsx extension/scripts/run_102_dom_benchmark.ts
+
+# Interactive HTML Visual Dashboard:
+# Open server/storage/dom_benchmark_102_results.html in Chrome
+# Shows Expected Ground Truth (EXP:), Actual DOM Output (ACT:), and Matching %
+```
+
+### 3.6 Full-Repository Unified Testing Summary (515 Tests)
+
+| Verification Suite | Target & Runner | Tests Passed | Pass Rate |
+| :--- | :--- | :--- | :--- |
+| **1. 20-Archetype DOM Benchmark** | `extension/scripts/run_102_dom_benchmark.ts` | 102 / 102 | 100.0% |
+| **2. Extension Vitest Client Suite** | `npm test --prefix extension` | 241 / 241 | 100.0% |
+| **3. Server Integration & Unit Suite** | `npm test --prefix server` | 70 / 70 | 100.0% |
+| **4. Python Hybrid Perception Benchmark** | `python extension/scripts/run_102_unified_hybrid_benchmark.py` | 102 / 102 | 100.0% |
+| **TOTAL UNIFIED BASELINE** | **Multi-tier validation suite** | **515 / 515** | **100.0%** |
+
+---
 
 ## 4. Cloud Deployment (Server)
 
@@ -552,9 +596,19 @@ Submit at [Firefox Add-ons Developer Hub](https://addons.mozilla.org/developers/
 | Variable | Required | Description | Default |
 |----------|----------|-------------|----------|
 | `PORT` | No | Server port | `3000` |
-| `SECRET_PASSWORD` | Yes | Auth password (must match extension) | -- |
-| `ROUTER_URL` | Yes | 9router base URL | -- |
-| `ROUTER_API_KEY` | Yes | 9router API key | -- |
+| `SECRET_PASSWORD` | **Yes** | Auth password (must match extension) | -- |
+| `GEMINI_API_KEY` | Either* | Google Gemini key (Priority 1 provider) | -- |
+| `ROUTER_URL` | Either* | 9router base URL (Priority 2 provider) | -- |
+| `ROUTER_API_KEY` | Either* | 9router API key | -- |
+| `GEMINI_MODEL` | No | Gemini model override | `gemini-3.8-flash` |
+| `MODEL_NAME` | No | 9router primary model | `ag/gemini-3.8-flash` |
+| `FALLBACK_MODEL` | No | Fallback minimal model | `ag/gemini-3.8-flash(minimal)` |
+| `JEV_URL` | No | Tactical Fast-DOM Pilot endpoint | `https://our-llm.onrender.com/v1/systemone` |
+| `JEV_MODEL` | No | Tactical Pilot Primary model | `oc/jev-1.13-free` |
+| `JEV_FALLBACK_MODEL` | No | Tactical Pilot Fallback model | `openrouter/typesafe/jev-1.13` |
+
+\* You must configure **at least one** AI provider (Gemini or 9router).  
+> **⚠️ Critical Invariant:** `server/.env` must contain **ZERO comment lines (`#`)** at all costs to ensure strict environment parser compatibility.
 
 ### Extension (compile-time constants)
 

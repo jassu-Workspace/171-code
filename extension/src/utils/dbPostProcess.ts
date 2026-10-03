@@ -57,9 +57,10 @@ export function connectedComponents(binary: number[][]): number[][][] {
         const component: number[][] = [];
         const queue: number[][] = [[x, y]];
         visited[y][x] = true;
+        let head = 0;
 
-        while (queue.length > 0) {
-          const [cx, cy] = queue.shift()!;
+        while (head < queue.length) {
+          const [cx, cy] = queue[head++];
           component.push([cx, cy]);
 
           const neighbors = [
@@ -165,15 +166,17 @@ export function dbPostProcess(
     const expanded = unclip(bb.minX, bb.minY, bb.maxX, bb.maxY);
 
     // Normalize to [0, 1] relative to original image size.
+    // bb and expanded are in probMap coordinates ([0, W], [0, H]).
+    // Dividing by W and H correctly maps coordinates across the entire [0, 1] viewport.
     const points = [
-      expanded.minX / imgWidth,
-      expanded.minY / imgHeight,
-      expanded.maxX / imgWidth,
-      expanded.minY / imgHeight,
-      expanded.maxX / imgWidth,
-      expanded.maxY / imgHeight,
-      expanded.minX / imgWidth,
-      expanded.maxY / imgHeight,
+      Math.min(1, Math.max(0, expanded.minX / W)),
+      Math.min(1, Math.max(0, expanded.minY / H)),
+      Math.min(1, Math.max(0, expanded.maxX / W)),
+      Math.min(1, Math.max(0, expanded.minY / H)),
+      Math.min(1, Math.max(0, expanded.maxX / W)),
+      Math.min(1, Math.max(0, expanded.maxY / H)),
+      Math.min(1, Math.max(0, expanded.minX / W)),
+      Math.min(1, Math.max(0, expanded.maxY / H)),
     ];
 
     // Confidence = mean probability within the original box.
