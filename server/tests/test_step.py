@@ -1,4 +1,3 @@
-import json
 from collections.abc import Callable
 
 from fastapi.testclient import TestClient
@@ -68,11 +67,22 @@ def test_vlm_failure_then_success_returns_action(make_client: Make) -> None:
     assert r.json()["action"]["element_id"] == "e9"
 
 
-def test_cors_allows_only_configured_origin(make_client: Make) -> None:
+def test_cors_allows_any_extension_origin_and_no_web_page(make_client: Make) -> None:
     c = make_client(FakeVlm())
     pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"}
-    ok = c.options("/v1/step", headers={"Origin": "chrome-extension://abcdefghijklmnop", **pre})
-    bad = c.options("/v1/step", headers={"Origin": "https://evil.example", **pre})
-    assert ok.headers.get("access-control-allow-origin") == "chrome-extension://abcdefghijklmnop"
-    assert "access-control-allow-origin" not in bad.headers
-    assert json.dumps(dict(bad.headers)).find("evil") == -1
+    for origin in [
+        "chrome-extension://abcdefghijklmnopabcdefghijklmnop",
+        "chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba",
+        "moz-extension://1b2c3d4e-0000-4000-8000-123456789abc",
+    ]:
+        r = c.options("/v1/step", headers={"Origin": origin, **pre})
+        assert r.headers.get("access-control-allow-origin") == origin
+    for origin in [
+        "https://evil.example",
+        "http://localhost:5173",
+        "chrome-extension://abcdefghijklmnop",
+        "chrome-extension://zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "null",
+    ]:
+        r = c.options("/v1/step", headers={"Origin": origin, **pre})
+        assert "access-control-allow-origin" not in r.headers

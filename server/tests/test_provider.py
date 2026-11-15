@@ -60,14 +60,12 @@ def test_settings_load_from_an_env_file() -> None:
         "VEILSIGHT_VLM_PROVIDER=clef\n"
         "VEILSIGHT_CF_ACCOUNT_ID=abc123\n"
         "VEILSIGHT_CF_API_TOKEN=tok\n"
-        "VEILSIGHT_API_KEY=test-api-key\n"
-        'VEILSIGHT_ALLOWED_ORIGINS=["chrome-extension://abcdefghijklmnop"]\n',
+        "VEILSIGHT_API_KEY=test-api-key\n",
         encoding="utf-8",
     )
     s = Settings(_env_file=env)  # type: ignore[call-arg]
     assert s.vlm_provider == "clef"
     assert s.cf_account_id == "abc123"
-    assert s.allowed_origins == ["chrome-extension://abcdefghijklmnop"]
 
 
 def test_empty_placeholders_in_env_file_mean_missing() -> None:

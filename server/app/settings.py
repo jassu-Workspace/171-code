@@ -45,8 +45,6 @@ class Settings(BaseSettings):
 
     api_key: SecretStr
     max_body_bytes: int = 6_291_456
-    # Extension origins, e.g. chrome-extension://<id>, moz-extension://<uuid>. JSON list in env.
-    allowed_origins: list[str] = []
 
     @model_validator(mode="after")
     def _provider_fields(self) -> Self:

@@ -46,7 +46,6 @@ def settings() -> Settings:
     return Settings(
         vlm_base_url="http://vlm.invalid/v1",
         api_key=API_KEY,
-        allowed_origins=["chrome-extension://abcdefghijklmnop"],
     )
 
 

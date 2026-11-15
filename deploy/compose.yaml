@@ -34,7 +34,6 @@ services:
     environment:
       VEILSIGHT_VLM_BASE_URL: http://vlm:8000/v1
       VEILSIGHT_API_KEY: ${VEILSIGHT_API_KEY:?set VEILSIGHT_API_KEY}
-      VEILSIGHT_ALLOWED_ORIGINS: ${VEILSIGHT_ALLOWED_ORIGINS:?set VEILSIGHT_ALLOWED_ORIGINS as a JSON list}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

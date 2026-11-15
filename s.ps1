@@ -507,7 +507,7 @@ if (-not (Test-Path $envPath)) {
     Write-Host "  Copy server/.env.example to server/.env and set:" -ForegroundColor Red
     Write-Host "    VEILSIGHT_VLM_PROVIDER=clef + VEILSIGHT_CF_ACCOUNT_ID + VEILSIGHT_CF_API_TOKEN" -ForegroundColor Red
     Write-Host "    OR VEILSIGHT_VLM_PROVIDER=openai + VEILSIGHT_VLM_BASE_URL" -ForegroundColor Red
-    Write-Host "    and VEILSIGHT_API_KEY, VEILSIGHT_ALLOWED_ORIGINS" -ForegroundColor Red
+    Write-Host "    and VEILSIGHT_API_KEY" -ForegroundColor Red
     Write-Host "============================================================" -ForegroundColor Red
     if (-not $NoWatchdog) { Read-Host "Press Enter to exit" }
     exit 1
@@ -557,14 +557,7 @@ if ($provider -eq "clef") {
 }
 Write-Host "[OK] Security Gate: bearer API key configured (value not shown)." -ForegroundColor Green
 
-$origins = Get-Setting "VEILSIGHT_ALLOWED_ORIGINS"
-if (-not $origins -or $origins -match 'PASTE_EXTENSION_ID_HERE' -or $origins -notmatch '(chrome|moz)-extension://') {
-    Write-Host "[WARN] VEILSIGHT_ALLOWED_ORIGINS has no real extension origin yet." -ForegroundColor Yellow
-    Write-Host "       Load the extension, copy its ID from chrome://extensions, put" -ForegroundColor Yellow
-    Write-Host "       [""chrome-extension://<ID>""] in server/.env, then restart. Until then the browser blocks requests." -ForegroundColor Yellow
-} else {
-    Write-Host "[OK] CORS: extension origin configured." -ForegroundColor Green
-}
+Write-Host "[OK] CORS: any browser-extension origin; web pages are refused." -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
 # PHASE C: Models, Extension Build & Asset Verification

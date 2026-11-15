@@ -17,6 +17,8 @@ from .vlm import Vlm, VlmError
 
 log = logging.getLogger("veilsight")
 
+EXTENSION_ORIGIN = r"^(chrome-extension://[a-p]{32}|moz-extension://[0-9a-f-]{36})$"
+
 ASK_USER = StepResponse(
     action=Action(type="ask_user", message="I could not decide a safe next step. Please tell me what to do next."),
     reasoning="planner fallback",
@@ -80,7 +82,8 @@ def create_app(settings: Settings, vlm: Vlm) -> FastAPI:
     app = FastAPI(title="VeilSight planner", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.allowed_origins,
+        # Only browser-extension pages may call the planner (any extension id; the bearer key still applies).
+        allow_origin_regex=EXTENSION_ORIGIN,
         allow_methods=["GET", "POST"],
         allow_headers=["authorization", "content-type"],
     )
