@@ -1,0 +1,48 @@
+# GPU host deployment: vLLM (Qwen3-VL-8B FP8) + VeilSight API.
+# Put a TLS terminator (Caddy, nginx, cloud LB) in front of `api`. Never expose `vlm`.
+services:
+  vlm:
+    image: vllm/vllm-openai:v0.33.0
+    command:
+      - --model=Qwen/Qwen3-VL-8B-Instruct-FP8
+      - --revision=9cdc6310a8cb770ce18efaf4e9935334512aee45
+      - --max-model-len=16384
+      - --limit-mm-per-prompt={"image":1}
+      - --gpu-memory-utilization=0.90
+      - --disable-log-requests
+    environment:
+      HF_HUB_OFFLINE: "0"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ../server
+    environment:
+      VEILSIGHT_VLM_BASE_URL: http://vlm:8000/v1
+      VEILSIGHT_API_KEY: ${VEILSIGHT_API_KEY:?set VEILSIGHT_API_KEY}
+      VEILSIGHT_ALLOWED_ORIGINS: ${VEILSIGHT_ALLOWED_ORIGINS:?set VEILSIGHT_ALLOWED_ORIGINS as a JSON list}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      vlm:
+        condition: service_healthy
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  hf-cache:

@@ -117,3 +117,12 @@ def create_app(settings: Settings, vlm: Vlm) -> FastAPI:
         return JSONResponse(resp.model_dump(mode="json", exclude_none=True))
 
     return app
+
+
+def create_default_app() -> FastAPI:
+    """Production entrypoint: `uvicorn --factory app.main:create_default_app`. Config from VEILSIGHT_* env."""
+    from .vlm import OpenAICompatVlm
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    settings = Settings()  # type: ignore[call-arg]  # required fields come from the environment
+    return create_app(settings, OpenAICompatVlm(settings))
