@@ -16,3 +16,4 @@ __pycache__/
 target/
 *.zip
 .venv/
+demo-sites/assets/people.jpg

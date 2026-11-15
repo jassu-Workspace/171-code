@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SecureBank — Complete your KYC</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">SecureBank</span>
+    <span>Signed in as <b data-pii="PERSON">Priya Sharma</b> · <span data-pii="EMAIL">priya.sharma@example.in</span></span>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Complete your KYC</h1>
+      <p class="muted">Registered mobile <span data-pii="PHONE">+91 98765 43210</span>. Need help? Call 1800 200 3344.</p>
+      <div class="row">
+        <img id="idcard" alt="Uploaded ID card" width="420" height="200" data-pii="AADHAAR">
+        <p class="muted">We read the details from your uploaded ID card. Please confirm them below.</p>
+      </div>
+    </div>
+    <form class="card" id="kyc">
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+      <label for="phone">Mobile number</label>
+      <input id="phone" name="phone" autocomplete="tel">
+      <label for="dob">Date of birth</label>
+      <input id="dob" name="dob" autocomplete="bday" placeholder="DD/MM/YYYY">
+      <label for="pan">PAN</label>
+      <input id="pan" name="pan">
+      <label for="aadhaar">Aadhaar number</label>
+      <input id="aadhaar" name="aadhaar" value="2345 6789 0124" data-pii="AADHAAR">
+      <label for="address">Address</label>
+      <textarea id="address" name="address" autocomplete="street-address" rows="2"></textarea>
+      <label for="otp">OTP sent to your mobile</label>
+      <input id="otp" name="otp" autocomplete="one-time-code" inputmode="numeric">
+      <label for="password">Net-banking password</label>
+      <input id="password" name="password" type="password" value="Sup3rSecret!" data-pii="PASSWORD">
+      <p><button type="submit">Submit KYC</button></p>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+  <script>
+    // Render the "ID card" as an image so the extension must OCR it (text is not in the DOM).
+    const c = document.createElement('canvas'); c.width = 420; c.height = 200;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fdf6e3'; g.fillRect(0, 0, 420, 200); g.strokeStyle = '#b58900'; g.lineWidth = 3; g.strokeRect(2, 2, 416, 196);
+    g.fillStyle = '#222'; g.font = 'bold 20px Arial'; g.fillText('GOVERNMENT OF INDIA', 24, 40);
+    g.font = '18px Arial'; g.fillText('Priya Sharma', 24, 84); g.fillText('DOB: 14/02/1999', 24, 114);
+    g.font = 'bold 26px Arial'; g.fillText('2345 6789 0124', 24, 168);
+    document.getElementById('idcard').src = c.toDataURL('image/png');
+    document.getElementById('kyc').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const missing = ['name', 'email', 'phone'].filter((k) => !String(f.get(k) || '').trim());
+      document.getElementById('status').textContent = missing.length ? `Missing: ${missing.join(', ')}` : 'KYC submitted ✓';
+      document.getElementById('status').className = missing.length ? '' : 'ok';
+    });
+  </script>
+</body>
+</html>

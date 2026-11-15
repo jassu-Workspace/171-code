@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>KartKing — Shop electronics</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .price { font-weight: 700; }</style>
+</head>
+<body>
+  <header class="top">
+    <span class="brand">KartKing</span>
+    <span>Deliver to <span data-pii="PERSON">Priya Sharma</span>, <span data-pii="PINCODE">560001</span> · Cart (<span id="count">0</span>)</span>
+  </header>
+  <main>
+    <form class="card row" id="search"><input name="q" aria-label="Search products" placeholder="Search products"><button>Search</button></form>
+    <div id="view"></div>
+  </main>
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: 'Wireless Mouse M220', price: 899 },
+      { id: 2, name: 'Portable SSD 1TB', price: 6499 },
+      { id: 3, name: 'Portable SSD 1TB Pro', price: 8999 },
+      { id: 4, name: 'USB-C Hub 7-in-1', price: 1999 },
+      { id: 5, name: 'Mechanical Keyboard K8', price: 4599 },
+    ];
+    const cart = [];
+    const view = document.getElementById('view');
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    function results(q) {
+      const hits = PRODUCTS.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
+      view.innerHTML = `<h2>${hits.length} results for “${esc(q)}”</h2><div class="grid">` + hits.map((p) =>
+        `<div class="card"><h3>${p.name}</h3><p class="price">₹${p.price.toLocaleString('en-IN')}</p><button data-add="${p.id}">Add to cart</button></div>`).join('') + '</div>';
+    }
+    function checkout() {
+      const total = cart.reduce((s, p) => s + p.price, 0);
+      view.innerHTML = `<form class="card" id="pay"><h2>Checkout — ₹${total.toLocaleString('en-IN')}</h2>
+        <label for="cc">Card number</label><input id="cc" autocomplete="cc-number" value="4111 1111 1111 1111" data-pii="CARD">
+        <label for="exp">Expiry</label><input id="exp" autocomplete="cc-exp" value="08/29" data-pii="CARD_EXPIRY">
+        <label for="cvv">CVV</label><input id="cvv" autocomplete="cc-csc" type="password" value="123" data-pii="CVV">
+        <p><button id="place">Place order</button></p><p id="done" role="status"></p></form>`;
+      document.getElementById('pay').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('done').textContent = 'Order placed ✓'; });
+    }
+    document.getElementById('search').addEventListener('submit', (e) => { e.preventDefault(); results(new FormData(e.target).get('q') || ''); });
+    view.addEventListener('click', (e) => {
+      const id = e.target.dataset && e.target.dataset.add;
+      if (!id) return;
+      cart.push(PRODUCTS.find((p) => p.id === Number(id)));
+      document.getElementById('count').textContent = cart.length;
+      view.insertAdjacentHTML('afterbegin', '<p class="ok" role="status">Added to cart ✓ <button id="go">Proceed to checkout</button></p>');
+      document.getElementById('go').addEventListener('click', checkout);
+    });
+  </script>
+</body>
+</html>

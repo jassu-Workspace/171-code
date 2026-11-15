@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inbox — QuickMail</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>
+    .mail { display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .mail:hover { background: #f0f4ff; }
+    .face-a { object-position: 18% 40%; } .face-b { object-position: 52% 35%; } .face-c { object-position: 80% 45%; }
+  </style>
+</head>
+<body>
+  <header class="top"><span class="brand">QuickMail</span><span data-pii="EMAIL">priya.sharma@example.in</span></header>
+  <main>
+    <div class="card" id="inbox" style="padding:0">
+      <div class="mail" data-open="invoice">
+        <img class="avatar face-a" src="../assets/people.jpg" alt="Ravi Kumar" data-pii="FACE">
+        <div><b data-pii="PERSON">Ravi Kumar</b> — Invoice #INV-2291 for October<br><span class="muted">Please find the invoice attached…</span></div>
+      </div>
+      <div class="mail">
+        <img class="avatar face-b" src="../assets/people.jpg" alt="Anita Desai" data-pii="FACE">
+        <div><b data-pii="PERSON">Anita Desai</b> — Team lunch on Friday<br><span class="muted">Shall we book the usual place?</span></div>
+      </div>
+      <div class="mail">
+        <img class="avatar face-c" src="../assets/people.jpg" alt="Support" data-pii="FACE">
+        <div><b>QuickMail Support</b> — Your storage is 80% full<br><span class="muted">Upgrade for more space.</span></div>
+      </div>
+    </div>
+    <div class="card" id="message" hidden>
+      <h2>Invoice #INV-2291 for October</h2>
+      <p>From <b data-pii="PERSON">Ravi Kumar</b> &lt;<span data-pii="EMAIL">ravi.kumar@acme.in</span>&gt;, phone <span data-pii="PHONE">+91 91234 56789</span></p>
+      <p>Hi Priya, the October invoice is ₹48,500. Please transfer to A/c No. <span data-pii="BANK_ACCOUNT">012345678901</span>,
+        IFSC <span data-pii="IFSC">HDFC0001234</span>, or UPI <span data-pii="UPI">ravi.kumar@okhdfc</span>.</p>
+      <label for="reply">Reply</label>
+      <textarea id="reply" rows="3" aria-label="Reply"></textarea>
+      <p><button id="send">Send</button> <button class="secondary" id="back">Back to inbox</button></p>
+      <p id="sent" role="status"></p>
+    </div>
+  </main>
+  <script>
+    const show = (open) => { document.getElementById('inbox').hidden = open; document.getElementById('message').hidden = !open; };
+    document.querySelector('[data-open="invoice"]').addEventListener('click', () => show(true));
+    document.getElementById('back').addEventListener('click', () => show(false));
+    document.getElementById('send').addEventListener('click', () => {
+      const t = document.getElementById('reply').value.trim();
+      document.getElementById('sent').textContent = t ? 'Reply sent ✓' : 'Write a reply first.';
+      document.getElementById('sent').className = t ? 'ok' : '';
+    });
+  </script>
+</body>
+</html>
