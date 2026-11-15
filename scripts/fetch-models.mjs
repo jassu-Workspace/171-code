@@ -11,6 +11,8 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'extension', 'pu
 /** role, repo, revision, file, sha256 */
 const FILES = [
   ['faces', 'opencv/face_detection_yunet', '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310', 'face_detection_yunet_2023mar.onnx', '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'],
+  // Test-only asset (not shipped): YuNet's own example photo, used by faces.browser.test.ts.
+  ['test-assets', 'opencv/face_detection_yunet', '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310', 'example_outputs/largest_selfie.jpg', 'ab8413ad9bb4f53068f4fb63c6747e5989991dd02241c923d5595b614ecf2bf6'],
   ['ocr-det', 'PaddlePaddle/PP-OCRv5_mobile_det_onnx', 'e6f4fa85f00e168c862bc462aebca69eef9b3d3d', 'inference.onnx', 'a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d'],
   ['ocr-rec', 'PaddlePaddle/PP-OCRv5_mobile_rec_onnx', 'ed152b8b495f84de93cda5709d768548a9127622', 'inference.onnx', 'da72dc72ca4dc220df0dfde68c1dedc31c58d3e76a25871122e5056227d50092'],
   ['ocr-rec', 'PaddlePaddle/PP-OCRv5_mobile_rec_onnx', 'ed152b8b495f84de93cda5709d768548a9127622', 'inference.yml', '5dfeb2777f6d0db8177d8128a8acfcf6e6276dc4ac73ea3bf0dc06d6a5e85d8e'],
