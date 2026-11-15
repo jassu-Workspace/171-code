@@ -1,0 +1,13 @@
+{"session_id":"0b6d3f1e-5c2a-4e7b-9d1f-2a3b4c5d6e7f","goal":"Fill this form with my details","step":2,
+ "history":[{"action":{"type":"click","element_id":"e3"},"result":"ok"},{"action":{"type":"type","element_id":"e4","text":"⟦VAULT.NAME⟧"},"result":"ok"}],
+ "page":{"url_origin":"http://localhost:5173","title":"KYC Form","viewport":[1280,720]},
+ "elements":[
+  {"id":"e4","role":"textbox","label":"Full name","text":"⟦VAULT.NAME⟧","bbox":[100,120,300,32],"sensitive":true,"editable":true},
+  {"id":"e5","role":"textbox","label":"Email","text":"","bbox":[100,170,300,32],"sensitive":true,"editable":true},
+  {"id":"e6","role":"textbox","label":"Aadhaar","text":"⟦AADHAAR_1⟧","bbox":[100,220,300,32],"sensitive":true,"editable":true},
+  {"id":"e9","role":"button","label":"Submit","text":"Submit","bbox":[100,400,120,40],"sensitive":false,"editable":false}],
+ "redactions":[
+  {"token":"VAULT.NAME","type":"PERSON","bbox":[104,124,180,24],"source":"dom"},
+  {"token":"AADHAAR_1","type":"AADHAAR","bbox":[104,224,160,24],"source":"dom"},
+  {"token":"FACE_1","type":"FACE","bbox":[900,80,120,140],"source":"face"}],
+ "vault_keys":["VAULT.NAME","VAULT.EMAIL","VAULT.PHONE"],"screenshot_jpeg_b64":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP"}

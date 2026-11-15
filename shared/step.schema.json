@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veilsight.invalid/step.schema.json",
+  "title": "StepMessage",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/StepRequest"
+    },
+    {
+      "$ref": "#/$defs/StepResponse"
+    }
+  ],
+  "$defs": {
+    "PiiType": {
+      "title": "PiiType",
+      "type": "string",
+      "enum": [
+        "PERSON",
+        "EMAIL",
+        "PHONE",
+        "AADHAAR",
+        "PAN",
+        "CARD",
+        "CVV",
+        "CARD_EXPIRY",
+        "IFSC",
+        "UPI",
+        "BANK_ACCOUNT",
+        "IP",
+        "DOB",
+        "ADDRESS",
+        "PINCODE",
+        "PASSWORD",
+        "OTP",
+        "FACE",
+        "OTHER"
+      ]
+    },
+    "VaultKey": {
+      "title": "VaultKey",
+      "type": "string",
+      "enum": [
+        "VAULT.NAME",
+        "VAULT.EMAIL",
+        "VAULT.PHONE",
+        "VAULT.DOB",
+        "VAULT.ADDRESS",
+        "VAULT.PINCODE",
+        "VAULT.PAN",
+        "VAULT.AADHAAR"
+      ]
+    },
+    "BBox": {
+      "title": "BBox",
+      "description": "[x, y, w, h] in screenshot pixels",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "ActionType": {
+      "title": "ActionType",
+      "type": "string",
+      "enum": [
+        "click",
+        "type",
+        "select",
+        "scroll",
+        "navigate",
+        "wait",
+        "done",
+        "ask_user"
+      ]
+    },
+    "Action": {
+      "title": "Action",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/ActionType"
+        },
+        "element_id": {
+          "type": "string",
+          "pattern": "^e[0-9]{1,5}$"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "result"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "result": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
+    "Page": {
+      "title": "Page",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url_origin",
+        "title",
+        "viewport"
+      ],
+      "properties": {
+        "url_origin": {
+          "type": "string",
+          "pattern": "^https?://[^/?#\\s]+$",
+          "maxLength": 300
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "viewport": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "ElementOut": {
+      "title": "ElementOut",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "label",
+        "text",
+        "bbox",
+        "sensitive",
+        "editable"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^e[0-9]{1,5}$"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bbox": {
+          "$ref": "#/$defs/BBox"
+        },
+        "sensitive": {
+          "type": "boolean"
+        },
+        "editable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Redaction": {
+      "title": "Redaction",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "type",
+        "bbox",
+        "source"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^([A-Z_]+_[0-9]{1,4}|VAULT\\.[A-Z]+)$"
+        },
+        "type": {
+          "$ref": "#/$defs/PiiType"
+        },
+        "bbox": {
+          "$ref": "#/$defs/BBox"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "dom",
+            "ocr",
+            "face"
+          ]
+        }
+      }
+    },
+    "StepRequest": {
+      "title": "StepRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "goal",
+        "step",
+        "history",
+        "page",
+        "elements",
+        "redactions",
+        "vault_keys",
+        "screenshot_jpeg_b64"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 25
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryEntry"
+          },
+          "maxItems": 25
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ElementOut"
+          },
+          "maxItems": 400
+        },
+        "redactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Redaction"
+          },
+          "maxItems": 500
+        },
+        "vault_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VaultKey"
+          },
+          "uniqueItems": true,
+          "maxItems": 8
+        },
+        "screenshot_jpeg_b64": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 6000000
+        }
+      }
+    },
+    "StepResponse": {
+      "title": "StepResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "reasoning": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

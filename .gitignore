@@ -1,1 +1,17 @@
 .superpowers/
+node_modules/
+dist/
+extension/public/models/
+extension/test-results/
+extension/playwright-report/
+extension/.vitest-attachments/
+eval/out/
+eval/data/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.onnx
+target/
+*.zip
