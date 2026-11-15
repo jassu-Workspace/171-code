@@ -39,6 +39,10 @@ const NON_TEXT_INPUTS = new Set(['button', 'submit', 'reset', 'checkbox', 'radio
 
 /** Text-node layout of each run, kept in the content script so rects can be computed later. */
 const runNodes = new Map<string, { node: Text; start: number }[]>();
+/** Element ids of the last snapshot. A map (not a selector) so elements inside shadow roots resolve too. */
+const idToElement = new Map<string, Element>();
+
+export const elementById = (id: string): Element | undefined => idToElement.get(id);
 
 const toBox = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
 
@@ -162,6 +166,7 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
       if (elements.length < MAX_ELEMENTS && el.matches(INTERACTIVE) && isVisible(el, win)) {
         const id = `e${elements.length + 1}`;
         el.setAttribute(ID_ATTR, id);
+        idToElement.set(id, el);
         elements.push({
           id,
           role: implicitRole(el),
@@ -224,5 +229,7 @@ export function rectsForRange(runId: string, start: number, end: number): Box[] 
 
 export function cleanupSnapshot(doc: Document): void {
   for (const el of Array.from(doc.querySelectorAll(`[${ID_ATTR}]`))) el.removeAttribute(ID_ATTR);
+  for (const el of idToElement.values()) el.removeAttribute(ID_ATTR);
+  idToElement.clear();
   runNodes.clear();
 }
