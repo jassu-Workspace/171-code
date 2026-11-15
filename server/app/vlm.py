@@ -29,6 +29,8 @@ class OpenAICompatVlm:
     """Any OpenAI-compatible server: vLLM in production, Ollama/llama.cpp for laptop dev."""
 
     def __init__(self, settings: Settings, http_client: httpx2.AsyncClient | None = None) -> None:
+        if settings.vlm_base_url is None:
+            raise ValueError("vlm_base_url is required for the OpenAI-compatible provider")
         self.model = settings.vlm_model
         self.client = openai.AsyncOpenAI(
             base_url=str(settings.vlm_base_url),

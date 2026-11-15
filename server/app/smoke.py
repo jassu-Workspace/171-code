@@ -13,7 +13,7 @@ from .vlm import OpenAICompatVlm
 
 
 async def main(req: StepRequest) -> None:
-    settings = Settings(api_key=SecretStr("unused-for-smoke"))  # type: ignore[call-arg]
+    settings = Settings(api_key=SecretStr("unused-for-smoke"))
     resp = validate_action(await OpenAICompatVlm(settings).next_action(req), req)
     print(resp.model_dump_json(exclude_none=True, indent=2))
 

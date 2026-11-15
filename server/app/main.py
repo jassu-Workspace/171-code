@@ -119,10 +119,19 @@ def create_app(settings: Settings, vlm: Vlm) -> FastAPI:
     return app
 
 
-def create_default_app() -> FastAPI:
-    """Production entrypoint: `uvicorn --factory app.main:create_default_app`. Config from VEILSIGHT_* env."""
+def build_vlm(settings: Settings) -> Vlm:
+    """The planner backend selected by VEILSIGHT_VLM_PROVIDER."""
+    if settings.vlm_provider == "clef":
+        from .clef import ClefVlm
+
+        return ClefVlm(settings)
     from .vlm import OpenAICompatVlm
 
+    return OpenAICompatVlm(settings)
+
+
+def create_default_app() -> FastAPI:
+    """Production entrypoint: `uvicorn --factory app.main:create_default_app`. Config from VEILSIGHT_* env."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = Settings()  # type: ignore[call-arg]  # required fields come from the environment
-    return create_app(settings, OpenAICompatVlm(settings))
+    return create_app(settings, build_vlm(settings))
