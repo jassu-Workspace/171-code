@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
@@ -5,12 +6,23 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ClefModel = Literal["clef-flash", "clef"]
 
+# server/.env, wherever uvicorn is started from.
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+
 
 class Settings(BaseSettings):
     """All config comes from VEILSIGHT_* environment variables."""
 
+    # Real environment variables win over server/.env. Empty values (unfilled placeholders) count as missing.
     # hide_input_in_errors: a misconfigured start must not print the API keys into logs.
-    model_config = SettingsConfigDict(env_prefix="VEILSIGHT_", extra="ignore", hide_input_in_errors=True)
+    model_config = SettingsConfigDict(
+        env_prefix="VEILSIGHT_",
+        env_file=ENV_FILE,
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
 
     # Planner backend: an OpenAI-compatible server (vLLM, Ollama) or Cloudflare Workers AI Clef.
     vlm_provider: Literal["openai", "clef"] = "openai"

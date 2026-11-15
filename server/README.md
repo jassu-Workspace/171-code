@@ -13,14 +13,12 @@ Two planner backends, chosen by `VEILSIGHT_VLM_PROVIDER`:
 
 1. Cloudflare dashboard → **Workers AI** → **Use REST API** → **Create a Workers AI API Token**; copy the
    token and the **Account ID**.
-2. PowerShell, from `server/`:
+2. Put them in `server/.env` (git-ignored; copy `.env.example` if it is missing): `VEILSIGHT_CF_ACCOUNT_ID`,
+   `VEILSIGHT_CF_API_TOKEN`, and your extension ID in `VEILSIGHT_ALLOWED_ORIGINS`. `VEILSIGHT_API_KEY` is the
+   key you also paste into the extension's Settings tab. Real environment variables override the file.
+3. From `server/`:
 
-```powershell
-$env:VEILSIGHT_VLM_PROVIDER="clef"
-$env:VEILSIGHT_CF_ACCOUNT_ID="<account id>"
-$env:VEILSIGHT_CF_API_TOKEN="<workers ai token>"
-$env:VEILSIGHT_API_KEY="<long random key the extension will send>"
-$env:VEILSIGHT_ALLOWED_ORIGINS='["chrome-extension://<your-extension-id>"]'
+```bash
 uv run uvicorn --factory app.main:create_default_app --port 8080
 ```
 

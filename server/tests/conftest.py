@@ -35,6 +35,12 @@ class FakeVlm:
         return item
 
 
+@pytest.fixture(autouse=True)
+def _no_real_env_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests must not pick up the developer's server/.env (real tokens, other provider)."""
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+
+
 @pytest.fixture
 def settings() -> Settings:
     return Settings(

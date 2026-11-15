@@ -1,3 +1,6 @@
+import tempfile
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -5,6 +8,10 @@ from app.clef import ClefVlm
 from app.main import build_vlm
 from app.settings import Settings
 from app.vlm import OpenAICompatVlm
+
+
+def _tmp_env() -> Path:
+    return Path(tempfile.mkdtemp()) / ".env"
 
 
 def test_default_provider_is_openai_and_needs_base_url() -> None:
@@ -45,3 +52,35 @@ def test_config_errors_never_echo_secret_values() -> None:
         Settings(api_key="super-secret-key-value", vlm_provider="clef", cf_api_token="cf-secret-token")  # type: ignore[arg-type]
     assert "super-secret-key-value" not in str(e.value)
     assert "cf-secret-token" not in str(e.value)
+
+
+def test_settings_load_from_an_env_file() -> None:
+    env = _tmp_env()
+    env.write_text(
+        "VEILSIGHT_VLM_PROVIDER=clef\n"
+        "VEILSIGHT_CF_ACCOUNT_ID=abc123\n"
+        "VEILSIGHT_CF_API_TOKEN=tok\n"
+        "VEILSIGHT_API_KEY=kkkkkkkkkkkkkkkkkkkk\n"
+        'VEILSIGHT_ALLOWED_ORIGINS=["chrome-extension://abcdefghijklmnop"]\n',
+        encoding="utf-8",
+    )
+    s = Settings(_env_file=env)  # type: ignore[call-arg]
+    assert s.vlm_provider == "clef"
+    assert s.cf_account_id == "abc123"
+    assert s.allowed_origins == ["chrome-extension://abcdefghijklmnop"]
+
+
+def test_empty_placeholders_in_env_file_mean_missing() -> None:
+    env = _tmp_env()
+    env.write_text(
+        "VEILSIGHT_VLM_PROVIDER=clef\nVEILSIGHT_CF_ACCOUNT_ID=\nVEILSIGHT_CF_API_TOKEN=\nVEILSIGHT_API_KEY=kkkkkkkkkk\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValidationError, match="cf_account_id is required"):
+        Settings(_env_file=env)  # type: ignore[call-arg]
+
+
+def test_default_env_file_is_the_server_folder() -> None:
+    from app.settings import ENV_FILE
+
+    assert ENV_FILE == Path(__file__).resolve().parents[1] / ".env"
