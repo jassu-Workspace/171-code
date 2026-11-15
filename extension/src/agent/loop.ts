@@ -1,0 +1,172 @@
+import type { ExecResult, ResolvedAction } from '../content/execute';
+import type { PageSnapshot } from '../content/snapshot';
+import { StepTimer, type StepMetrics } from '../metrics/metrics';
+import { MAX_STEPS, checkAction, type Verdict } from '../policy/policy';
+import { rehydrate } from '../policy/rehydrate';
+import { findLeaks, type LeakHit } from '../redact/leak-gate';
+import { buildStepRequest } from '../redact/payload';
+import { TokenMap, type Vault } from '../redact/tokens';
+import type { Box } from '../shared/geometry';
+import type { Action, HistoryEntry, Redaction, StepRequest, StepResponse } from '../shared/step';
+import { cssToFrame, toDetections, type Detection, type SpanStage } from '../worker/analyze';
+
+export type Redacted = { jpegB64: string; preview: Blob; redactions: Redaction[]; scale: number };
+
+/** Everything the loop touches outside itself. The panel wires the real ones; tests fake them. */
+export type AgentDeps = {
+  snapshot(): Promise<PageSnapshot>;
+  scroll(): Promise<[number, number]>;
+  capture(): Promise<ImageBitmap>;
+  /** Worker analysis. Must not consume `frame` (the panel sends the worker a copy). */
+  spans(frame: ImageBitmap, snap: PageSnapshot, goal: string): Promise<SpanStage>;
+  rects(spans: { runId: string; start: number; end: number }[]): Promise<Box[][]>;
+  redact(frame: ImageBitmap, dets: Detection[], tokens: TokenMap): Promise<Redacted>;
+  send(req: StepRequest, signal: AbortSignal): Promise<StepResponse>;
+  execute(a: ResolvedAction): Promise<ExecResult>;
+  navigate(url: string): Promise<void>;
+  settle(): Promise<void>;
+  confirm(reason: string, a: Action): Promise<boolean>;
+  askUser(message: string): Promise<string | null>;
+  modelBytes: number;
+};
+
+export type AgentEvent =
+  | { kind: 'step'; n: number; preview: Blob; request: StepRequest; metrics: StepMetrics }
+  | { kind: 'action'; n: number; action: Action; verdict: Verdict }
+  | { kind: 'needs_user'; reason: string }
+  | { kind: 'blocked'; reason: string; leaks?: LeakHit[] }
+  | { kind: 'error'; message: string };
+
+export type TaskResult = { status: 'done' | 'stopped' | 'blocked' | 'failed'; summary: string; steps: number };
+
+const MAX_REJECTIONS = 3;
+
+class Stop extends Error {
+  constructor(readonly result: Omit<TaskResult, 'steps'>) {
+    super(result.summary);
+  }
+}
+
+const sameScroll = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1];
+const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+
+/**
+ * One task: observe → redact → leak-gate → plan (server) → policy → rehydrate → act, up to 25 steps.
+ * Fails closed: any analysis error, stale frame or leak ends the task before anything is sent.
+ */
+export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, signal: AbortSignal): AsyncGenerator<AgentEvent, TaskResult> {
+  const tokens = new TokenMap(vault);
+  const sessionId = crypto.randomUUID();
+  const history: HistoryEntry[] = [];
+  let currentGoal = goal;
+  let rejections = 0;
+  let step = 0;
+  const checkAbort = () => {
+    if (signal.aborted) throw new Stop({ status: 'stopped', summary: 'stopped by user' });
+  };
+
+  try {
+    for (; step < MAX_STEPS; step++) {
+      checkAbort();
+      const timer = new StepTimer();
+
+      // Observe. A frame is valid only if the page did not scroll between snapshot and capture.
+      let snap = await deps.snapshot();
+      let frame = await deps.capture();
+      if (!sameScroll(await deps.scroll(), snap.scroll)) {
+        snap = await deps.snapshot();
+        frame = await deps.capture();
+        if (!sameScroll(await deps.scroll(), snap.scroll)) throw new Stop({ status: 'failed', summary: 'page kept moving; nothing was sent' });
+      }
+      timer.mark('observe');
+
+      let stage: SpanStage;
+      try {
+        stage = await deps.spans(frame, snap, currentGoal);
+      } catch (e) {
+        throw new Stop({ status: 'failed', summary: `on-device analysis failed (${errText(e)}); nothing was sent` });
+      }
+      timer.mark('analyze');
+      const runHits = stage.hits.filter((h) => h.sourceKind === 'run');
+      const rects = await deps.rects(runHits.map((h) => ({ runId: h.sourceId, start: h.start, end: h.end })));
+      const dets = toDetections(stage, rects, snap);
+      const red = await deps.redact(frame, dets, tokens);
+      timer.mark('redact');
+
+      const req = buildStepRequest({
+        sessionId, goal: currentGoal, step, history, snap, stage, tokens,
+        jpegB64: red.jpegB64, redactions: red.redactions,
+        cssToOut: snap.dpr * cssToFrame(snap, stage.frame.w) * red.scale,
+      });
+      const leaks = findLeaks(JSON.stringify(req), tokens.secrets());
+      if (leaks.length > 0) {
+        yield { kind: 'blocked', reason: 'personal data survived redaction; request not sent', leaks };
+        throw new Stop({ status: 'blocked', summary: 'blocked by leak gate; nothing was sent' });
+      }
+      timer.mark('gate');
+      checkAbort();
+
+      let resp: StepResponse;
+      try {
+        resp = await deps.send(req, signal);
+      } catch (e) {
+        checkAbort();
+        throw new Stop({ status: 'failed', summary: `planner error: ${errText(e)}` });
+      }
+      timer.mark('server');
+      yield { kind: 'step', n: step + 1, preview: red.preview, request: req, metrics: await timer.done(deps.modelBytes, stage.ep) };
+
+      const action = resp.action;
+      const verdict = checkAction(action, snap, step);
+      yield { kind: 'action', n: step + 1, action, verdict };
+
+      if (action.type === 'done') return { status: 'done', summary: action.message ?? 'done', steps: step + 1 };
+      if (action.type === 'ask_user') {
+        const answer = await deps.askUser(action.message ?? 'The agent needs your input.');
+        if (answer === null) throw new Stop({ status: 'stopped', summary: 'waiting for your input' });
+        currentGoal = `${goal}\nUser said: ${answer}`;
+        history.push({ action, result: 'user answered' });
+        continue;
+      }
+      if (verdict.kind === 'reject') {
+        history.push({ action, result: `rejected by client: ${verdict.reason}`.slice(0, 300) });
+        if (++rejections >= MAX_REJECTIONS) throw new Stop({ status: 'failed', summary: 'planner kept proposing unsafe actions' });
+        continue;
+      }
+      rejections = 0;
+      if (verdict.kind === 'confirm' && !(await deps.confirm(verdict.reason, action))) {
+        history.push({ action, result: 'declined by user' });
+        continue;
+      }
+
+      const resolved: ResolvedAction = { ...action };
+      if (action.type === 'type' || action.type === 'select') {
+        const target = snap.elements.find((e) => e.id === action.element_id)!;
+        const r = rehydrate(action.text ?? '', target, tokens);
+        if (r.kind === 'needs_user') {
+          yield { kind: 'needs_user', reason: r.reason };
+          history.push({ action, result: `needs user: ${r.reason}`.slice(0, 300) });
+          continue;
+        }
+        resolved.value = r.value;
+      }
+
+      let result: ExecResult;
+      if (action.type === 'navigate' && action.url) {
+        await deps.navigate(action.url);
+        result = { ok: true };
+      } else {
+        result = await deps.execute(resolved);
+      }
+      history.push({ action, result: result.ok ? 'ok' : `error: ${result.error}`.slice(0, 300) });
+      await deps.settle();
+    }
+    return { status: 'failed', summary: `step limit ${MAX_STEPS} reached`, steps: step };
+  } catch (e) {
+    if (e instanceof Stop) return { ...e.result, steps: step };
+    yield { kind: 'error', message: errText(e) };
+    return { status: 'failed', summary: errText(e), steps: step };
+  } finally {
+    tokens.clear();
+  }
+}

@@ -61,5 +61,6 @@ describe('executeAction', () => {
     document.body.innerHTML = '<label>Size <select><option>S</option></select></label>';
     const r = await executeAction({ type: 'select', element_id: idOf((l) => l.startsWith('Size')), value: 'XL' }, document, window);
     expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain('XL');
   });
 });

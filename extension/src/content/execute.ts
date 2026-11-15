@@ -59,7 +59,8 @@ function typeInto(el: HTMLElement, value: string, doc: Document): ExecResult {
 function selectOption(el: HTMLSelectElement, value: string): ExecResult {
   const want = value.trim().toLowerCase();
   const opt = Array.from(el.options).find((o) => o.value.toLowerCase() === want || o.text.trim().toLowerCase() === want);
-  if (!opt) return fail(`no option matching "${value}"`);
+  // Error text goes back to the server in history: never include the (rehydrated) value.
+  if (!opt) return fail('no matching option');
   el.value = opt.value;
   el.dispatchEvent(new Event('input', { bubbles: true }));
   el.dispatchEvent(new Event('change', { bubbles: true }));
