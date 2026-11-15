@@ -10,12 +10,12 @@ const el = (id: string, over: Partial<ElementInfo> = {}): ElementInfo => ({
 });
 
 const snap = (over: Partial<PageSnapshot> = {}): PageSnapshot => ({
-  url_origin: 'https://bank.example', title: 'Profile of Priya Sharma', viewport: [1280, 720], dpr: 1, scroll: [0, 0],
+  url_origin: 'https://bank.example', title: 'Profile of Priya Sharma', viewport: [1280, 720], dpr: 1, scroll: [0, 0], state: { scroll: [0, 0], epoch: 0, zoom: [1, 0, 0] }, 
   elements: [], runs: [], opaque: [], ...over,
 });
 
 const stage = (hits: SpanHit[]): SpanStage => ({
-  hits, faces: [], ocr: [], frame: { w: 1280, h: 720 }, timings: { faces: 0, ocr: 0, ner: 0, rules: 0 }, ep: {},
+  hits, faces: [], ocr: [], unread: [], frame: { w: 1280, h: 720 }, timings: { faces: 0, ocr: 0, ner: 0, rules: 0 }, ep: {},
 });
 
 const hit = (sourceKind: SpanHit['sourceKind'], sourceId: string, field: SpanHit['field'], text: string, value: string, type: SpanHit['type']): SpanHit => {

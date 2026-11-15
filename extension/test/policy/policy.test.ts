@@ -10,7 +10,7 @@ const el = (id: string, over: Partial<ElementInfo> = {}): ElementInfo => ({
 });
 
 const snap: PageSnapshot = {
-  url_origin: 'https://shop.example', title: 't', viewport: [1280, 720], dpr: 1, scroll: [0, 0], runs: [], opaque: [],
+  url_origin: 'https://shop.example', title: 't', viewport: [1280, 720], dpr: 1, scroll: [0, 0], state: { scroll: [0, 0], epoch: 0, zoom: [1, 0, 0] },  runs: [], opaque: [],
   elements: [
     el('e1', { label: 'Search', inputType: 'search' }),
     el('e2', { label: 'Email', domType: 'EMAIL' }),
@@ -63,18 +63,35 @@ describe('rehydrate', () => {
     expect(rehydrate('⟦VAULT.EMAIL⟧', byId('e1'), tokens).kind).toBe('needs_user');
   });
   it('allows a vault email into an autocomplete=email field', () => {
-    expect(rehydrate('⟦VAULT.EMAIL⟧', byId('e2'), tokens)).toEqual({ kind: 'ok', value: 'priya@example.in' });
+    expect(rehydrate('⟦VAULT.EMAIL⟧', byId('e2'), tokens)).toMatchObject({ kind: 'ok', value: 'priya@example.in' });
   });
   it('allows by label when the field has no DOM type', () => {
-    expect(rehydrate('⟦VAULT.EMAIL⟧', byId('e3'), tokens)).toEqual({ kind: 'ok', value: 'priya@example.in' });
+    expect(rehydrate('⟦VAULT.EMAIL⟧', byId('e3'), tokens)).toMatchObject({ kind: 'ok', value: 'priya@example.in' });
+  });
+  it('never echoes the raw page label in its reason (I3)', () => {
+    const t = new TokenMap({ EMAIL: 'priya@example.in' });
+    const r = rehydrate('⟦VAULT.EMAIL⟧', { ...byId('e1'), label: 'Search Ramesh Kumar' }, t);
+    expect(r.kind === 'needs_user' ? r.reason : '').not.toMatch(/Ramesh/);
+  });
+  it('PERSON only goes into real name fields (I9)', () => {
+    for (const label of ['Username', 'Company name', 'Search by name', 'File name']) {
+      expect(rehydrate('⟦VAULT.NAME⟧', { ...byId('e1'), label }, tokens).kind, label).toBe('needs_user');
+    }
+    for (const label of ['Full name', 'Name', 'First name', 'Your name']) {
+      expect(rehydrate('⟦VAULT.NAME⟧', { ...byId('e1'), label }, tokens).kind, label).toBe('ok');
+    }
+  });
+  it('reports which vault keys a value used (I9)', () => {
+    const r = rehydrate('⟦VAULT.EMAIL⟧', byId('e2'), tokens);
+    expect(r.kind === 'ok' ? r.vaultKeys : null).toEqual(['EMAIL']);
   });
   it('passes plain text through and rejects unknown tokens', () => {
-    expect(rehydrate('wireless mouse', byId('e1'), tokens)).toEqual({ kind: 'ok', value: 'wireless mouse' });
+    expect(rehydrate('wireless mouse', byId('e1'), tokens)).toMatchObject({ kind: 'ok', value: 'wireless mouse' });
     expect(rehydrate('⟦EMAIL_9⟧', byId('e2'), tokens).kind).toBe('needs_user');
   });
   it('rehydrates a page-detected token back into its own type of field', () => {
     const t = new TokenMap({});
     const tok = t.tokenFor('ravi@x.org', 'EMAIL', 'e2');
-    expect(rehydrate(`${tok}`, byId('e2'), t)).toEqual({ kind: 'ok', value: 'ravi@x.org' });
+    expect(rehydrate(`${tok}`, byId('e2'), t)).toMatchObject({ kind: 'ok', value: 'ravi@x.org' });
   });
 });

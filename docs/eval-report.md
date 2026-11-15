@@ -9,7 +9,7 @@ Context accuracy (task success on real tasks) comes from `npx playwright test e2
 |---|---|---|
 | Detection recall (any redaction covers it) | 0.988 | PASS (target >= 0.95) |
 | Typed recall (same PII type) | 0.964 | — |
-| Redaction precision (redactions that hit real PII) | 0.967 | PASS (target >= 0.9) |
+| Redaction precision (redactions that hit real PII) | 0.985 | PASS (target >= 0.9) |
 
 | Class | Recall | Detected / total |
 |---|---|---|
@@ -31,9 +31,9 @@ Context accuracy (task success on real tasks) comes from `npx playwright test e2
 
 | Metric | Value | Verdict |
 |---|---|---|
-| Pixel precision | 0.835 | — |
+| Pixel precision | 0.834 | — |
 | Pixel recall | 0.978 | — |
-| Mean IoU | 0.821 | PASS (target >= 0.8) |
+| Mean IoU | 0.820 | PASS (target >= 0.8) |
 | Leaked values in requests | 0 | PASS (target == 0) |
 
 ## Client resources — 20%
@@ -44,5 +44,5 @@ On-device models: 50.34 MB (YuNet 0.23, PP-OCRv5 det 4.83 + rec 16.53, BERT-smal
 
 | Metric | Value | Verdict |
 |---|---|---|
-| Client time to request (p50, warm) | 460.000 ms | FAIL (target <= 400) |
-| Full step incl. planner (p50, fake planner) | 567.000 ms | PASS (target <= 3000) |
+| Client time to request (p50, warm) | 441.000 ms | FAIL (target <= 400) |
+| Full step incl. planner (p50, fake planner) | 542.000 ms | PASS (target <= 3000) |

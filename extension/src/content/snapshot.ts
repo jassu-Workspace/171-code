@@ -18,12 +18,15 @@ export type ElementInfo = {
 /** `blockTag`: tag of the block container (label, button, p, …), so UI chrome can be told from content. */
 export type TextRun = { id: string; text: string; rects: Box[]; blockTag: string };
 export type OpaqueRegion = { id: string; kind: 'img' | 'canvas' | 'video' | 'svg' | 'iframe' | 'pdf'; bbox: Box };
+/** What must not change between snapshot, capture and rect lookup for the boxes to stay valid. */
+export type FrameState = { scroll: [number, number]; epoch: number; zoom: [number, number, number] };
 export type PageSnapshot = {
   url_origin: string;
   title: string;
   viewport: [number, number];
   dpr: number;
   scroll: [number, number];
+  state: FrameState;
   elements: ElementInfo[];
   runs: TextRun[];
   opaque: OpaqueRegion[];
@@ -31,6 +34,39 @@ export type PageSnapshot = {
 
 export const ID_ATTR = 'data-veilsight-id';
 const MAX_ELEMENTS = 2000;
+/** Detection sees the whole value (payload copies are truncated later). */
+const MAX_VALUE_CHARS = 10_000;
+
+export class StaleError extends Error {
+  override name = 'StaleError';
+}
+
+let epoch = 0;
+let tracking = false;
+const bump = () => {
+  epoch++;
+};
+
+/** Count every DOM, text, scroll (any element), input and resize change after the first snapshot. */
+function trackEpoch(doc: Document, win: Window): void {
+  if (tracking) return;
+  tracking = true;
+  new MutationObserver(bump).observe(doc, { childList: true, characterData: true, subtree: true });
+  for (const type of ['scroll', 'input', 'change']) doc.addEventListener(type, bump, { capture: true, passive: true });
+  win.addEventListener('resize', bump, { passive: true });
+  win.visualViewport?.addEventListener('resize', bump, { passive: true });
+  win.visualViewport?.addEventListener('scroll', bump, { passive: true });
+}
+
+export function frameState(win: Window): FrameState {
+  const vv = win.visualViewport;
+  return { scroll: [win.scrollX, win.scrollY], epoch, zoom: vv ? [vv.scale, vv.offsetLeft, vv.offsetTop] : [1, 0, 0] };
+}
+
+export type SnapshotOptions = {
+  /** Closed shadow roots are reachable only through extension APIs (chrome.dom / openOrClosedShadowRoot). */
+  shadowRootOf?: (el: Element) => ShadowRoot | null;
+};
 const INTERACTIVE =
   'a[href],button,input:not([type=hidden]),select,textarea,summary,[contenteditable=""],[contenteditable=true],[onclick],' +
   '[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=option],[role=combobox],[role=textbox],[role=switch]';
@@ -39,7 +75,7 @@ const SECRET_TYPES: ReadonlySet<PiiType> = new Set(['PASSWORD', 'CARD', 'CVV', '
 const NON_TEXT_INPUTS = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'image', 'file', 'range', 'color']);
 
 /** Text-node layout of each run, kept in the content script so rects can be computed later. */
-const runNodes = new Map<string, { node: Text; start: number }[]>();
+const runNodes = new Map<string, { node: Text; start: number; len: number; rects: Box[] }[]>();
 /** Element ids of the last snapshot. A map (not a selector) so elements inside shadow roots resolve too. */
 const idToElement = new Map<string, Element>();
 
@@ -103,6 +139,9 @@ function valueOf(el: Element): string {
   return '';
 }
 
+const isFormControl = (el: Element) =>
+  el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+
 function formHasSecret(el: Element): boolean {
   const form = el.closest('form');
   if (!form) return false;
@@ -133,8 +172,10 @@ function blockAncestor(node: Node, win: Window): Element | null {
 }
 
 /** Visible elements, text runs and opaque regions of the current viewport. Tags interactive nodes with `data-veilsight-id`. */
-export function snapshotPage(doc: Document, win: Window): PageSnapshot {
+export function snapshotPage(doc: Document, win: Window, opts: SnapshotOptions = {}): PageSnapshot {
   cleanupSnapshot(doc);
+  trackEpoch(doc, win);
+  const shadowRootOf = opts.shadowRootOf ?? ((el: Element) => el.shadowRoot);
   const elements: ElementInfo[] = [];
   const opaque: OpaqueRegion[] = [];
   const groups = new Map<Element | null, { node: Text; start: number }[]>();
@@ -159,7 +200,8 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
         continue;
       }
       const el = n as Element;
-      if (el.shadowRoot) visit(el.shadowRoot);
+      const sr = shadowRootOf(el);
+      if (sr) visit(sr);
       const kind = opaqueKind(el);
       if (kind && isVisible(el, win)) {
         opaque.push({ id: `o${opaque.length + 1}`, kind, bbox: toBox(el.getBoundingClientRect()) });
@@ -173,7 +215,8 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
           role: implicitRole(el),
           tag: el.tagName.toLowerCase(),
           label: labelOf(el),
-          text: clean(el instanceof HTMLElement && !editableOf(el) ? el.innerText : valueOf(el), 500),
+          // Form controls always expose their value (readonly/disabled ones too); other elements their text.
+          text: isFormControl(el) || editableOf(el) ? valueOf(el).slice(0, MAX_VALUE_CHARS) : clean((el as HTMLElement).innerText ?? '', 500),
           value: valueOf(el),
           bbox: toBox(el.getBoundingClientRect()),
           editable: editableOf(el),
@@ -190,12 +233,9 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
   const runs: TextRun[] = [];
   for (const [block, nodes] of groups) {
     const id = `r${runs.length + 1}`;
-    runNodes.set(id, nodes);
-    const rects = nodes.flatMap(({ node }) => {
-      const r = doc.createRange();
-      r.selectNodeContents(node);
-      return Array.from(r.getClientRects(), toBox);
-    });
+    const measured = nodes.map(({ node, start }) => ({ node, start, len: node.data.length, rects: nodeRects(node) }));
+    runNodes.set(id, measured);
+    const rects = measured.flatMap((m) => m.rects);
     runs.push({ id, text: groupText.get(block) ?? '', rects, blockTag: block?.tagName.toLowerCase() ?? 'body' });
   }
 
@@ -205,20 +245,37 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
     viewport: [win.innerWidth, win.innerHeight],
     dpr: win.devicePixelRatio,
     scroll: [win.scrollX, win.scrollY],
+    state: frameState(win),
     elements,
     runs,
     opaque,
   };
 }
 
-/** Viewport rects (CSS px) covering characters [start, end) of a text run from the last snapshot. */
+function nodeRects(node: Text): Box[] {
+  const r = node.ownerDocument.createRange();
+  r.selectNodeContents(node);
+  return Array.from(r.getClientRects(), toBox);
+}
+
+const sameRects = (a: Box[], b: Box[]) =>
+  a.length === b.length && a.every((x, i) => {
+    const y = b[i]!;
+    return Math.abs(x.x - y.x) < 0.5 && Math.abs(x.y - y.y) < 0.5 && Math.abs(x.w - y.w) < 0.5 && Math.abs(x.h - y.h) < 0.5;
+  });
+
+/**
+ * Viewport rects (CSS px) covering characters [start, end) of a run from the last snapshot.
+ * Throws StaleError if the run's text or layout changed since then: boxes drawn now would not match the frame.
+ */
 export function rectsForRange(runId: string, start: number, end: number): Box[] {
   const nodes = runNodes.get(runId);
-  if (!nodes) return [];
+  if (!nodes) throw new StaleError(`unknown run ${runId}`);
   const out: Box[] = [];
-  for (const { node, start: s } of nodes) {
+  for (const { node, start: s, len, rects } of nodes) {
+    if (!node.isConnected || node.data.length !== len || !sameRects(nodeRects(node), rects)) throw new StaleError(`run ${runId} changed`);
     const a = Math.max(start, s);
-    const b = Math.min(end, s + node.data.length);
+    const b = Math.min(end, s + len);
     if (a >= b) continue;
     const r = node.ownerDocument.createRange();
     r.setStart(node, a - s);

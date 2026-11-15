@@ -4,7 +4,7 @@ import type { Ep } from '../vision/runtime';
 import type { SpanStage } from './analyze';
 
 export type WorkerRequest =
-  | { kind: 'init'; ortBase: string; modelBase: string }
+  | { kind: 'init'; ortBase: string; modelBase: string; wasmOnly?: boolean }
   | { kind: 'spans'; frame: ImageBitmap; snap: PageSnapshot; goal: string; vault: Vault };
 
 export type WorkerReply =

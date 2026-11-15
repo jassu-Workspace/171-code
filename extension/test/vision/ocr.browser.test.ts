@@ -30,7 +30,8 @@ describe('Ocr.readRegions', () => {
   it('reads card text inside an opaque region', async () => {
     const region = { x: 100, y: 80, w: 560, h: 220 };
     const img = await frameWithText(['4111 1111 1111 1111', 'VALID THRU 08/29', 'PRIYA SHARMA'], region);
-    const lines = await ocr.readRegions(img, [{ id: 'o1', box: region }]);
+    const { lines, unread } = await ocr.readRegions(img, [{ id: 'o1', box: region }]);
+    expect(unread).toEqual([]);
     const text = joined(lines).toUpperCase();
     expect(text.replace(/\s/g, '')).toContain('4111');
     expect(text).toContain('VALID');
@@ -45,13 +46,14 @@ describe('Ocr.readRegions', () => {
   it('reads an email that the rule detector then finds', async () => {
     const region = { x: 700, y: 300, w: 520, h: 160 };
     const img = await frameWithText(['Invoice #INV-2291', 'billing@acme.in'], region);
-    const text = joined(await ocr.readRegions(img, [{ id: 'o2', box: region }]));
+    const text = joined((await ocr.readRegions(img, [{ id: 'o2', box: region }])).lines);
     expect(findPatternPii(text).some((s) => s.type === 'EMAIL')).toBe(true);
   });
 
-  it('returns [] for no regions and skips tiny regions', async () => {
+  it('returns nothing for no regions and reports tiny regions as unread', async () => {
     const img = await frameWithText(['x'], { x: 0, y: 0, w: 10, h: 10 });
-    expect(await ocr.readRegions(img, [])).toEqual([]);
-    expect(await ocr.readRegions(img, [{ id: 'o3', box: { x: 0, y: 0, w: 10, h: 8 } }])).toEqual([]);
+    expect(await ocr.readRegions(img, [])).toEqual({ lines: [], unread: [] });
+    // Too small to OCR: not read, but reported so it is boxed whole (fail closed).
+    expect(await ocr.readRegions(img, [{ id: 'o3', box: { x: 0, y: 0, w: 10, h: 8 } }])).toEqual({ lines: [], unread: [{ x: 0, y: 0, w: 10, h: 8 }] });
   });
 });

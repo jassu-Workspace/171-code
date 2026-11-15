@@ -11,7 +11,7 @@ function call(w: Worker, msg: WorkerRequest, transfer: Transferable[] = []): Pro
 }
 
 const snap: PageSnapshot = {
-  url_origin: 'https://bank.example', title: 'Hi', viewport: [320, 200], dpr: 1, scroll: [0, 0],
+  url_origin: 'https://bank.example', title: 'Hi', viewport: [320, 200], dpr: 1, scroll: [0, 0], state: { scroll: [0, 0], epoch: 0, zoom: [1, 0, 0] }, 
   elements: [], runs: [{ id: 'r1', text: 'mail priya@example.in', rects: [], blockTag: 'p' }], opaque: [],
 };
 
@@ -28,6 +28,13 @@ describe('inference worker', () => {
     const reply = await call(w, { kind: 'spans', frame, snap, goal: 'reply', vault: {} }, [frame]);
     expect(reply.kind).toBe('spans');
     if (reply.kind === 'spans') expect(reply.stage.hits.some((h) => h.type === 'EMAIL')).toBe(true);
+    w.terminate();
+  });
+
+  it('init with wasmOnly puts every model on WASM (I8 fallback)', async () => {
+    const w = new Worker(new URL('../../src/worker/index.ts', import.meta.url), { type: 'module' });
+    const ready = await call(w, { kind: 'init', ortBase: ORT_BASE, modelBase: MODEL_BASE, wasmOnly: true });
+    expect(ready.kind === 'ready' && Object.values(ready.ep).every((e) => e === 'wasm')).toBe(true);
     w.terminate();
   });
 

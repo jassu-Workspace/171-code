@@ -30,13 +30,18 @@ test('KYC: fills the form from the vault and submits after confirmation', async 
   };
   const { panel, demo } = await openAgent(extContext, extensionId, server, '/kyc/');
 
+  const asked: string[] = [];
   const status = await runGoal(panel, 'Fill this KYC form with my details and submit', async (p) => {
-    // Submitting a form that contains a password field must be confirmed by the user.
+    // First use of each vault key on this origin is confirmed, then the submit of a form with a password field.
     const dialog = p.getByRole('dialog');
-    await expect(dialog).toBeVisible({ timeout: 90_000 });
-    await expect(dialog).toContainText('passwords, card or OTP');
-    await dialog.getByRole('button', { name: 'Allow once' }).click();
+    while (!asked.some((t) => t.includes('passwords, card or OTP'))) {
+      await expect(dialog).toBeVisible({ timeout: 90_000 });
+      asked.push((await dialog.textContent()) ?? '');
+      await dialog.getByRole('button', { name: 'Allow once' }).click();
+      await expect(dialog).toBeHidden();
+    }
   });
+  expect(asked.filter((t) => /fill your saved/.test(t))).toHaveLength(3);
   expect(status).toMatch(/^DONE/);
   await expect(demo.locator('#name')).toHaveValue(VAULT.NAME);
   await expect(demo.locator('#email')).toHaveValue(VAULT.EMAIL);

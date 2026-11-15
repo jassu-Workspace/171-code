@@ -1,9 +1,17 @@
 import { api } from '../platform/browser';
 import { CONTENT_CHANNEL, type ContentResponse, type Envelope } from '../shared/messages';
 import { executeAction } from './execute';
-import { cleanupSnapshot, rectsForRange, snapshotPage } from './snapshot';
+import { cleanupSnapshot, frameState, rectsForRange, snapshotPage } from './snapshot';
 
 const SETTLE_MS = 300;
+
+type ShadowApis = { dom?: { openOrClosedShadowRoot?(el: Element): ShadowRoot | null } };
+/** Closed shadow roots: chrome.dom on Chrome, element.openOrClosedShadowRoot on Firefox. */
+const shadowRootOf = (el: Element): ShadowRoot | null => {
+  const ff = (el as Element & { openOrClosedShadowRoot?: () => ShadowRoot | null }).openOrClosedShadowRoot;
+  if (typeof ff === 'function') return ff.call(el);
+  return (globalThis.chrome as unknown as ShadowApis | undefined)?.dom?.openOrClosedShadowRoot?.(el) ?? el.shadowRoot;
+};
 const SETTLE_TIMEOUT_MS = 8000;
 
 async function settle(): Promise<void> {
@@ -16,9 +24,9 @@ async function handle(env: Envelope): Promise<ContentResponse> {
   const req = env.req;
   switch (req.kind) {
     case 'snapshot':
-      return { kind: 'snapshot', snap: snapshotPage(document, window) };
-    case 'scroll':
-      return { kind: 'scroll', scroll: [window.scrollX, window.scrollY] };
+      return { kind: 'snapshot', snap: snapshotPage(document, window, { shadowRootOf }) };
+    case 'state':
+      return { kind: 'state', state: frameState(window) };
     case 'getRects':
       return { kind: 'rects', rects: req.spans.map((s) => rectsForRange(s.runId, s.start, s.end)) };
     case 'execute':

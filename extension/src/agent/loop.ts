@@ -1,5 +1,5 @@
 import type { ExecResult, ResolvedAction } from '../content/execute';
-import type { PageSnapshot } from '../content/snapshot';
+import type { FrameState, PageSnapshot } from '../content/snapshot';
 import { StepTimer, type StepMetrics } from '../metrics/metrics';
 import { MAX_STEPS, checkAction, type Verdict } from '../policy/policy';
 import { rehydrate } from '../policy/rehydrate';
@@ -15,7 +15,8 @@ export type Redacted = { jpegB64: string; preview: Blob; redactions: Redaction[]
 /** Everything the loop touches outside itself. The panel wires the real ones; tests fake them. */
 export type AgentDeps = {
   snapshot(): Promise<PageSnapshot>;
-  scroll(): Promise<[number, number]>;
+  /** Scroll, DOM-mutation epoch and pinch-zoom of the target page right now. */
+  frameState(): Promise<FrameState>;
   capture(): Promise<ImageBitmap>;
   /** Worker analysis. Must not consume `frame` (the panel sends the worker a copy). */
   spans(frame: ImageBitmap, snap: PageSnapshot, goal: string, vault: Vault): Promise<SpanStage>;
@@ -47,7 +48,7 @@ class Stop extends Error {
   }
 }
 
-const sameScroll = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1];
+const sameState = (a: FrameState, b: FrameState) => JSON.stringify(a) === JSON.stringify(b);
 const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
 
 /**
@@ -60,6 +61,8 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
   const history: HistoryEntry[] = [];
   let currentGoal = goal;
   let rejections = 0;
+  /** `${origin} ${key}` pairs the user allowed this task (injection defence: the page controls field types). */
+  const vaultAllowed = new Set<string>();
   let step = 0;
   const checkAbort = () => {
     if (signal.aborted) throw new Stop({ status: 'stopped', summary: 'stopped by user' });
@@ -70,14 +73,15 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
       checkAbort();
       const timer = new StepTimer();
 
-      // Observe. A frame is valid only if the page did not scroll between snapshot and capture.
+      // Observe. A frame is valid only if nothing scrolled, mutated or zoomed between snapshot and capture.
       let snap = await deps.snapshot();
       let frame = await deps.capture();
-      if (!sameScroll(await deps.scroll(), snap.scroll)) {
+      if (!sameState(await deps.frameState(), snap.state)) {
         snap = await deps.snapshot();
         frame = await deps.capture();
-        if (!sameScroll(await deps.scroll(), snap.scroll)) throw new Stop({ status: 'failed', summary: 'page kept moving; nothing was sent' });
+        if (!sameState(await deps.frameState(), snap.state)) throw new Stop({ status: 'failed', summary: 'page kept changing; nothing was sent' });
       }
+      if (snap.state.zoom[0] !== 1) throw new Stop({ status: 'failed', summary: 'page is pinch-zoomed; reset zoom and run again (nothing was sent)' });
       timer.mark('observe');
 
       let stage: SpanStage;
@@ -88,7 +92,12 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
       }
       timer.mark('analyze');
       const runHits = stage.hits.filter((h) => h.sourceKind === 'run');
-      const rects = await deps.rects(runHits.map((h) => ({ runId: h.sourceId, start: h.start, end: h.end })));
+      let rects: Box[][];
+      try {
+        rects = await deps.rects(runHits.map((h) => ({ runId: h.sourceId, start: h.start, end: h.end })));
+      } catch (e) {
+        throw new Stop({ status: 'failed', summary: `page changed during analysis (${errText(e)}); nothing was sent` });
+      }
       const dets = toDetections(stage, rects, snap);
       const red = await deps.redact(frame, dets, tokens);
       timer.mark('redact');
@@ -147,6 +156,15 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
           yield { kind: 'needs_user', reason: r.reason };
           history.push({ action, result: `needs user: ${r.reason}`.slice(0, 300) });
           continue;
+        }
+        const fresh = r.vaultKeys.filter((k) => !vaultAllowed.has(`${snap.url_origin} ${k}`));
+        if (fresh.length > 0) {
+          const ok = await deps.confirm(`fill your saved ${fresh.join(', ')} into ${target.id} on ${snap.url_origin}`, action);
+          if (!ok) {
+            history.push({ action, result: 'declined by user' });
+            continue;
+          }
+          for (const k of fresh) vaultAllowed.add(`${snap.url_origin} ${k}`);
         }
         resolved.value = r.value;
       }

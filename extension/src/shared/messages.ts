@@ -1,11 +1,11 @@
 import type { ExecResult, ResolvedAction } from '../content/execute';
-import type { PageSnapshot } from '../content/snapshot';
+import type { FrameState, PageSnapshot } from '../content/snapshot';
 import type { Box } from './geometry';
 
 /** Panel → content script. */
 export type ContentRequest =
   | { kind: 'snapshot' }
-  | { kind: 'scroll' }
+  | { kind: 'state' }
   | { kind: 'getRects'; spans: { runId: string; start: number; end: number }[] }
   | { kind: 'execute'; action: ResolvedAction }
   | { kind: 'settle' }
@@ -13,7 +13,7 @@ export type ContentRequest =
 
 export type ContentResponse =
   | { kind: 'snapshot'; snap: PageSnapshot }
-  | { kind: 'scroll'; scroll: [number, number] }
+  | { kind: 'state'; state: FrameState }
   | { kind: 'rects'; rects: Box[][] }
   | { kind: 'executed'; result: ExecResult }
   | { kind: 'ok' }

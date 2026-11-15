@@ -25,6 +25,8 @@ export type SpanStage = {
   hits: SpanHit[];
   faces: ScoredBox[];
   ocr: OcrLine[];
+  /** Opaque regions OCR did not read: boxed whole. */
+  unread: Box[];
   frame: { w: number; h: number };
   timings: Record<'faces' | 'ocr' | 'ner' | 'rules', number>;
   ep: Record<string, Ep>;
@@ -61,7 +63,9 @@ function segmentsOf(snap: PageSnapshot, ocr: OcrLine[], goal: string): Segment[]
     segs.push({ kind: 'element', id: e.id, field: 'label', text: e.label, ner: false });
     segs.push({ kind: 'element', id: e.id, field: 'text', text: e.text, ner: true });
   }
-  ocr.forEach((l, i) => segs.push({ kind: 'ocr', id: String(i), field: 'text', text: l.text, ner: true }));
+  ocr.forEach((l, i) => {
+    if (!l.lowConfidence) segs.push({ kind: 'ocr', id: String(i), field: 'text', text: l.text, ner: true });
+  });
   let offset = 0;
   return segs
     .filter((s) => s.text.trim())
@@ -93,18 +97,48 @@ async function detectFaces(frame: ImageBitmap, snap: PageSnapshot, k: number, mo
   return nms(all.flat(), 0.3, 500);
 }
 
+const MIN_PROPAGATE_LEN = 3;
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A value found anywhere is PII everywhere: exact-match every detected value (NER finds included) in all
+ * other segments, labels and no-NER runs too, so the same name cannot slip through in a button or label.
+ */
+function propagate(hits: SpanHit[], segs: Segment[]): SpanHit[] {
+  const values = new Map<string, SpanHit>();
+  for (const h of hits) if (h.value.trim().length >= MIN_PROPAGATE_LEN && !values.has(h.value.toLowerCase())) values.set(h.value.toLowerCase(), h);
+  if (values.size === 0) return hits;
+  const out = [...hits];
+  for (const seg of segs) {
+    const taken = out.filter((h) => h.sourceKind === seg.kind && h.sourceId === seg.id && h.field === seg.field);
+    for (const [, src] of values) {
+      const re = new RegExp(`(?<![\\p{L}\\p{N}])${src.value.trim().split(/\s+/).map(escRe).join('\\s+')}(?![\\p{L}\\p{N}])`, 'giu');
+      for (const m of seg.text.matchAll(re)) {
+        const start = m.index;
+        const end = start + m[0].length;
+        if (taken.some((t) => t.start < end && start < t.end)) continue;
+        const hit: SpanHit = { ...src, start, end, sourceKind: seg.kind, sourceId: seg.id, field: seg.field, value: m[0] };
+        taken.push(hit);
+        out.push(hit);
+      }
+    }
+  }
+  return out;
+}
+
 export async function findSpans(frame: ImageBitmap, snap: PageSnapshot, goal: string, models: Models, vault: Vault = {}): Promise<SpanStage> {
   const k = cssToFrame(snap, frame.width);
   const t0 = performance.now();
   let tFaces = 0;
   let tOcr = 0;
-  const [faces, ocr] = await Promise.all([
+  const [faces, ocrResult] = await Promise.all([
     detectFaces(frame, snap, k, models).then((r) => ((tFaces = performance.now() - t0), r)),
     models.ocr
       .readRegions(frame, snap.opaque.map((o) => ({ id: o.id, box: cssToImage(o.bbox, snap.dpr, k) })))
       .then((r) => ((tOcr = performance.now() - t0), r)),
   ]);
 
+  const { lines: ocr, unread } = ocrResult;
   const segs = segmentsOf(snap, ocr, goal);
   const t1 = performance.now();
   const ruleSpans = segs.map((s) => [...findPatternPii(s.text), ...findVaultSpans(s.text, vault)]);
@@ -123,9 +157,10 @@ export async function findSpans(frame: ImageBitmap, snap: PageSnapshot, goal: st
   });
 
   return {
-    hits,
+    hits: propagate(hits, segs),
     faces,
     ocr,
+    unread,
     frame: { w: frame.width, h: frame.height },
     timings: { faces: tFaces, ocr: tOcr, rules: t2 - t1, ner: t3 - t2 },
     ep: { faces: models.faces.ep, ocrDet: models.ocr.ep.det, ocrRec: models.ocr.ep.rec, ner: models.ner.ep },
@@ -150,9 +185,11 @@ export function toDetections(stage: SpanStage, runRects: readonly Box[][], snap:
     } else if (h.sourceKind === 'ocr') {
       const line = stage.ocr[Number(h.sourceId)];
       if (!line || !line.text.length) continue;
+      // Proportional fonts drift from equal-width columns: allow one character of slack each side, within the line.
       const cw = line.box.w / line.text.length;
-      const box = { x: line.box.x + h.start * cw, y: line.box.y, w: (h.end - h.start) * cw, h: line.box.h };
-      dets.push({ ...base, source: 'ocr', box: pad(box, 2, bounds) });
+      const x0 = Math.max(line.box.x, line.box.x + (h.start - 1) * cw);
+      const x1 = Math.min(line.box.x + line.box.w, line.box.x + (h.end + 1) * cw);
+      dets.push({ ...base, source: 'ocr', box: pad({ x: x0, y: line.box.y, w: x1 - x0, h: line.box.h }, 2, bounds) });
     } else if (h.sourceKind === 'element') {
       const slot = elHits.get(h.sourceId) ?? {};
       if (!slot[h.field]) slot[h.field] = h;
@@ -174,6 +211,8 @@ export function toDetections(stage: SpanStage, runRects: readonly Box[][], snap:
     }
     dets.push(d);
   }
+  for (const b of stage.unread) dets.push({ type: 'OTHER', source: 'ocr', score: 1, box: b });
+  for (const l of stage.ocr) if (l.lowConfidence) dets.push({ type: 'OTHER', source: 'ocr', score: l.score, box: l.box });
   for (const f of stage.faces) dets.push({ type: 'FACE', source: 'face', score: f.score, box: { x: f.x, y: f.y, w: f.w, h: f.h } });
   return dets.filter((d) => d.box.w > 0 && d.box.h > 0);
 }

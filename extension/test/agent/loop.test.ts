@@ -11,7 +11,7 @@ const el = (id: string, over: Partial<ElementInfo> = {}): ElementInfo => ({
 });
 
 const SNAP: PageSnapshot = {
-  url_origin: 'https://kyc.example', title: 'KYC', viewport: [1280, 720], dpr: 1, scroll: [0, 0], runs: [], opaque: [],
+  url_origin: 'https://kyc.example', title: 'KYC', viewport: [1280, 720], dpr: 1, scroll: [0, 0], state: { scroll: [0, 0], epoch: 0, zoom: [1, 0, 0] },  runs: [], opaque: [],
   elements: [
     el('e1', { label: 'Start', role: 'button', tag: 'button', editable: false, inputType: null }),
     el('e2', { label: 'Email', domType: 'EMAIL' }),
@@ -19,7 +19,7 @@ const SNAP: PageSnapshot = {
     el('e4', { label: 'Pay now', role: 'button', tag: 'button', editable: false, inputType: null }),
   ],
 };
-const STAGE: SpanStage = { hits: [], faces: [], ocr: [], frame: { w: 1280, h: 720 }, timings: { faces: 1, ocr: 1, ner: 1, rules: 1 }, ep: {} };
+const STAGE: SpanStage = { hits: [], faces: [], ocr: [], unread: [], frame: { w: 1280, h: 720 }, timings: { faces: 1, ocr: 1, ner: 1, rules: 1 }, ep: {} };
 const VAULT = { EMAIL: 'priya@example.in' };
 const frame = {} as ImageBitmap;
 
@@ -28,7 +28,7 @@ function deps(actions: Action[], over: Partial<AgentDeps> = {}) {
   const executed: { action: Action; value?: string }[] = [];
   const d: AgentDeps = {
     snapshot: () => Promise.resolve(structuredClone(SNAP)),
-    scroll: () => Promise.resolve([0, 0]),
+    frameState: () => Promise.resolve({ scroll: [0, 0], epoch: 0, zoom: [1, 0, 0] }),
     capture: () => Promise.resolve(frame),
     spans: () => Promise.resolve(structuredClone(STAGE)),
     rects: (s) => Promise.resolve(s.map(() => [])),
@@ -123,11 +123,62 @@ describe('runTask', () => {
 
   it('stale frame retries once then fails closed', async () => {
     let n = 0;
-    const { d, sent } = deps([], { scroll: () => Promise.resolve([0, ++n * 100]) });
+    const { d, sent } = deps([], { frameState: () => Promise.resolve({ scroll: [0, 0], epoch: ++n, zoom: [1, 0, 0] }) });
     const { result } = await drain(runTask('x', VAULT, d, new AbortController().signal));
     expect(result.status).toBe('failed');
     expect(sent).toHaveLength(0);
     expect(n).toBe(2);
+  });
+
+  it('fails closed when the page is pinch-zoomed (C4)', async () => {
+    const zoomed = { scroll: [0, 0] as [number, number], epoch: 0, zoom: [1.5, 0, 0] as [number, number, number] };
+    const snap = { ...structuredClone(SNAP), state: zoomed };
+    const { d, sent } = deps([], { snapshot: () => Promise.resolve(snap), frameState: () => Promise.resolve(zoomed) });
+    const { result } = await drain(runTask('x', VAULT, d, new AbortController().signal));
+    expect(result).toMatchObject({ status: 'failed' });
+    expect(result.summary).toMatch(/zoom/);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('fails closed when text moved before its boxes were measured (C3)', async () => {
+    const stage = structuredClone(STAGE);
+    stage.hits.push({ start: 0, end: 5, type: 'PHONE', score: 1, source: 'rule', sourceKind: 'run', sourceId: 'r1', field: 'text', value: '98765' });
+    const { d, sent } = deps([], { spans: () => Promise.resolve(stage), rects: () => Promise.reject(new Error('StaleError: run r1 changed')) });
+    const { result } = await drain(runTask('x', VAULT, d, new AbortController().signal));
+    expect(result.status).toBe('failed');
+    expect(sent).toHaveLength(0);
+  });
+
+  it('fails closed when the capture is not of the target tab (C1)', async () => {
+    const { d, sent } = deps([], { capture: () => Promise.reject(new Error('target tab is no longer the visible tab')) });
+    const { result } = await drain(runTask('x', VAULT, d, new AbortController().signal));
+    expect(result.status).toBe('failed');
+    expect(sent).toHaveLength(0);
+  });
+
+  it('asks before the first vault fill per key on an origin, then remembers (I9)', async () => {
+    const asked: string[] = [];
+    const { d, executed } = deps(
+      [
+        { type: 'type', element_id: 'e2', text: '⟦VAULT.EMAIL⟧' },
+        { type: 'type', element_id: 'e2', text: '⟦VAULT.EMAIL⟧' },
+        { type: 'done', message: 'ok' },
+      ],
+      { confirm: (reason) => (asked.push(reason), Promise.resolve(true)) },
+    );
+    await drain(runTask('fill', VAULT, d, new AbortController().signal));
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatch(/EMAIL.*kyc\.example/);
+    expect(executed).toHaveLength(2);
+  });
+
+  it('a declined vault fill is not typed (I9)', async () => {
+    const { d, executed, sent } = deps([{ type: 'type', element_id: 'e2', text: '⟦VAULT.EMAIL⟧' }, { type: 'done', message: 'x' }], {
+      confirm: () => Promise.resolve(false),
+    });
+    await drain(runTask('fill', VAULT, d, new AbortController().signal));
+    expect(executed).toHaveLength(0);
+    expect(sent[1]!.history[0]!.result).toBe('declined by user');
   });
 
   it('clears the token map on every exit path', async () => {

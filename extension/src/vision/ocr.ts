@@ -4,7 +4,10 @@ import { detectText } from './ocr-det';
 import { recognize } from './ocr-rec';
 import { createSession, type Ep, type ort } from './runtime';
 
-export type OcrLine = { text: string; box: Box; score: number; regionId: string };
+/** `lowConfidence`: recognizer unsure; the line is boxed whole and its text is not scanned. */
+export type OcrLine = { text: string; box: Box; score: number; regionId: string; lowConfidence: boolean };
+/** `unread`: opaque regions skipped by the size/count caps. They are boxed whole (fail closed). */
+export type OcrResult = { lines: OcrLine[]; unread: Box[] };
 
 const MIN_W = 24;
 const MIN_H = 12;
@@ -36,10 +39,12 @@ export class Ocr {
     return new Ocr(det.session, rec.session, dict, { det: det.ep, rec: rec.ep }, det.bytes + rec.bytes);
   }
 
-  async readRegions(img: Source, regions: readonly { id: string; box: Box }[]): Promise<OcrLine[]> {
+  async readRegions(img: Source, regions: readonly { id: string; box: Box }[]): Promise<OcrResult> {
     const usable = regions.filter((r) => r.box.w >= MIN_W && r.box.h >= MIN_H);
     const picked = [...usable].sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h).slice(0, MAX_REGIONS);
     this.skipped = regions.length - picked.length;
+    const pickedIds = new Set(picked.map((r) => r.id));
+    const unread = regions.filter((r) => !pickedIds.has(r.id)).map((r) => r.box);
     const lines: OcrLine[] = [];
     for (const r of picked) {
       const boxes = await detectText(this.det, img, r.box);
@@ -47,9 +52,9 @@ export class Ocr {
       const texts = await recognize(this.rec, this.dict, img, boxes);
       boxes.forEach((b, i) => {
         const t = texts[i];
-        if (t && t.text && t.score >= MIN_REC_SCORE) lines.push({ text: t.text, box: { x: b.x, y: b.y, w: b.w, h: b.h }, score: t.score, regionId: r.id });
+        if (t) lines.push({ text: t.text, box: { x: b.x, y: b.y, w: b.w, h: b.h }, score: t.score, regionId: r.id, lowConfidence: !t.text || t.score < MIN_REC_SCORE });
       });
     }
-    return lines.sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
+    return { lines: lines.sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x), unread };
   }
 }

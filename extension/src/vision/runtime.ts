@@ -11,9 +11,12 @@ type GpuLike = { requestAdapter(): Promise<unknown> };
 type DeviceLike = { lost: Promise<unknown> };
 
 let gpuLost = false;
+/** Set after a GPU fault: every later session in this worker uses WASM. */
+let wasmOnly = false;
 
 /** Point ORT at its bundled wasm/mjs files. Threads need cross-origin isolation. */
-export function configureOrt(ortBase: string): void {
+export function configureOrt(ortBase: string, forceWasm = false): void {
+  wasmOnly = forceWasm;
   ort.env.wasm.wasmPaths = ortBase;
   ort.env.wasm.numThreads = globalThis.crossOriginIsolated
     ? Math.min(4, Math.max(1, navigator.hardwareConcurrency >> 1))
@@ -22,7 +25,7 @@ export function configureOrt(ortBase: string): void {
 }
 
 async function webgpuUsable(): Promise<boolean> {
-  if (gpuLost) return false;
+  if (gpuLost || wasmOnly) return false;
   const gpu = (navigator as { gpu?: GpuLike }).gpu;
   if (!gpu) return false;
   try {

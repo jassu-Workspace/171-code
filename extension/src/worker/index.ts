@@ -18,7 +18,7 @@ addEventListener('message', (ev: MessageEvent<WorkerRequest>) => {
   queue = queue.then(async () => {
     try {
       if (req.kind === 'init') {
-        configureOrt(req.ortBase);
+        configureOrt(req.ortBase, req.wasmOnly === true);
         const [faces, ocr, ner] = await Promise.all([FaceDetector.load(req.modelBase), Ocr.load(req.modelBase), NerModel.load(req.modelBase)]);
         models = { faces, ocr, ner };
         reply({

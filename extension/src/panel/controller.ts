@@ -17,6 +17,8 @@ const NAV_TIMEOUT_MS = 15_000;
 
 type Engine = { worker: Worker; ep: Record<string, Ep>; modelBytes: number };
 let engine: Promise<Engine> | null = null;
+/** After an analysis failure (e.g. WebGPU device lost) the next engine is WASM-only. */
+let wasmOnly = false;
 let queue: Promise<unknown> = Promise.resolve();
 
 function call(worker: Worker, msg: WorkerRequest, transfer: Transferable[] = []): Promise<WorkerReply> {
@@ -35,7 +37,7 @@ function call(worker: Worker, msg: WorkerRequest, transfer: Transferable[] = [])
 export function getEngine(): Promise<Engine> {
   engine ??= (async () => {
     const worker = new Worker(new URL('../worker/index.ts', import.meta.url), { type: 'module' });
-    const r = await call(worker, { kind: 'init', ortBase: api.runtime.getURL('ort/'), modelBase: api.runtime.getURL('models/') });
+    const r = await call(worker, { kind: 'init', ortBase: api.runtime.getURL('ort/'), modelBase: api.runtime.getURL('models/'), wasmOnly });
     if (r.kind !== 'ready') {
       worker.terminate();
       throw new Error(r.kind === 'error' ? r.message : 'worker init failed');
@@ -77,6 +79,14 @@ function waitForLoad(tabId: number): Promise<void> {
   });
 }
 
+/** Drop the worker so the next run starts fresh on WASM (spec: WebGPU failures fall back to WASM). */
+async function resetEngine(): Promise<void> {
+  const e = await engine?.catch(() => null);
+  e?.worker.terminate();
+  engine = null;
+  wasmOnly = true;
+}
+
 /** Wires the agent loop to the real tab, worker and planner. */
 export const extensionRunner: TaskRunner = async function* (goal, vault, settings, ui, signal) {
   const tab = await targetTab();
@@ -84,12 +94,15 @@ export const extensionRunner: TaskRunner = async function* (goal, vault, setting
   const windowId = tab.windowId;
   const eng = await getEngine();
 
+  // Only these may run on a freshly injected script; getRects/execute need the snapshot's state.
+  const REINJECT_OK: ReadonlySet<ContentRequest['kind']> = new Set(['snapshot', 'settle', 'cleanup']);
   const content = async <K extends ContentResponse['kind']>(req: ContentRequest, kind: K): Promise<Extract<ContentResponse, { kind: K }>> => {
     const sendOnce = () => api.tabs.sendMessage<unknown, ContentResponse | undefined>(tabId, { channel: CONTENT_CHANNEL, req });
     let res: ContentResponse | undefined;
     try {
       res = await sendOnce();
-    } catch {
+    } catch (e) {
+      if (!REINJECT_OK.has(req.kind)) throw e;
       // Content script gone (navigation, reload): inject and retry once.
       await inject(tabId);
       res = await sendOnce();
@@ -100,15 +113,29 @@ export const extensionRunner: TaskRunner = async function* (goal, vault, setting
     return res as Extract<ContentResponse, { kind: K }>;
   };
 
+  const assertVisible = async () => {
+    const t = await api.tabs.get(tabId);
+    if (!t.active || t.windowId !== windowId || t.status !== 'complete') throw new Error('target tab is no longer the visible, loaded tab');
+  };
+
   await inject(tabId);
   const deps: AgentDeps = {
     snapshot: async () => (await content({ kind: 'snapshot' }, 'snapshot')).snap,
-    scroll: async () => (await content({ kind: 'scroll' }, 'scroll')).scroll,
-    capture: () => captureFrame(windowId),
+    frameState: async () => (await content({ kind: 'state' }, 'state')).state,
+    capture: async () => {
+      // captureVisibleTab shows whatever tab is active in the window: make sure it is still ours.
+      await assertVisible();
+      const frame = await captureFrame(windowId);
+      await assertVisible();
+      return frame;
+    },
     spans: async (frame: ImageBitmap, snap: PageSnapshot, g: string, v): Promise<SpanStage> => {
       const copy = await createImageBitmap(frame); // the worker takes ownership of the copy
       const r = await call(eng.worker, { kind: 'spans', frame: copy, snap, goal: g, vault: v }, [copy]);
-      if (r.kind !== 'spans') throw new Error(r.kind === 'error' ? r.message : 'unexpected worker reply');
+      if (r.kind !== 'spans') {
+        await resetEngine();
+        throw new Error(r.kind === 'error' ? r.message : 'unexpected worker reply');
+      }
       return r.stage;
     },
     rects: async (spans): Promise<Box[][]> => (spans.length === 0 ? [] : (await content({ kind: 'getRects', spans }, 'rects')).rects),
