@@ -34,11 +34,13 @@ describe('findPatternPii positives', () => {
     ['mail me at priya.sharma@example.co.in.', 'EMAIL', 'priya.sharma@example.co.in'],
     ['<a href="mailto:a@b.co">', 'EMAIL', 'a@b.co'],
     ['pay to priya@okhdfc', 'UPI', 'priya@okhdfc'],
+    ['advance to priya.design@okaxis.', 'UPI', 'priya.design@okaxis'],
     ['IFSC HDFC0001234', 'IFSC', 'HDFC0001234'],
     ['server 192.168.1.20.', 'IP', '192.168.1.20'],
     ['DOB: 14/02/1999', 'DOB', '14/02/1999'],
     ['Pincode 560 001', 'PINCODE', '560 001'],
     ['A/c No. 012345678901', 'BANK_ACCOUNT', '012345678901'],
+    ['Deliver to Priya Sharma, 560001', 'PINCODE', '560001'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual([type, value]);
   });

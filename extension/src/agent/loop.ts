@@ -18,7 +18,7 @@ export type AgentDeps = {
   scroll(): Promise<[number, number]>;
   capture(): Promise<ImageBitmap>;
   /** Worker analysis. Must not consume `frame` (the panel sends the worker a copy). */
-  spans(frame: ImageBitmap, snap: PageSnapshot, goal: string): Promise<SpanStage>;
+  spans(frame: ImageBitmap, snap: PageSnapshot, goal: string, vault: Vault): Promise<SpanStage>;
   rects(spans: { runId: string; start: number; end: number }[]): Promise<Box[][]>;
   redact(frame: ImageBitmap, dets: Detection[], tokens: TokenMap): Promise<Redacted>;
   send(req: StepRequest, signal: AbortSignal): Promise<StepResponse>;
@@ -82,7 +82,7 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
 
       let stage: SpanStage;
       try {
-        stage = await deps.spans(frame, snap, currentGoal);
+        stage = await deps.spans(frame, snap, currentGoal, vault);
       } catch (e) {
         throw new Stop({ status: 'failed', summary: `on-device analysis failed (${errText(e)}); nothing was sent` });
       }

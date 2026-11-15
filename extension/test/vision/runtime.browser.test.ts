@@ -1,11 +1,31 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ModelLoadError, configureOrt, createSession } from '../../src/vision/runtime';
+import { ModelLoadError, configureOrt, createSession, runExclusive } from '../../src/vision/runtime';
 import { ORT_BASE, MODEL_BASE } from '../helpers/urls';
 
 const realGpu = Object.getOwnPropertyDescriptor(Navigator.prototype, 'gpu');
 afterEach(() => {
   delete (navigator as { gpu?: unknown }).gpu;
   if (realGpu) Object.defineProperty(Navigator.prototype, 'gpu', realGpu);
+});
+
+describe('runExclusive', () => {
+  it('never lets two inference runs overlap (JSEP rejects concurrent runs)', async () => {
+    let active = 0;
+    let maxActive = 0;
+    const job = () => runExclusive(async () => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((r) => setTimeout(r, 10));
+      active--;
+      return active;
+    });
+    await Promise.all([job(), job(), job()]);
+    expect(maxActive).toBe(1);
+  });
+  it('keeps the queue alive after a failure', async () => {
+    await expect(runExclusive(() => Promise.reject(new Error('boom')))).rejects.toThrow('boom');
+    await expect(runExclusive(() => Promise.resolve(7))).resolves.toBe(7);
+  });
 });
 
 describe('createSession', () => {

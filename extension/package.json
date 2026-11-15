@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "gen:types": "json2ts -i ../shared/step.schema.json -o src/shared/step.ts --bannerComment \"/* Generated from shared/step.schema.json by npm run gen:types. Do not edit. */\"",
+    "gen:types": "node scripts/gen-validators.mjs && json2ts -i ../shared/step.schema.json -o src/shared/step.ts --bannerComment \"/* Generated from shared/step.schema.json by npm run gen:types. Do not edit. */\"",
     "build": "node scripts/build.mjs",
     "package": "node scripts/build.mjs --package",
     "test": "vitest run",

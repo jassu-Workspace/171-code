@@ -105,9 +105,9 @@ export const extensionRunner: TaskRunner = async function* (goal, vault, setting
     snapshot: async () => (await content({ kind: 'snapshot' }, 'snapshot')).snap,
     scroll: async () => (await content({ kind: 'scroll' }, 'scroll')).scroll,
     capture: () => captureFrame(windowId),
-    spans: async (frame: ImageBitmap, snap: PageSnapshot, g: string): Promise<SpanStage> => {
+    spans: async (frame: ImageBitmap, snap: PageSnapshot, g: string, v): Promise<SpanStage> => {
       const copy = await createImageBitmap(frame); // the worker takes ownership of the copy
-      const r = await call(eng.worker, { kind: 'spans', frame: copy, snap, goal: g }, [copy]);
+      const r = await call(eng.worker, { kind: 'spans', frame: copy, snap, goal: g, vault: v }, [copy]);
       if (r.kind !== 'spans') throw new Error(r.kind === 'error' ? r.message : 'unexpected worker reply');
       return r.stage;
     },

@@ -7,6 +7,14 @@ export type LeakHit = { path: string; type: PiiType | 'SECRET'; sample: string }
 /** Fields that never carry page/user text. */
 const SKIP_PATHS = new Set(['$.screenshot_jpeg_b64']);
 const NO_PATTERN_PATHS = new Set(['$.session_id', '$.page.url_origin']);
+/** Fields the extension fills from fixed vocabularies (token names, enums, ids): never page or user text. */
+const STRUCTURAL = [
+  /^\$\.redactions\[\d+\]\.(token|type|source)$/,
+  /^\$\.elements\[\d+\]\.(id|role)$/,
+  /^\$\.history\[\d+\]\.action\.(type|element_id|direction)$/,
+  /^\$\.vault_keys\[\d+\]$/,
+];
+const structural = (path: string) => STRUCTURAL.some((re) => re.test(path));
 const MIN_TEXT_SECRET = 4;
 const MIN_DIGIT_SECRET = 6;
 
@@ -36,6 +44,7 @@ export function findLeaks(payloadJson: string, secrets: readonly string[]): Leak
     .filter((s) => s.text.length >= MIN_TEXT_SECRET || s.digits);
   const hits: LeakHit[] = [];
   for (const [path, raw] of strings(JSON.parse(payloadJson) as unknown, '$')) {
+    if (structural(path)) continue;
     const s = stripTokens(raw);
     if (!NO_PATTERN_PATHS.has(path)) {
       for (const span of findPatternPii(s)) hits.push({ path, type: span.type, sample: mask(s.slice(span.start, span.end)) });

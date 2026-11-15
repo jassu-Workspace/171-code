@@ -1,6 +1,6 @@
 import { Tokenizer } from '@huggingface/tokenizers';
 import type { PiiType } from '../shared/pii-types';
-import { createSession, ort, type Ep } from '../vision/runtime';
+import { createSession, ort, run, type Ep } from '../vision/runtime';
 import { PII_CONFIG } from './config';
 import type { PiiSpan } from './patterns';
 
@@ -94,7 +94,7 @@ export class NerModel {
     if (this.session.inputNames.includes('token_type_ids')) {
       feeds.token_type_ids = new ort.Tensor('int64', new BigInt64Array(n), [1, n]);
     }
-    const out = await this.session.run(feeds);
+    const out = await run(this.session, feeds);
     const logits = out[this.session.outputNames[0]!]!;
     const data = logits.data as Float32Array;
     const numLabels = logits.dims[2]!;

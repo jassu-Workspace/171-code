@@ -15,7 +15,8 @@ export type ElementInfo = {
   inputType: string | null;
   formHasSecret: boolean;
 };
-export type TextRun = { id: string; text: string; rects: Box[] };
+/** `blockTag`: tag of the block container (label, button, p, …), so UI chrome can be told from content. */
+export type TextRun = { id: string; text: string; rects: Box[]; blockTag: string };
 export type OpaqueRegion = { id: string; kind: 'img' | 'canvas' | 'video' | 'svg' | 'iframe' | 'pdf'; bbox: Box };
 export type PageSnapshot = {
   url_origin: string;
@@ -195,7 +196,7 @@ export function snapshotPage(doc: Document, win: Window): PageSnapshot {
       r.selectNodeContents(node);
       return Array.from(r.getClientRects(), toBox);
     });
-    runs.push({ id, text: groupText.get(block) ?? '', rects });
+    runs.push({ id, text: groupText.get(block) ?? '', rects, blockTag: block?.tagName.toLowerCase() ?? 'body' });
   }
 
   return {

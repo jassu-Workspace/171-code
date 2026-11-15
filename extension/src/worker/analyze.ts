@@ -2,10 +2,12 @@ import type { PageSnapshot } from '../content/snapshot';
 import { mergeSpans } from '../pii/merge';
 import type { NerModel } from '../pii/ner';
 import { findPatternPii, type PiiSpan } from '../pii/patterns';
+import { findVaultSpans } from '../pii/vault';
+import type { Vault } from '../redact/tokens';
 import { cssToImage, pad, type Box } from '../shared/geometry';
 import type { PiiType } from '../shared/pii-types';
 import type { FaceDetector } from '../vision/faces';
-import type { ScoredBox } from '../vision/nms';
+import { nms, type ScoredBox } from '../vision/nms';
 import type { Ocr, OcrLine } from '../vision/ocr';
 import type { Ep } from '../vision/runtime';
 
@@ -38,7 +40,10 @@ export type Detection = {
   value?: string;
 };
 
-type Segment = { kind: SpanHit['sourceKind']; id: string; field: SpanHit['field']; text: string; offset: number };
+type Segment = { kind: SpanHit['sourceKind']; id: string; field: SpanHit['field']; text: string; offset: number; ner: boolean };
+
+/** Text runs that are UI chrome: NER over-tags these short strings, so only rules + vault apply. */
+const NO_NER_BLOCKS: ReadonlySet<string> = new Set(['label', 'button', 'legend', 'th', 'option', 'summary', 'select']);
 
 const SEP = '\n\n';
 
@@ -47,15 +52,16 @@ export const cssToFrame = (snap: PageSnapshot, frameW: number): number => frameW
 
 function segmentsOf(snap: PageSnapshot, ocr: OcrLine[], goal: string): Segment[] {
   const segs: Omit<Segment, 'offset'>[] = [
-    { kind: 'goal', id: 'goal', field: 'text', text: goal },
-    { kind: 'title', id: 'title', field: 'text', text: snap.title },
+    { kind: 'goal', id: 'goal', field: 'text', text: goal, ner: true },
+    { kind: 'title', id: 'title', field: 'text', text: snap.title, ner: true },
   ];
-  for (const r of snap.runs) segs.push({ kind: 'run', id: r.id, field: 'text', text: r.text });
+  for (const r of snap.runs) segs.push({ kind: 'run', id: r.id, field: 'text', text: r.text, ner: !NO_NER_BLOCKS.has(r.blockTag) });
   for (const e of snap.elements) {
-    segs.push({ kind: 'element', id: e.id, field: 'label', text: e.label });
-    segs.push({ kind: 'element', id: e.id, field: 'text', text: e.text });
+    // UI labels ("PAN", "Address") are not PII and NER over-tags such short strings; rules + vault still apply.
+    segs.push({ kind: 'element', id: e.id, field: 'label', text: e.label, ner: false });
+    segs.push({ kind: 'element', id: e.id, field: 'text', text: e.text, ner: true });
   }
-  ocr.forEach((l, i) => segs.push({ kind: 'ocr', id: String(i), field: 'text', text: l.text }));
+  ocr.forEach((l, i) => segs.push({ kind: 'ocr', id: String(i), field: 'text', text: l.text, ner: true }));
   let offset = 0;
   return segs
     .filter((s) => s.text.trim())
@@ -70,13 +76,30 @@ function segmentsOf(snap: PageSnapshot, ocr: OcrLine[], goal: string): Segment[]
  * Worker phase: faces ∥ OCR on opaque regions, then rules + NER over every text the request could carry.
  * NER runs once over all segments joined (one chunked pass instead of one model call per string).
  */
-export async function findSpans(frame: ImageBitmap, snap: PageSnapshot, goal: string, models: Models): Promise<SpanStage> {
+const FACE_REGION_KINDS: ReadonlySet<string> = new Set(['img', 'video', 'canvas']);
+const MAX_FACE_REGIONS = 4;
+const MIN_FACE_REGION_PX = 48;
+
+/** Whole frame, plus the largest image regions at native resolution (small faces vanish when the frame is downscaled). */
+async function detectFaces(frame: ImageBitmap, snap: PageSnapshot, k: number, models: Models): Promise<ScoredBox[]> {
+  const regions = snap.opaque
+    .filter((o) => FACE_REGION_KINDS.has(o.kind))
+    .map((o) => cssToImage(o.bbox, snap.dpr, k))
+    .filter((b) => b.w >= MIN_FACE_REGION_PX && b.h >= MIN_FACE_REGION_PX)
+    .sort((a, b) => b.w * b.h - a.w * a.h)
+    .slice(0, MAX_FACE_REGIONS);
+  const all = [await models.faces.detect(frame)];
+  for (const r of regions) all.push(await models.faces.detect(frame, r));
+  return nms(all.flat(), 0.3, 500);
+}
+
+export async function findSpans(frame: ImageBitmap, snap: PageSnapshot, goal: string, models: Models, vault: Vault = {}): Promise<SpanStage> {
   const k = cssToFrame(snap, frame.width);
   const t0 = performance.now();
   let tFaces = 0;
   let tOcr = 0;
   const [faces, ocr] = await Promise.all([
-    models.faces.detect(frame).then((r) => ((tFaces = performance.now() - t0), r)),
+    detectFaces(frame, snap, k, models).then((r) => ((tFaces = performance.now() - t0), r)),
     models.ocr
       .readRegions(frame, snap.opaque.map((o) => ({ id: o.id, box: cssToImage(o.bbox, snap.dpr, k) })))
       .then((r) => ((tOcr = performance.now() - t0), r)),
@@ -84,14 +107,14 @@ export async function findSpans(frame: ImageBitmap, snap: PageSnapshot, goal: st
 
   const segs = segmentsOf(snap, ocr, goal);
   const t1 = performance.now();
-  const ruleSpans = segs.map((s) => findPatternPii(s.text));
+  const ruleSpans = segs.map((s) => [...findPatternPii(s.text), ...findVaultSpans(s.text, vault)]);
   const t2 = performance.now();
   const nerSpans = await models.ner.tag(segs.map((s) => s.text).join(SEP));
   const t3 = performance.now();
 
   const hits: SpanHit[] = [];
   segs.forEach((seg, i) => {
-    const local = nerSpans
+    const local = (seg.ner ? nerSpans : [])
       .filter((n) => n.start < seg.offset + seg.text.length && n.end > seg.offset)
       .map((n) => ({ ...n, start: Math.max(0, n.start - seg.offset), end: Math.min(seg.text.length, n.end - seg.offset) }));
     for (const s of mergeSpans([...(ruleSpans[i] ?? []), ...local])) {

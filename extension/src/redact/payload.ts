@@ -16,7 +16,7 @@ const ORIGIN = /^https?:\/\/[^/?#\s]+$/;
 function tokenize(text: string, spans: readonly SpanHit[], tokens: TokenMap): string {
   let out = text;
   for (const s of [...spans].sort((a, b) => b.start - a.start)) {
-    out = out.slice(0, s.start) + tokens.tokenFor(s.value, s.type, s.sourceId) + out.slice(s.end);
+    out = out.slice(0, s.start) + tokens.tokenFor(s.value, s.type, s.sourceId, s.source) + out.slice(s.end);
   }
   return out;
 }
@@ -62,7 +62,7 @@ export function buildStepRequest(a: BuildArgs): StepRequest {
       let text: string;
       if (e.domType && e.text && textHits.length === 0) {
         // Field type says PII even though no detector fired on its value: tokenize the whole value.
-        text = a.tokens.tokenFor(e.text, e.domType, e.id);
+        text = a.tokens.tokenFor(e.text, e.domType, e.id, 'dom');
       } else {
         text = tokenize(e.text, textHits, a.tokens);
       }

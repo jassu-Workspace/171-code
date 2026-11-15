@@ -18,6 +18,7 @@ const snap: PageSnapshot = {
     el('e4', { role: 'button', tag: 'button', label: 'Sign in', editable: false, inputType: null, formHasSecret: true }),
     el('e5', { role: 'button', tag: 'button', label: 'Place order', editable: false, inputType: null }),
     el('e6', { role: 'link', tag: 'a', label: 'Next page', editable: false, inputType: null }),
+    el('e7', { role: 'button', tag: 'button', label: 'Proceed to checkout', editable: false, inputType: null }),
   ],
 };
 
@@ -45,6 +46,9 @@ describe('checkAction', () => {
   });
   it('submit inside a form with secrets needs confirm', () => {
     expect(checkAction({ type: 'click', element_id: 'e4' }, snap, 0).kind).toBe('confirm');
+  });
+  it('opening checkout is reversible and allowed', () => {
+    expect(checkAction({ type: 'click', element_id: 'e7' }, snap, 0).kind).toBe('allow');
   });
   it('place order button needs confirm', () => {
     expect(checkAction({ type: 'click', element_id: 'e5' }, snap, 0).kind).toBe('confirm');

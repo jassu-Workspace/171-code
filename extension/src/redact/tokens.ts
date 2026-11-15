@@ -1,7 +1,9 @@
 import { VAULT_TYPE, type PiiType, type VaultKey } from '../shared/pii-types';
 
 export type Vault = Partial<Record<VaultKey, string>>;
-export type TokenEntry = { value: string; type: PiiType; sourceIds: Set<string>; vaultKey?: VaultKey };
+export type TokenEntry = { value: string; type: PiiType; sourceIds: Set<string>; vaultKey?: VaultKey; strong: boolean };
+/** Where a value was found. NER-only finds are probabilistic ("weak"): redacted, but not leak-gate secrets. */
+export type TokenSource = 'rule' | 'dom' | 'ner' | 'ocr' | 'face';
 
 const NUMERIC: ReadonlySet<PiiType> = new Set(['PHONE', 'AADHAAR', 'CARD', 'CVV', 'BANK_ACCOUNT', 'PINCODE', 'OTP']);
 const UPPER: ReadonlySet<PiiType> = new Set(['PAN', 'IFSC']);
@@ -34,12 +36,16 @@ export class TokenMap {
     this.vault = { ...vault };
   }
 
-  tokenFor(value: string, type: PiiType, sourceId: string): string {
+  tokenFor(value: string, type: PiiType, sourceId: string, source: TokenSource = 'rule'): string {
     const norm = normalizeValue(value, type);
     const key = `${type}\u0000${norm}`;
     const existing = this.byKey.get(key);
     if (existing) {
-      this.entries.get(existing)?.sourceIds.add(sourceId);
+      const e = this.entries.get(existing);
+      if (e) {
+        e.sourceIds.add(sourceId);
+        if (source !== 'ner') e.strong = true;
+      }
       return `⟦${existing}⟧`;
     }
     const vaultKey = this.matchVault(norm, type);
@@ -51,7 +57,7 @@ export class TokenMap {
       this.counters.set(type, n);
       name = `${type}_${n}`;
     }
-    const entry: TokenEntry = { value: vaultKey ? (this.vault[vaultKey] ?? value) : value, type, sourceIds: new Set([sourceId]) };
+    const entry: TokenEntry = { value: vaultKey ? (this.vault[vaultKey] ?? value) : value, type, sourceIds: new Set([sourceId]), strong: source !== 'ner' || vaultKey !== undefined };
     if (vaultKey) entry.vaultKey = vaultKey;
     this.entries.set(name, entry);
     this.byKey.set(key, name);
@@ -66,17 +72,17 @@ export class TokenMap {
     const m = /^VAULT\.([A-Z]+)$/.exec(name);
     const key = m?.[1] as VaultKey | undefined;
     const value = key ? this.vault[key] : undefined;
-    return key && value ? { value, type: VAULT_TYPE[key], sourceIds: new Set(), vaultKey: key } : undefined;
+    return key && value ? { value, type: VAULT_TYPE[key], sourceIds: new Set(), vaultKey: key, strong: true } : undefined;
   }
 
   vaultKeys(): VaultKey[] {
     return (Object.keys(this.vault) as VaultKey[]).filter((k) => Boolean(this.vault[k]));
   }
 
-  /** Every raw value this task must never send. */
+  /** Raw values this task must never send: vault values and every non-NER detection. */
   secrets(): string[] {
     const s = new Set<string>();
-    for (const e of this.entries.values()) s.add(e.value);
+    for (const e of this.entries.values()) if (e.strong) s.add(e.value);
     for (const v of Object.values(this.vault)) if (v) s.add(v);
     return [...s];
   }

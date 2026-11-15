@@ -38,7 +38,7 @@ export async function redactImage(frame: ImageBitmap, dets: readonly Detection[]
     if (box.w <= 0 || box.h <= 0) continue;
     let name: string;
     if (d.value) {
-      name = strip(tokens.tokenFor(d.value, d.type, d.sourceId ?? 'image'));
+      name = strip(tokens.tokenFor(d.value, d.type, d.sourceId ?? 'image', d.source));
     } else {
       const n = (counters.get(d.type) ?? 0) + 1;
       counters.set(d.type, n);

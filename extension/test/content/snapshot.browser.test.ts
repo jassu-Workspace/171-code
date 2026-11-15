@@ -16,6 +16,7 @@ describe('snapshotPage', () => {
     mount('<p id="p">Call 98765 <b>43210</b></p>');
     const snap = snapshotPage(document, window);
     expect(snap.runs.map((r) => r.text)).toContain('Call 98765 43210');
+    expect(snap.runs.find((r) => r.text === 'Call 98765 43210')?.blockTag).toBe('p');
   });
 
   it('reads input values', () => {

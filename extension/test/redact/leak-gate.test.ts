@@ -34,6 +34,19 @@ describe('findLeaks', () => {
     expect(hits[0]!.sample.endsWith('in')).toBe(true);
   });
 
+  it('ignores structural fields (token names, enum types, ids, roles) when matching secrets', () => {
+    const json = JSON.stringify({
+      redactions: [{ token: 'PERSON_3', type: 'PERSON', source: 'dom', bbox: [0, 0, 1, 1] }],
+      elements: [{ id: 'e1', role: 'textbox', label: 'Name', text: '⟦PERSON_3⟧' }],
+      history: [{ action: { type: 'type', element_id: 'e1', text: '⟦VAULT.NAME⟧' }, result: 'ok' }],
+      vault_keys: ['VAULT.PERSON'],
+    });
+    expect(findLeaks(json, ['Person', 'textbox'])).toEqual([]);
+    // …but the same secret in real text is still caught.
+    const leaky = JSON.stringify({ elements: [{ id: 'e1', role: 'textbox', label: 'Person', text: '' }] });
+    expect(findLeaks(leaky, ['Person'])).toHaveLength(1);
+  });
+
   it('does not treat the page origin or session id as PII', () => {
     const json = JSON.stringify({ session_id: '0b6d3f1e-5c2a-4e7b-9d1f-2a3b4c5d6e7f', page: { url_origin: 'http://192.168.1.20:8080' } });
     expect(findLeaks(json, [])).toEqual([]);

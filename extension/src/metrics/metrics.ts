@@ -27,13 +27,22 @@ export class StepTimer {
   }
 }
 
+const PRECISE_TIMEOUT_MS = 100;
+
 type MemoryApi = { measureUserAgentSpecificMemory?: () => Promise<{ bytes: number }>; memory?: { usedJSHeapSize: number } };
 
 /** Best available heap reading: the precise API needs cross-origin isolation; else Chrome's legacy counter. */
 export async function readHeap(): Promise<number | undefined> {
   const p = performance as Performance & MemoryApi;
   try {
-    if (globalThis.crossOriginIsolated && p.measureUserAgentSpecificMemory) return (await p.measureUserAgentSpecificMemory()).bytes;
+    // The precise API may wait for the next GC (seconds, or never in a background page): bound it.
+    if (globalThis.crossOriginIsolated && p.measureUserAgentSpecificMemory) {
+      const precise = await Promise.race([
+        p.measureUserAgentSpecificMemory().then((m) => m.bytes),
+        new Promise<undefined>((r) => setTimeout(() => r(undefined), PRECISE_TIMEOUT_MS)),
+      ]);
+      if (precise !== undefined) return precise;
+    }
   } catch {
     // fall through to the legacy counter
   }

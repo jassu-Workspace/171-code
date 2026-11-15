@@ -1,6 +1,6 @@
 import type { Box } from '../shared/geometry';
 import { roundUp, toCHW, type Source } from './image';
-import { ort } from './runtime';
+import { ort, run } from './runtime';
 
 const H = 48;
 const MAX_W = 960;
@@ -50,7 +50,7 @@ export async function recognize(
       const t = toCHW(img, W, H, { order: 'BGR', scale: 1 / 255, mean: [0.5, 0.5, 0.5], std: [0.5, 0.5, 0.5], drawW }, boxes[i]);
       batch.set(t, j * plane);
     });
-    const out = await session.run({ [session.inputNames[0]!]: new ort.Tensor('float32', batch, [items.length, 3, H, W]) });
+    const out = await run(session, { [session.inputNames[0]!]: new ort.Tensor('float32', batch, [items.length, 3, H, W]) });
     const logits = out[session.outputNames[0]!]!;
     const [, T, C] = logits.dims as [number, number, number];
     const data = logits.data as Float32Array;

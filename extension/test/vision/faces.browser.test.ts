@@ -40,6 +40,26 @@ describe('FaceDetector', () => {
     }
   });
 
+  it('finds small faces when given the image region at native resolution', async () => {
+    const photo = await createImageBitmap(await (await fetch(`${MODEL_BASE}test-assets/largest_selfie.jpg`)).blob());
+    const c = new OffscreenCanvas(1920, 1080);
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 1920, 1080);
+    const region = { x: 1400, y: 760, w: 480, h: Math.round((480 * photo.height) / photo.width) };
+    g.drawImage(photo, region.x, region.y, region.w, region.h);
+    const frame = await createImageBitmap(c);
+    const whole = await det.detect(frame);
+    const crop = await det.detect(frame, region);
+    expect(crop.length).toBeGreaterThan(whole.length);
+    expect(crop.length).toBeGreaterThanOrEqual(3);
+    for (const f of crop) {
+      expect(f.x).toBeGreaterThanOrEqual(region.x - 1);
+      expect(f.y).toBeGreaterThanOrEqual(region.y - 1);
+      expect(f.x + f.w).toBeLessThanOrEqual(region.x + region.w + 1);
+    }
+  });
+
   it('finds no faces in a UI screenshot', async () => {
     expect(await det.detect(await uiScreenshot())).toEqual([]);
   });

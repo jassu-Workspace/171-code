@@ -29,7 +29,7 @@ addEventListener('message', (ev: MessageEvent<WorkerRequest>) => {
       } else {
         if (!models) throw new Error('worker not initialised');
         try {
-          reply({ kind: 'spans', stage: await findSpans(req.frame, req.snap, req.goal, models) });
+          reply({ kind: 'spans', stage: await findSpans(req.frame, req.snap, req.goal, models, req.vault) });
         } finally {
           req.frame.close();
         }

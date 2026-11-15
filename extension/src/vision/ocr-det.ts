@@ -1,7 +1,7 @@
 import type { Box } from '../shared/geometry';
 import { roundUp, toCHW, type Source } from './image';
 import type { ScoredBox } from './nms';
-import { ort } from './runtime';
+import { ort, run } from './runtime';
 
 const LONG_MAX = 960;
 const MAX_UPSCALE = 2;
@@ -61,7 +61,7 @@ export async function detectText(session: ort.InferenceSession, img: Source, reg
   const W = roundUp(region.w * k, 32);
   const H = roundUp(region.h * k, 32);
   const data = toCHW(img, W, H, { order: 'BGR', scale: 1 / 255, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225] }, region);
-  const out = await session.run({ [session.inputNames[0]!]: new ort.Tensor('float32', data, [1, 3, H, W]) });
+  const out = await run(session, { [session.inputNames[0]!]: new ort.Tensor('float32', data, [1, 3, H, W]) });
   const prob = out[session.outputNames[0]!]!.data as Float32Array;
   const sx = region.w / W;
   const sy = region.h / H;

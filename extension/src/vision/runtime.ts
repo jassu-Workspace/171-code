@@ -58,7 +58,7 @@ export async function createSession(modelUrl: string, prefer: readonly Ep[]): Pr
       continue;
     }
     try {
-      const session = await ort.InferenceSession.create(bytes, { executionProviders: [ep], graphOptimizationLevel: 'all' });
+      const session = await ort.InferenceSession.create(bytes, { executionProviders: [ep], graphOptimizationLevel: 'all', logSeverityLevel: 3 });
       if (ep === 'webgpu') await watchDevice();
       return { session, ep, bytes: bytes.byteLength };
     } catch (e) {
@@ -67,6 +67,21 @@ export async function createSession(modelUrl: string, prefer: readonly Ep[]): Pr
   }
   throw new ModelLoadError(`${modelUrl}: ${errors.join('; ')}`);
 }
+
+let runQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Serialize all inference in this worker. The WebGPU (JSEP) backend rejects overlapping runs, even across
+ * sessions ("Session already started"); one GPU queue runs them sequentially anyway.
+ */
+export function runExclusive<T>(fn: () => Promise<T>): Promise<T> {
+  const p = runQueue.then(fn, fn);
+  runQueue = p.catch(() => undefined);
+  return p;
+}
+
+export const run = (session: ort.InferenceSession, feeds: ort.InferenceSession.FeedsType): Promise<ort.InferenceSession.ReturnType> =>
+  runExclusive(() => session.run(feeds));
 
 export const isGpuLost = (): boolean => gpuLost;
 export { ort };

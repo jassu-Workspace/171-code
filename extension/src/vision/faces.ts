@@ -1,9 +1,10 @@
-import { clampToBounds } from '../shared/geometry';
+import { clampToBounds, type Box } from '../shared/geometry';
 import { RAW_0_255, toCHW, type Source } from './image';
 import { nms, type ScoredBox } from './nms';
-import { createSession, ort, type Ep } from './runtime';
+import { createSession, ort, run, type Ep } from './runtime';
 
 const SIDE = 640;
+const MAX_UPSCALE = 2;
 const STRIDES = [8, 16, 32] as const;
 const SCORE_THR = 0.6;
 const NMS_IOU = 0.3;
@@ -29,17 +30,19 @@ export class FaceDetector {
     return new FaceDetector(session, ep, bytes);
   }
 
-  async detect(img: Source): Promise<ScoredBox[]> {
+  /** Faces in `img`, or only inside `region` (image px) at up to 2× its native resolution. */
+  async detect(img: Source, region?: Box): Promise<ScoredBox[]> {
+    const r = region ?? { x: 0, y: 0, w: img.width, h: img.height };
     // The 2023mar export has a fixed 640×640 input: letterbox into it (top-left, zero pad).
-    const k = SIDE / Math.max(img.width, img.height);
-    const drawW = Math.max(1, Math.round(img.width * k));
-    const drawH = Math.max(1, Math.round(img.height * k));
+    const k = Math.min(SIDE / Math.max(r.w, r.h), MAX_UPSCALE);
+    const drawW = Math.max(1, Math.round(r.w * k));
+    const drawH = Math.max(1, Math.round(r.h * k));
     const W = SIDE;
     const H = SIDE;
-    const data = toCHW(img, W, H, { order: 'BGR', ...RAW_0_255, drawW, drawH });
-    const out = await this.session.run({ [this.session.inputNames[0]!]: new ort.Tensor('float32', data, [1, 3, H, W]) });
-    const sx = img.width / drawW;
-    const sy = img.height / drawH;
+    const data = toCHW(img, W, H, { order: 'BGR', ...RAW_0_255, drawW, drawH }, r);
+    const out = await run(this.session, { [this.session.inputNames[0]!]: new ort.Tensor('float32', data, [1, 3, H, W]) });
+    const sx = r.w / drawW;
+    const sy = r.h / drawH;
     const found: ScoredBox[] = [];
     for (const s of STRIDES) {
       const cls = out[`cls_${s}`]!.data as Float32Array;
@@ -58,7 +61,9 @@ export class FaceDetector {
         found.push({ x: (cx - w / 2) * sx, y: (cy - h / 2) * sy, w: w * sx, h: h * sy, score });
       }
     }
-    const bounds = { w: img.width, h: img.height };
-    return nms(found, NMS_IOU, TOP_K).map((b) => ({ ...clampToBounds(b, bounds), score: b.score }));
+    return nms(found, NMS_IOU, TOP_K).map((b) => {
+      const c = clampToBounds(b, { w: r.w, h: r.h });
+      return { x: c.x + r.x, y: c.y + r.y, w: c.w, h: c.h, score: b.score };
+    });
   }
 }

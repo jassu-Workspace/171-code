@@ -12,7 +12,7 @@ function call(w: Worker, msg: WorkerRequest, transfer: Transferable[] = []): Pro
 
 const snap: PageSnapshot = {
   url_origin: 'https://bank.example', title: 'Hi', viewport: [320, 200], dpr: 1, scroll: [0, 0],
-  elements: [], runs: [{ id: 'r1', text: 'mail priya@example.in', rects: [] }], opaque: [],
+  elements: [], runs: [{ id: 'r1', text: 'mail priya@example.in', rects: [], blockTag: 'p' }], opaque: [],
 };
 
 describe('inference worker', () => {
@@ -25,7 +25,7 @@ describe('inference worker', () => {
     const c = new OffscreenCanvas(320, 200);
     c.getContext('2d')!.fillRect(0, 0, 320, 200);
     const frame = await createImageBitmap(c);
-    const reply = await call(w, { kind: 'spans', frame, snap, goal: 'reply' }, [frame]);
+    const reply = await call(w, { kind: 'spans', frame, snap, goal: 'reply', vault: {} }, [frame]);
     expect(reply.kind).toBe('spans');
     if (reply.kind === 'spans') expect(reply.stage.hits.some((h) => h.type === 'EMAIL')).toBe(true);
     w.terminate();

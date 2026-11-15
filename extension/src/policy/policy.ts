@@ -6,7 +6,8 @@ export type Verdict = { kind: 'allow' } | { kind: 'confirm'; reason: string } | 
 export const MAX_STEPS = 25;
 const ALLOWED: ReadonlySet<ActionType> = new Set(['click', 'type', 'select', 'scroll', 'navigate', 'wait', 'done', 'ask_user']);
 const NEEDS_ELEMENT: ReadonlySet<ActionType> = new Set(['click', 'type', 'select']);
-const RISKY = /\b(pay|pay now|buy|buy now|place order|checkout|transfer|send money|delete|remove account|confirm payment)\b/i;
+// Irreversible actions only: opening a checkout page is fine, paying is not.
+const RISKY = /\b(pay|pay now|buy|buy now|place order|transfer|send money|delete|remove account|confirm payment)\b/i;
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
 
 /** Navigable URL: https anywhere, http only on local dev hosts. */

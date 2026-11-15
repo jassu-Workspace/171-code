@@ -51,4 +51,14 @@ describe('TokenMap', () => {
     t.clear();
     expect(t.secrets()).toEqual([]);
   });
+
+  it('NER-only guesses are redacted but are not leak-gate secrets', () => {
+    const t = new TokenMap({});
+    expect(t.tokenFor('Aadhaar', 'PERSON', 'r1', 'ner')).toBe('⟦PERSON_1⟧');
+    t.tokenFor('ravi@x.org', 'EMAIL', 'e1', 'rule');
+    expect(t.secrets()).toEqual(['ravi@x.org']);
+    // A later strong detection of the same value upgrades it.
+    t.tokenFor('Aadhaar', 'PERSON', 'e2', 'dom');
+    expect(t.secrets()).toContain('Aadhaar');
+  });
 });

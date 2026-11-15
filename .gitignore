@@ -17,3 +17,4 @@ target/
 *.zip
 .venv/
 demo-sites/assets/people.jpg
+demo-sites/eval/
