@@ -1,0 +1,11 @@
+{
+  "sidebar_action": { "default_panel": "panel.html", "default_title": "VeilSight", "open_at_install": false },
+  "background": { "scripts": ["sw.js"] },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "veilsight@veilsight.invalid",
+      "strict_min_version": "141.0",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  }
+}

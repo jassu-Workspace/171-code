@@ -17,5 +17,5 @@
     "types": ["chrome", "vite/client"],
     "noEmit": true
   },
-  "include": ["src", "test", "e2e", "scripts", "*.config.ts", "../shared/*.json"]
+  "include": ["src", "test", "e2e", "*.config.ts", "../shared/*.json"]
 }
