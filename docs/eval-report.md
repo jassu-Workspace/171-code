@@ -44,5 +44,5 @@ On-device models: 50.34 MB (YuNet 0.23, PP-OCRv5 det 4.83 + rec 16.53, BERT-smal
 
 | Metric | Value | Verdict |
 |---|---|---|
-| Client time to request (p50, warm) | 441.000 ms | FAIL (target <= 400) |
-| Full step incl. planner (p50, fake planner) | 542.000 ms | PASS (target <= 3000) |
+| Client time to request (p50, warm) | 449.000 ms | FAIL (target <= 400) |
+| Full step incl. planner (p50, fake planner) | 532.000 ms | PASS (target <= 3000) |

@@ -14,6 +14,7 @@ screen locally, redacts PII on-device, sends only anonymized context to an open-
 - `scripts/fetch-models.mjs` — downloads pinned models into `extension/public/models/` with SHA-256 checks.
 
 ## Commands
+- One-stop launcher (Windows PowerShell): `.\s.ps1 -Help` (launch, -TestAll, -Benchmark, -EvidenceAll, -Build, -DevStack, -VisionCheck, -Hygiene, -AuditModels).
 - Extension (`cd extension`): `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run gen:types`, `npm run test:e2e`.
 - Server (`cd server`): `uv run pytest`, `uv run ruff check`, `uv run mypy --strict app`.
 - Eval (`cd eval`): `uv run python generate.py`, `uv run python score.py`, `uv run python report.py`.

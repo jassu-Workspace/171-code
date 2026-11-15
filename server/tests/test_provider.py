@@ -60,7 +60,7 @@ def test_settings_load_from_an_env_file() -> None:
         "VEILSIGHT_VLM_PROVIDER=clef\n"
         "VEILSIGHT_CF_ACCOUNT_ID=abc123\n"
         "VEILSIGHT_CF_API_TOKEN=tok\n"
-        "VEILSIGHT_API_KEY=kkkkkkkkkkkkkkkkkkkk\n"
+        "VEILSIGHT_API_KEY=test-api-key\n"
         'VEILSIGHT_ALLOWED_ORIGINS=["chrome-extension://abcdefghijklmnop"]\n',
         encoding="utf-8",
     )
