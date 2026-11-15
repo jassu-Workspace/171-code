@@ -347,3 +347,44 @@ def test_step_endpoint_with_clef_returns_a_validated_action() -> None:
     assert r.status_code == 200
     assert r.json()["action"] == {"type": "type", "element_id": "e5", "text": "⟦VAULT.EMAIL⟧"}
     assert r.json()["reasoning"].startswith("clef:clef-flash")
+
+
+# ---- live-test findings (2026-11-15) -------------------------------------------------------------------
+
+
+def lopsided(option: str, prob: float, conf: float) -> dict[str, Any]:
+    """Real Clef replies: `confidence` is far below the chosen option's probability (e.g. 0.60 vs 0.27)."""
+    return {"type": "choice", "choice": option, "probabilities": {option: prob, "none": 1 - prob}, "confidence": conf}
+
+
+def test_thresholds_use_the_chosen_option_probability_not_the_confidence_field() -> None:
+    rec = Recorder(
+        envelope(
+            {
+                "action": lopsided("type", 0.6, 0.27),
+                "target": lopsided("e5", 0.7, 0.3),
+                "text_source": lopsided("VAULT.EMAIL", 0.6, 0.2),
+            }
+        )
+    )
+    out = run(vlm(rec), req())
+    assert len(rec.requests) == 1  # 0.6 ≥ 0.5: no escalation
+    assert out.action.type == "type" and out.action.element_id == "e5"
+    assert out.confidence == pytest.approx(0.6)
+
+
+def test_text_writer_lists_tokens_in_bracket_form() -> None:
+    w, seen = writer_with('{"text": "⟦VAULT.NAME⟧"}')
+    r = req()
+    asyncio.run(w.write(r, r.elements[0]))
+    user = json.loads(seen[0].content)["messages"][1]["content"]
+    assert "⟦VAULT.NAME⟧" in user and "⟦AADHAAR_1⟧" in user
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"), [('{"text": "VAULT.NAME"}', "⟦VAULT.NAME⟧"), ('{"text": "AADHAAR_1"}', "⟦AADHAAR_1⟧")]
+)
+def test_text_writer_wraps_a_bare_token_name(content: str, expected: str) -> None:
+    w, _ = writer_with(content)
+    r = req()
+    assert asyncio.run(w.write(r, r.elements[0])) == expected

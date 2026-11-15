@@ -87,6 +87,12 @@ class _Choice(BaseModel):
     probabilities: dict[str, float]
     confidence: float
 
+    @property
+    def p(self) -> float:
+        """Probability of the chosen option. Clef's `confidence` field runs much lower (live: 0.60 vs 0.27),
+        so thresholds use this instead."""
+        return self.probabilities.get(self.choice, 0.0)
+
 
 class _Result(BaseModel):
     model: str
@@ -204,9 +210,8 @@ class TextWriter:
         )
 
     async def write(self, req: StepRequest, element: ElementOut) -> str:
-        allowed = (
-            ", ".join([*req.vault_keys, *sorted({r.token for r in req.redactions if r.type != "FACE"})]) or "(none)"
-        )
+        names = [*req.vault_keys, *sorted({r.token for r in req.redactions if r.type != "FACE"} - set(req.vault_keys))]
+        allowed = ", ".join(f"⟦{n}⟧" for n in names) or "(none)"
         recent = "\n".join(
             f"- {h.action.model_dump_json(exclude_none=True)} -> {h.result}" for h in req.history[-HISTORY_SHOWN:]
         )
@@ -240,7 +245,11 @@ class TextWriter:
         text = data.get("text") if isinstance(data, dict) else None
         if not isinstance(text, str) or not text.strip() or len(text) > MAX_WRITTEN_TEXT:
             raise VlmError("text model returned no usable text")
-        return text.strip()
+        text = text.strip()
+        # Live finding: the model may drop the brackets ("VAULT.NAME"); typed literally that would be wrong.
+        if text in names:
+            return f"⟦{text}⟧"
+        return text
 
 
 class ClefVlm:
@@ -279,9 +288,9 @@ class ClefVlm:
         source = (
             _answer(result.answers, "text_source", set(q["text_source"]["criteria"])) if "text_source" in q else None
         )
-        conf = action.confidence
+        conf = action.p
         if action.choice in ELEMENT_ACTIONS and target is not None:
-            conf = min(conf, target.confidence)
+            conf = min(conf, target.p)
         return _Decision(
             model=model,
             action=action.choice,
