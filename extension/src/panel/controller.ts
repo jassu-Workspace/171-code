@@ -141,7 +141,7 @@ export const extensionRunner: TaskRunner = async function* (goal, vault, setting
     rects: async (spans): Promise<Box[][]> => (spans.length === 0 ? [] : (await content({ kind: 'getRects', spans }, 'rects')).rects),
     redact: async (frame, dets, tokens) => {
       const r = await redactImage(frame, dets, tokens);
-      return { jpegB64: await blobToBase64(r.jpeg), preview: r.jpeg, redactions: r.redactions, scale: r.scale };
+      return { jpegB64: await blobToBase64(r.jpeg), preview: r.jpeg, original: r.original, redactions: r.redactions, scale: r.scale };
     },
     send: (req, s) => postStep(settings, req, s),
     execute: async (action) => (await content({ kind: 'execute', action }, 'executed')).result,

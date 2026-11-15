@@ -1,7 +1,7 @@
 {
   "minimum_chrome_version": "121",
   "permissions": ["sidePanel"],
-  "side_panel": { "default_path": "panel.html" },
+  "side_panel": { "default_path": "panel/panel.html" },
   "background": { "service_worker": "sw.js" },
   "cross_origin_embedder_policy": { "value": "require-corp" },
   "cross_origin_opener_policy": { "value": "same-origin" }

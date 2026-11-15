@@ -44,7 +44,7 @@ export type Agent = { panel: Page; demo: Page; tabId: number };
 
 /** Panel tab in one window, demo page active in its own window (so captureVisibleTab sees the page). */
 export async function openAgent(ctx: BrowserContext, extensionId: string, server: FakeServer, path: string): Promise<Agent> {
-  const panelUrl = `chrome-extension://${extensionId}/panel.html`;
+  const panelUrl = `chrome-extension://${extensionId}/panel/panel.html`;
   const panel = await ctx.newPage();
   panel.on('pageerror', (e) => console.log(`[panel pageerror] ${e.message}`));
   panel.on('console', (m) => {

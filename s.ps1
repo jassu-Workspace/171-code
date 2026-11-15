@@ -592,7 +592,8 @@ if ($SkipBuild -and (Test-Path $manifestFile)) {
 # Files the build must ship (scripts/build.mjs MODEL_FILES + ORT_FILES + entry points).
 $shippedAssets = @(
     "manifest.json",
-    "panel.html",
+    "panel\panel.html",
+    "dashboard\dashboard.html",
     "content.js",
     "sw.js",
     "models\faces\face_detection_yunet_2023mar.onnx",
@@ -611,7 +612,7 @@ foreach ($asset in $shippedAssets) {
     if (-not (Test-Path (Join-Path $extOutput $asset))) { $missing += $asset }
 }
 if ($missing.Count -eq 0) {
-    Write-Host "[OK] All $($shippedAssets.Count) shipped files verified (4 ONNX models, NER tokenizer/config, OCR dictionary, ORT WebGPU/WASM runtime, entry points)." -ForegroundColor Green
+    Write-Host "[OK] All $($shippedAssets.Count) shipped files verified (4 ONNX models, NER tokenizer/config, OCR dictionary, ORT WebGPU/WASM runtime, panel + dashboard pages)." -ForegroundColor Green
 } else {
     Write-Host "[WARN] Missing from extension/dist/${Browser}: $($missing -join ', ')" -ForegroundColor Yellow
     Write-Host "       Run .\s.ps1 -FetchModels, then rebuild." -ForegroundColor Yellow
@@ -771,7 +772,8 @@ Write-Host "  3. Planner Endpoint    : http://localhost:$Port/v1/step  (extensio
 if (-not $NoDemo) {
     Write-Host "  4. Demo Sites          : http://localhost:$DemoPort/kyc/  /mail/  /profile/  /store/" -ForegroundColor White
 }
-Write-Host "  5. Side Panel          : click the VeilSight toolbar button (tabs: Task, Preview, Vault, Metrics, Settings)" -ForegroundColor White
+Write-Host "  5. Side Panel          : click the VeilSight toolbar button (tabs: Task, Preview, Vault, Settings)" -ForegroundColor White
+Write-Host "  6. System Monitor      : chart icon in the side panel header (opens dashboard/dashboard.html)" -ForegroundColor White
 Write-Host ""
 Write-Host "  VERIFICATION SHORTCUTS:" -ForegroundColor Cyan
 Write-Host "    .\s.ps1 -TestAll       : Vitest + pytest + typecheck + lint" -ForegroundColor DarkGray

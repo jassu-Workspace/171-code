@@ -4,8 +4,6 @@ import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import tailwind from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
 import { build } from 'vite';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,11 +56,10 @@ async function buildTarget(target) {
   await rm(out, { recursive: true, force: true });
   await build({
     configFile: false,
-    root: join(ROOT, 'src', 'panel'),
+    root: join(ROOT, 'src'),
     base: './',
     publicDir: false,
     logLevel: 'warn',
-    plugins: [react(), tailwind()],
     define: { __E2E__: JSON.stringify(E2E) },
     worker: { format: 'es' },
     build: {
@@ -71,7 +68,8 @@ async function buildTarget(target) {
       target: 'es2022',
       assetsInlineLimit: 0,
       chunkSizeWarningLimit: 2000,
-      rollupOptions: { input: join(ROOT, 'src', 'panel', 'panel.html') },
+      // Plain HTML/CSS/JS pages; emitted as panel/panel.html and dashboard/dashboard.html.
+      rollupOptions: { input: [join(ROOT, 'src', 'panel', 'panel.html'), join(ROOT, 'src', 'dashboard', 'dashboard.html')] },
     },
   });
   // Vite also emits ORT's wasm (from its `new URL(..., import.meta.url)`); ORT loads from ort/ via wasmPaths instead.

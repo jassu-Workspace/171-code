@@ -8,9 +8,11 @@ import { buildStepRequest } from '../redact/payload';
 import { TokenMap, type Vault } from '../redact/tokens';
 import type { Box } from '../shared/geometry';
 import type { Action, HistoryEntry, Redaction, StepRequest, StepResponse } from '../shared/step';
+import type { DetectionSummary } from '../shared/telemetry';
 import { cssToFrame, toDetections, type Detection, type SpanStage } from '../worker/analyze';
 
-export type Redacted = { jpegB64: string; preview: Blob; redactions: Redaction[]; scale: number };
+/** `original`: the local unredacted capture at the same size, for on-device inspection only. */
+export type Redacted = { jpegB64: string; preview: Blob; redactions: Redaction[]; scale: number; original?: Blob };
 
 /** Everything the loop touches outside itself. The panel wires the real ones; tests fake them. */
 export type AgentDeps = {
@@ -32,8 +34,20 @@ export type AgentDeps = {
 };
 
 export type AgentEvent =
-  | { kind: 'step'; n: number; preview: Blob; request: StepRequest; metrics: StepMetrics }
-  | { kind: 'action'; n: number; action: Action; verdict: Verdict }
+  | {
+      kind: 'step';
+      n: number;
+      preview: Blob;
+      original?: Blob;
+      request: StepRequest;
+      metrics: StepMetrics;
+      detections: DetectionSummary[];
+      frame: { w: number; h: number };
+      scale: number;
+      requestBytes: number;
+      imageBytes: number;
+    }
+  | { kind: 'action'; n: number; action: Action; verdict: Verdict; confidence?: number }
   | { kind: 'needs_user'; reason: string }
   | { kind: 'blocked'; reason: string; leaks?: LeakHit[] }
   | { kind: 'error'; message: string };
@@ -48,6 +62,7 @@ class Stop extends Error {
   }
 }
 
+const base64Bytes = (b64: string) => Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
 const sameState = (a: FrameState, b: FrameState) => JSON.stringify(a) === JSON.stringify(b);
 const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
 
@@ -123,11 +138,27 @@ export async function* runTask(goal: string, vault: Vault, deps: AgentDeps, sign
         throw new Stop({ status: 'failed', summary: `planner error: ${errText(e)}` });
       }
       timer.mark('server');
-      yield { kind: 'step', n: step + 1, preview: red.preview, request: req, metrics: await timer.done(deps.modelBytes, stage.ep) };
+      const requestJson = JSON.stringify(req);
+      const stepEvent: AgentEvent = {
+        kind: 'step',
+        n: step + 1,
+        preview: red.preview,
+        request: req,
+        metrics: await timer.done(deps.modelBytes, stage.ep),
+        detections: dets.map((d) => ({ type: d.type, source: d.source, box: [d.box.x, d.box.y, d.box.w, d.box.h] })),
+        frame: stage.frame,
+        scale: red.scale,
+        requestBytes: requestJson.length,
+        imageBytes: base64Bytes(red.jpegB64),
+      };
+      if (red.original) stepEvent.original = red.original;
+      yield stepEvent;
 
       const action = resp.action;
       const verdict = checkAction(action, snap, step);
-      yield { kind: 'action', n: step + 1, action, verdict };
+      const actionEvent: AgentEvent = { kind: 'action', n: step + 1, action, verdict };
+      if (resp.confidence !== undefined) actionEvent.confidence = resp.confidence;
+      yield actionEvent;
 
       if (action.type === 'done') return { status: 'done', summary: action.message ?? 'done', steps: step + 1 };
       if (action.type === 'ask_user') {

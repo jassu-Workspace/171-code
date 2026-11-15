@@ -1,11 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
-import react from '@vitejs/plugin-react';
 
 const root = import.meta.dirname.replace(/\\/g, '/');
 
 export default defineConfig({
-  plugins: [react()],
   server: { fs: { allow: ['..'] } },
   define: { __EXT_ROOT__: JSON.stringify(root) },
   test: {

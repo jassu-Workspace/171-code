@@ -8,7 +8,8 @@ screen locally, redacts PII on-device, sends only anonymized context to an open-
 
 ## Layout
 - `shared/step.schema.json` — the only wire contract. TS types are generated from it; Pydantic models mirror it (parity test).
-- `extension/` — MV3 extension (Chrome + Firefox). `src/{content,panel,worker,pii,vision,redact,policy,agent,metrics,shared,platform}`.
+- `extension/` — MV3 extension (Chrome + Firefox). `src/{content,panel,dashboard,ui,worker,pii,vision,redact,policy,agent,metrics,shared,platform}`.
+  UI is plain HTML/CSS/JS (`// @ts-check`, checkJs): side panel `src/panel/{panel.html,panel.css,app.js}`, system monitor `src/dashboard/` fed live by `src/shared/telemetry.ts` (BroadcastChannel). React is a test-only dev dependency.
 - `server/` — FastAPI, stateless. Planner via `VEILSIGHT_VLM_PROVIDER`: `openai` (vLLM Qwen3-VL-8B / Ollama) or `clef` (Cloudflare Workers AI Clef, `app/clef.py`).
 - `eval/` — synthetic pages, scoring, report. `demo-sites/` — static demo pages with `data-pii` ground truth.
 - `scripts/fetch-models.mjs` — downloads pinned models into `extension/public/models/` with SHA-256 checks.

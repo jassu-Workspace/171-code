@@ -51,8 +51,12 @@ describe('analysis pipeline', () => {
     for (const t of ['PASSWORD', 'EMAIL', 'AADHAAR', 'PHONE', 'PERSON'] as const) expect(types).toContain(t);
 
     const tokens = new TokenMap({});
-    const { jpeg, redactions, scale } = await redactImage(frame, dets, tokens, 1280);
+    const { jpeg, redactions, scale, original } = await redactImage(frame, dets, tokens, 1280);
     expect(redactions.length).toBeGreaterThanOrEqual(dets.length);
+    // Local unredacted copy at the same size, for the on-device dashboard.
+    expect(original.type).toBe('image/jpeg');
+    const orig = await createImageBitmap(original);
+    expect([orig.width, orig.height]).toEqual([(await createImageBitmap(jpeg)).width, (await createImageBitmap(jpeg)).height]);
     const out = await createImageBitmap(jpeg);
     const g = new OffscreenCanvas(out.width, out.height).getContext('2d')!;
     g.drawImage(out, 0, 0);

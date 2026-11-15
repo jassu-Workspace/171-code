@@ -21,3 +21,4 @@ demo-sites/eval/
 
 # Local secrets (server/.env). Template: server/.env.example
 .env
+extension/.vitest/

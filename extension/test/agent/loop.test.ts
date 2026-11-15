@@ -181,7 +181,27 @@ describe('runTask', () => {
     expect(sent[1]!.history[0]!.result).toBe('declined by user');
   });
 
-  it('clears the token map on every exit path', async () => {
+  it('step events carry what the dashboard shows (detections, sizes, images, confidence)', async () => {
+    const stage = structuredClone(STAGE);
+    stage.faces.push({ x: 10, y: 20, w: 30, h: 40, score: 0.9 });
+    const original = new Blob(['local']);
+    const { d } = deps([{ type: 'done', message: 'ok' }], {
+      spans: () => Promise.resolve(stage),
+      redact: () => Promise.resolve({ jpegB64: 'AAAA', preview: new Blob(['sent']), original, redactions: [], scale: 0.5 }),
+      send: () => Promise.resolve({ action: { type: 'done', message: 'ok' }, confidence: 0.77 }),
+    });
+    const { events } = await drain(runTask('x', VAULT, d, new AbortController().signal));
+    const st = events.find((e) => e.kind === 'step');
+    expect(st).toMatchObject({
+      kind: 'step', n: 1, original, scale: 0.5, frame: { w: 1280, h: 720 },
+      detections: expect.arrayContaining([{ type: 'FACE', source: 'face', box: [10, 20, 30, 40] }]) as unknown,
+    });
+    expect(st && st.kind === 'step' && st.requestBytes).toBeGreaterThan(100);
+    expect(st && st.kind === 'step' && st.imageBytes).toBe(3);
+    expect(events.find((e) => e.kind === 'action')).toMatchObject({ confidence: 0.77 });
+  });
+
+    it('clears the token map on every exit path', async () => {
     const clear = vi.spyOn(TokenMap.prototype, 'clear');
     const { d } = deps([], { spans: () => Promise.reject(new Error('boom')) });
     await drain(runTask('x', VAULT, d, new AbortController().signal));

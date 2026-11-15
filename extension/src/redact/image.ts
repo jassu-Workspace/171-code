@@ -6,6 +6,8 @@ import type { TokenMap } from './tokens';
 
 export type RedactedFrame = {
   jpeg: Blob;
+  /** Unredacted copy at the same size. On-device inspection only; never sent. */
+  original: Blob;
   redactions: Redaction[];
   /** Output px per frame px (≤ 1). */
   scale: number;
@@ -28,6 +30,7 @@ export async function redactImage(frame: ImageBitmap, dets: readonly Detection[]
   const g = canvas.getContext('2d');
   if (!g) throw new Error('2d context unavailable');
   g.drawImage(frame, 0, 0, width, height);
+  const original = await canvas.convertToBlob({ type: 'image/jpeg', quality: JPEG_QUALITY });
 
   const counters = new Map<string, number>();
   const redactions: Redaction[] = [];
@@ -63,7 +66,7 @@ export async function redactImage(frame: ImageBitmap, dets: readonly Detection[]
     });
   }
   const jpeg = await canvas.convertToBlob({ type: 'image/jpeg', quality: JPEG_QUALITY });
-  return { jpeg, redactions, scale, width, height };
+  return { jpeg, original, redactions, scale, width, height };
 }
 
 export async function blobToBase64(b: Blob): Promise<string> {
