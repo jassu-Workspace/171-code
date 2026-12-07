@@ -4,6 +4,7 @@
  * the extension. Dynamic text is always set with textContent, never parsed as HTML.
  */
 import { VAULT_KEYS } from '../shared/pii-types';
+import { serverBase } from '../agent/client';
 import { serverUrlError } from './store';
 
 /** @typedef {import('./store').PanelStore} PanelStore */
@@ -99,6 +100,8 @@ export function describeEvent(e) {
       return { tone: 'warn', text: `Needs you: ${e.reason}` };
     case 'blocked':
       return { tone: 'error', text: `Blocked: ${e.reason}${e.leaks ? ` (${e.leaks.map((l) => `${l.type} at ${l.path}`).join(', ')})` : ''}` };
+    case 'notice':
+      return { tone: 'warn', text: e.message };
     case 'error':
       return { tone: 'error', text: e.message };
   }
@@ -336,8 +339,9 @@ export async function mountPanel(root, deps) {
   );
   settingsForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const url = urlInput.value.trim().replace(/\/+$/, '');
-    const err = serverUrlError(url) ?? (keyInput.value.trim() ? null : 'Enter the API key from server/.env (VEILSIGHT_API_KEY).');
+    const url = serverBase(urlInput.value);
+    urlInput.value = url;
+    const err =serverUrlError(url) ?? (keyInput.value.trim() ? null : 'Enter the API key from server/.env (VEILSIGHT_API_KEY).');
     settingsError.hidden = !err;
     settingsError.textContent = err ?? '';
     settingsSaved.textContent = '';
@@ -350,7 +354,7 @@ export async function mountPanel(root, deps) {
     refreshRun();
   });
   testBtn.addEventListener('click', async () => {
-    const url = urlInput.value.trim().replace(/\/+$/, '');
+    const url = serverBase(urlInput.value);
     if (serverUrlError(url) || !deps.checkServer) return;
     testResult.textContent = 'Checking…';
     testResult.dataset.state = '';
@@ -485,7 +489,9 @@ export async function mountPanel(root, deps) {
         if (line) say(line.tone, line.text);
       }
     } catch (err) {
-      say('error', err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      say('error', msg);
+      progress.textContent = msg;
       deps.hub.endRun({ status: 'failed', summary: 'error', steps: 0 });
       setStatus('failed', 'Failed');
     } finally {

@@ -213,4 +213,69 @@ describe('runTask', () => {
     const { result } = await drain(runTask('x', VAULT, d, new AbortController().signal));
     expect(result).toMatchObject({ status: 'failed', steps: 25 });
   });
+
+  describe('long-task resilience', () => {
+    const flaky = (n: number, e: Error) => {
+      let left = n;
+      return () => (left-- > 0 ? Promise.reject(e) : Promise.resolve(undefined));
+    };
+
+    it('retries the observe phase when the page is mid-navigation', async () => {
+      const fail = flaky(2, new Error('Could not establish connection. Receiving end does not exist.'));
+      const { d } = deps([{ type: 'done', message: 'ok' }], {
+        snapshot: async () => {
+          await fail();
+          return structuredClone(SNAP);
+        },
+      });
+      const { events, result } = await drain(runTask('go', VAULT, d, new AbortController().signal));
+      expect(result.status).toBe('done');
+      expect(events.filter((e) => e.kind === 'notice')).toHaveLength(2);
+    });
+
+    it('gives up after 3 failed observations in a row', async () => {
+      const { d } = deps([], { snapshot: () => Promise.reject(new Error('tab gone')) });
+      const { result } = await drain(runTask('go', VAULT, d, new AbortController().signal));
+      expect(result).toMatchObject({ status: 'failed' });
+      expect(result.summary).toMatch(/tab gone/);
+    });
+
+    it('retries a planner timeout or 5xx, but not a 4xx', async () => {
+      const mk = (status: number | null) => {
+        const err = Object.assign(new Error('planner'), { name: 'ServerError', status });
+        let n = 0;
+        return (_req: StepRequest) => (n++ === 0 ? Promise.reject(err) : Promise.resolve({ action: { type: 'done', message: 'ok' } } as StepResponse));
+      };
+      for (const status of [503, null]) {
+        const { d } = deps([], { send: mk(status) });
+        expect((await drain(runTask('go', VAULT, d, new AbortController().signal))).result.status).toBe('done');
+      }
+      const { d } = deps([], { send: mk(401) });
+      expect((await drain(runTask('go', VAULT, d, new AbortController().signal))).result.status).toBe('failed');
+    });
+
+    it('records a throwing execute (click that navigated away) in history and keeps going', async () => {
+      let first = true;
+      const { d, sent } = deps([{ type: 'click', element_id: 'e1' }, { type: 'done', message: 'ok' }], {
+        execute: () => {
+          if (first) {
+            first = false;
+            return Promise.reject(new Error('message channel closed before a response was received'));
+          }
+          return Promise.resolve({ ok: true });
+        },
+      });
+      const { result } = await drain(runTask('go', VAULT, d, new AbortController().signal));
+      expect(result.status).toBe('done');
+      expect(sent[1]!.history[0]!.result).toMatch(/^error: .*message channel closed/);
+    });
+
+    it('stops a planner that repeats the same action 5 times with no progress', async () => {
+      const same: Action[] = Array.from({ length: 10 }, () => ({ type: 'click', element_id: 'e1' }));
+      const { d } = deps(same);
+      const { result } = await drain(runTask('go', VAULT, d, new AbortController().signal));
+      expect(result.status).toBe('failed');
+      expect(result.summary).toMatch(/repeat/);
+    });
+  });
 });

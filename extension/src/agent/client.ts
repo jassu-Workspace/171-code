@@ -16,10 +16,13 @@ export class ServerError extends Error {
 const TIMEOUT_MS = 25_000;
 
 /** POST one step. Throws ServerError on transport/HTTP failure and ContractError on a malformed reply. */
+/** Base URL without trailing slashes or a pasted endpoint path (/v1/step, /healthz). */
+export const serverBase = (raw: string): string => raw.trim().replace(/\/+$/, '').replace(/\/(v1\/step|healthz)$/, '').replace(/\/+$/, '');
+
 export async function postStep(cfg: ServerConfig, req: StepRequest, signal: AbortSignal, timeoutMs = TIMEOUT_MS): Promise<StepResponse> {
   let res: Response;
   try {
-    res = await fetch(`${cfg.serverUrl.replace(/\/+$/, '')}/v1/step`, {
+    res = await fetch(`${serverBase(cfg.serverUrl)}/v1/step`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
       body: JSON.stringify(req),

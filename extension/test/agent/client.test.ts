@@ -21,6 +21,16 @@ describe('postStep', () => {
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer k');
   });
 
+  it.each(['https://planner.example/v1/step', 'https://planner.example/v1/step/', 'https://planner.example/healthz', 'https://planner.example//'])(
+    'a pasted endpoint URL (%s) still posts to /v1/step once',
+    async (serverUrl) => {
+      const fetchMock = vi.fn((_u: string, _i: RequestInit) => Promise.resolve(new Response('{"action":{"type":"click","element_id":"e9"}}', { status: 200 })));
+      vi.stubGlobal('fetch', fetchMock);
+      await postStep({ serverUrl, apiKey: 'k' }, req, new AbortController().signal);
+      expect(fetchMock.mock.calls[0]![0]).toBe('https://planner.example/v1/step');
+    },
+  );
+
   it('non-2xx → ServerError with status', async () => {
     vi.stubGlobal('fetch', () => Promise.resolve(new Response('{}', { status: 503 })));
     await expect(postStep(cfg, req, new AbortController().signal)).rejects.toMatchObject({ name: 'ServerError', status: 503 });

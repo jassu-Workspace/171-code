@@ -106,6 +106,17 @@ describe('review fixes', () => {
     expect(snap.runs.some((r) => r.text.includes('98765 43210'))).toBe(true);
   });
 
+  it('falls back to el.shadowRoot when the shadow-root API throws (chrome.dom rejects SVG elements)', () => {
+    mount('<svg><circle r="2"></circle></svg><p>visible text</p>');
+    const snap = snapshotPage(document, window, {
+      shadowRootOf: (el) => {
+        if (!(el instanceof HTMLElement)) throw new Error('Error in invocation of dom.openOrClosedShadowRoot');
+        return el.shadowRoot;
+      },
+    });
+    expect(snap.runs.some((r) => r.text.includes('visible text'))).toBe(true);
+  });
+
   it('refuses rects when the run text changed since the snapshot (C3)', () => {
     mount('<p id="p">Call 98765 43210</p>');
     const snap = snapshotPage(document, window);

@@ -10,6 +10,8 @@ type ShadowApis = { dom?: { openOrClosedShadowRoot?(el: Element): ShadowRoot | n
 const shadowRootOf = (el: Element): ShadowRoot | null => {
   const ff = (el as Element & { openOrClosedShadowRoot?: () => ShadowRoot | null }).openOrClosedShadowRoot;
   if (typeof ff === 'function') return ff.call(el);
+  // chrome.dom accepts only HTMLElement; SVG and MathML elements make it throw.
+  if (!(el instanceof HTMLElement)) return el.shadowRoot;
   return (globalThis.chrome as unknown as ShadowApis | undefined)?.dom?.openOrClosedShadowRoot?.(el) ?? el.shadowRoot;
 };
 const SETTLE_TIMEOUT_MS = 8000;

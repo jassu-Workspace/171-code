@@ -175,7 +175,16 @@ function blockAncestor(node: Node, win: Window): Element | null {
 export function snapshotPage(doc: Document, win: Window, opts: SnapshotOptions = {}): PageSnapshot {
   cleanupSnapshot(doc);
   trackEpoch(doc, win);
-  const shadowRootOf = opts.shadowRootOf ?? ((el: Element) => el.shadowRoot);
+  const custom = opts.shadowRootOf;
+  // A throwing shadow-root API must not abort the snapshot; fall back to the open root.
+  const shadowRootOf = (el: Element): ShadowRoot | null => {
+    if (!custom) return el.shadowRoot;
+    try {
+      return custom(el);
+    } catch {
+      return el.shadowRoot;
+    }
+  };
   const elements: ElementInfo[] = [];
   const opaque: OpaqueRegion[] = [];
   const groups = new Map<Element | null, { node: Text; start: number }[]>();

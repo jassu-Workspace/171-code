@@ -97,3 +97,24 @@ test('prompt injection: a vault token aimed at the search box is never typed', a
   expect(server.requests[1]!.history[0]!.result).toMatch(/^needs user/);
   neverSent(server.bodies);
 });
+
+test('a click that loads a slow page waits for it instead of failing the tab check', async ({ extContext, extensionId, server }) => {
+  server.script = (req) => {
+    if (req.elements.some((e) => /Go to results/.test(e.label) || /Go to results/.test(e.text))) return { type: 'click', element_id: idFor(req, /Go to results/) };
+    return { type: 'done', message: `arrived: ${req.page.title}` };
+  };
+  const { panel, demo } = await openAgent(extContext, extensionId, server, `${server.url}/start`);
+  const status = await runGoal(panel, 'Open the results');
+  expect(status).toMatch(/^DONE/);
+  await expect(demo.locator('h1')).toHaveText('Results arrived');
+  expect(server.requests).toHaveLength(2);
+});
+
+test('a link that opens a new tab is followed instead of failing the tab check', async ({ extContext, extensionId, server }) => {
+  server.script = (req) =>
+    req.page.title === 'start' ? { type: 'click', element_id: idFor(req, /Open results in a new tab/) } : { type: 'done', message: `arrived: ${req.page.title}` };
+  const { panel } = await openAgent(extContext, extensionId, server, `${server.url}/start`);
+  const status = await runGoal(panel, 'Open the results in a new tab');
+  expect(status).toMatch(/^DONE/);
+  expect(server.requests.at(-1)!.page.title).toBe('results');
+});

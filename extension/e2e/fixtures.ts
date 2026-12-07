@@ -43,7 +43,7 @@ export { expect };
 export type Agent = { panel: Page; demo: Page; tabId: number };
 
 /** Panel tab in one window, demo page active in its own window (so captureVisibleTab sees the page). */
-export async function openAgent(ctx: BrowserContext, extensionId: string, server: FakeServer, path: string): Promise<Agent> {
+export async function openAgent(ctx: BrowserContext, extensionId: string, server: Pick<FakeServer, 'url'>, path: string, apiKey = 'e2e-key'): Promise<Agent> {
   const panelUrl = `chrome-extension://${extensionId}/panel/panel.html`;
   const panel = await ctx.newPage();
   panel.on('pageerror', (e) => console.log(`[panel pageerror] ${e.message}`));
@@ -53,11 +53,11 @@ export async function openAgent(ctx: BrowserContext, extensionId: string, server
   const errors: string[] = [];
   await panel.goto(panelUrl);
   await panel.evaluate(
-    async ({ serverUrl, vault }) => {
-      await chrome.storage.local.set({ settings: { serverUrl, apiKey: 'e2e-key' } });
+    async ({ serverUrl, vault, apiKey }) => {
+      await chrome.storage.local.set({ settings: { serverUrl, apiKey } });
       await chrome.storage.session.set({ vault });
     },
-    { serverUrl: server.url, vault: VAULT },
+    { serverUrl: server.url, vault: VAULT, apiKey },
   );
   const demoP = ctx.waitForEvent('page');
   const tabId = await panel.evaluate(async (url) => {
@@ -65,7 +65,7 @@ export async function openAgent(ctx: BrowserContext, extensionId: string, server
     const id = w?.tabs?.[0]?.id;
     if (id === undefined) throw new Error('demo window has no tab');
     return id;
-  }, `${DEMO}${path}`);
+  }, path.startsWith('http') ? path : `${DEMO}${path}`);
   const demo = await demoP;
   demo.on('pageerror', (e) => errors.push(e.message));
   await demo.waitForLoadState('load');

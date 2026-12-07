@@ -132,4 +132,16 @@ describe('side panel', () => {
     byRole('tab', 'Preview')!.click();
     expect(root.querySelectorAll('img[src^="blob:"]').length).toBe(2);
   });
+
+  it('shows a runner error in the status line instead of leaving "Starting…"', async () => {
+    const runner: TaskRunner = async function* () {
+      await Promise.resolve();
+      throw new Error('Open a website in this tab first.');
+    };
+    await mount({ store: memoryStore(READY), runner });
+    type(q('#goal'), 'Find a disk');
+    button('Run').click();
+    await tick(50);
+    expect(q('.progress').textContent).toBe('Open a website in this tab first.');
+  });
 });

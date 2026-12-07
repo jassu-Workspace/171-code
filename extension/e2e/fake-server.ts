@@ -19,12 +19,24 @@ export async function startFakeServer(port: number): Promise<FakeServer> {
     bodies: [],
     requests: [],
     script: () => ({ type: 'done', message: 'nothing scripted' }),
-    close: () => new Promise<void>((r) => server.close(() => r())),
+    close: () =>
+      new Promise<void>((r) => {
+        server.close(() => r());
+        server.closeAllConnections(); // browser keep-alive sockets would hold close() open
+      }),
   };
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,content-type', 'Access-Control-Allow-Methods': 'POST' };
   const server: Server = createServer((req, res) => {
     if (req.method === 'OPTIONS') {
       res.writeHead(204, cors).end();
+      return;
+    }
+    // Pages for the navigation test: a link whose target answers slowly, like a real search results page.
+    if (req.method === 'GET') {
+      const page = (title: string, body: string) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>${title}</title>${body}`);
+      if (req.url === '/start') page('start', '<a href="/slow" style="font-size:32px">Go to results</a><br><a href="/slow" target="_blank" style="font-size:32px">Open results in a new tab</a>');
+      else if (req.url === '/slow') setTimeout(() => page('results', '<h1>Results arrived</h1>'), 2500);
+      else res.writeHead(404).end();
       return;
     }
     const chunks: Buffer[] = [];
